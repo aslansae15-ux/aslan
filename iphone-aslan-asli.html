@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>iphone-aslan</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+    background: #d9d4c7 repeating-linear-gradient(45deg, transparent 0 14px, rgba(255,255,255,.18) 14px 28px);
+    font-family: "Patrick Hand", "Chalkboard SE", "Comic Neue", "Comic Sans MS", cursive;
+    color: #3d3d3d; padding: 12px;
+  }
+  h1 { margin: 0; font-size: 22px; letter-spacing: .5px; }
+  .hint { margin: 0; font-size: 14px; opacity: .7; }
+
+  /* ── bingkai hp (kertas di atas kardus) ── */
+  .phone {
+    position: relative; overflow: hidden;
+    width: min(380px, 94vw); height: min(calc(100vh - 90px), 820px); min-height: 560px;
+    border-radius: 18px; border: 3px solid #8a6a45;
+    background: #fbf8f4; box-shadow: 0 0 0 8px #b88f5e, 0 18px 40px rgba(0,0,0,.35);
+  }
+
+  /* ── latar krayon ── */
+  .bg { position: absolute; inset: 0; z-index: 0; }
+  .bg::before { /* kuning & oranye di atas */
+    content: ""; position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 70% 38% at 30% 0%, rgba(255,218,64,.85), transparent 70%),
+      radial-gradient(ellipse 60% 30% at 85% 0%, rgba(248,160,36,.9), transparent 70%),
+      radial-gradient(ellipse 36% 26% at 0% 30%, rgba(176,72,198,.7), transparent 75%);
+  }
+  .bg::after { /* tekstur krayon */
+    content: ""; position: absolute; inset: 0; opacity: .35;
+    background: repeating-linear-gradient(115deg, rgba(255,255,255,.5) 0 2px, transparent 2px 6px);
+  }
+  .blob { position: absolute; border-radius: 50%; z-index: 0; }
+  .blob.red  { width: 86%; aspect-ratio: 1; left: -22%; bottom: -30%; background: repeating-linear-gradient(120deg, #e03a2e 0 3px, #ef5a4a 3px 6px); border: 2px solid #777; }
+  .blob.blue { width: 80%; aspect-ratio: 1; right: -26%; bottom: -26%; background: repeating-linear-gradient(60deg, #4d8fe0 0 3px, #78aef0 3px 6px); border: 2px solid #777; }
+
+  /* ── layar utama ── */
+  .home { position: absolute; inset: 0; z-index: 1; padding: 14px 16px 70px; display: flex; flex-direction: column; gap: 10px; }
+  .search {
+    align-self: flex-end; width: 56%; text-align: center; padding: 4px 10px;
+    border: 2px solid #666; border-radius: 12px; background: rgba(255,255,255,.85); font-size: 17px;
+  }
+  .grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 12px 4px; margin-top: 2px; }
+  .grid > * { grid-column: span 4; }
+  .grid > .w6 { grid-column: span 6; }
+  .grid > .w3 { grid-column: span 3; }
+
+  .clock {
+    border: 3px solid #666; border-radius: 16px; background: rgba(255,255,255,.9);
+    display: flex; align-items: center; justify-content: center; font-size: 50px; line-height: 1;
+    padding: 6px 4px; min-height: 84px; cursor: pointer; font-family: inherit; color: #444;
+  }
+  .app {
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    background: none; border: 0; padding: 0; cursor: pointer; font-family: inherit; color: #3d3d3d;
+  }
+  .app:active .ico { transform: scale(.92) rotate(-2deg); }
+  .ico {
+    width: 58px; height: 58px; border: 2.5px solid #777; border-radius: 10px; background: #fff;
+    display: grid; place-items: center; transition: transform .12s; box-shadow: 1px 2px 0 rgba(0,0,0,.15);
+  }
+  .ico svg { width: 38px; height: 38px; }
+  .app span.n { font-size: 16px; line-height: 1.05; text-align: center; max-width: 100px; text-shadow: 0 0 4px #fff, 0 0 4px #fff; }
+
+  .homebtn {
+    position: absolute; z-index: 5; bottom: 12px; left: 50%; transform: translateX(-50%);
+    width: 34px; height: 34px; border: 2.5px solid #555; border-radius: 6px; cursor: pointer;
+    background: repeating-linear-gradient(135deg, #bbb 0 3px, #999 3px 6px);
+  }
+  .homebtn:active { transform: translateX(-50%) scale(.9); }
+
+  /* ── layar aplikasi ── */
+  .screen {
+    position: absolute; inset: 0; z-index: 4; background: #fbf8f4; padding: 18px 18px 64px;
+    display: none; flex-direction: column; align-items: center; gap: 14px; overflow: auto;
+  }
+  .screen.on { display: flex; animation: pop .2s ease-out; }
+  @keyframes pop { from { transform: scale(.92); opacity: 0; } }
+  .screen h2 { margin: 6px 0 0; font-size: 26px; }
+  .screen .big { width: 90px; height: 90px; }
+  .screen .big .ico { width: 90px; height: 90px; border-radius: 16px; }
+  .screen .big svg { width: 60px; height: 60px; }
+  .note { font-size: 18px; text-align: center; max-width: 280px; }
+  .bigtime { font-size: 64px; margin: 20px 0 0; }
+  .bigdate { font-size: 20px; opacity: .8; }
+
+  .calc { width: 100%; max-width: 300px; }
+  .calc .out { border: 3px solid #666; border-radius: 12px; background: #fff; text-align: right; font-size: 36px; padding: 8px 12px; min-height: 58px; overflow: hidden; }
+  .calc .keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
+  .calc button { font: inherit; font-size: 26px; padding: 10px 0; border: 2.5px solid #777; border-radius: 10px; background: #fff; cursor: pointer; }
+  .calc button.op { background: #ffe9a8; }
+  .calc button.eq { background: #bfe8b0; grid-column: span 2; }
+  .calc button:active { transform: scale(.94); }
+
+  .bin { font-size: 80px; cursor: pointer; user-select: none; transition: transform .15s; }
+  .bin:active { transform: rotate(-8deg) scale(1.1); }
+
+  .toast { position: absolute; z-index: 9; left: 50%; bottom: 60px; transform: translateX(-50%); background: #3d3d3d; color: #fff; padding: 6px 14px; border-radius: 14px; font-size: 16px; opacity: 0; pointer-events: none; transition: opacity .25s; white-space: nowrap; }
+  .toast.on { opacity: 1; }
+</style>
+</head>
+<body>
+
+<h1>📱 iphone-aslan</h1>
+
+<div class="phone" id="phone">
+  <div class="bg"></div>
+  <div class="blob red"></div>
+  <div class="blob blue"></div>
+
+  <div class="home" id="home">
+    <div class="search">🔍 search</div>
+    <div class="grid" id="grid"></div>
+  </div>
+
+  <div class="screen" id="screen"></div>
+  <button class="homebtn" id="homebtn" aria-label="Kembali ke layar utama" title="Kembali"></button>
+  <div class="toast" id="toast"></div>
+</div>
+<p class="hint">Klik ikonnya ya! Kotak kecil di bawah = tombol kembali.</p>
+
+<script>
+/* Gambar ikon: dibuat mirip coretan di kertas */
+const S = (inner) => `<svg viewBox="0 0 40 40" fill="none" stroke="#555" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${inner}</svg>`;
+const ICONS = {
+  pengaturan: S('<circle cx="20" cy="20" r="9"/><circle cx="20" cy="20" r="3" fill="#888"/>'),
+  yotube:     S('<rect x="5" y="10" width="30" height="20" rx="6" fill="#fff" stroke="#c0392b"/><path d="M17 15l9 5-9 5z" fill="#d63a2e" stroke="#d63a2e"/>'),
+  musik:      S('<rect x="3" y="3" width="34" height="34" rx="8" fill="#d63a2e" stroke="#a82a20"/><path d="M16 12l11 8-11 8z" fill="#fff" stroke="#fff"/>'),
+  google:     S('<path d="M28 12a11 11 0 1 0 2 12H20" stroke="#2f9e4a" stroke-width="3.4"/><path d="M12 13a11 11 0 0 1 14-3" stroke="#d63a2e" stroke-width="3.4"/><path d="M10 25a11 11 0 0 0 14 5" stroke="#3b7be0" stroke-width="3.4"/>'),
+  playstore:  S('<path d="M10 7l22 13-22 13z" fill="#fff"/><path d="M10 7l13 13-13 13z" fill="#3fa65a" stroke="#3fa65a"/><path d="M23 20l9 0-9-5z" fill="#f2c230" stroke="#f2c230"/><path d="M10 33l13-13 0 0 4 4z" fill="#3b7be0" stroke="#3b7be0"/>'),
+  foto:       S('<path d="M20 7l13 24H7z" fill="#a8352a" stroke="#7a1f17"/>'),
+  meet:       S('<rect x="5" y="9" width="22" height="22" rx="3" fill="#f6e36a" stroke="#c8b030"/><path d="M27 17l9-5v16l-9-5z" fill="#fff"/>'),
+  iphone:     S('<rect x="10" y="4" width="20" height="32" rx="4"/><rect x="16" y="9" width="8" height="12" rx="1"/>'),
+  pencarian:  S('<circle cx="18" cy="18" r="10"/><path d="M26 26l9 9"/>'),
+  jam:        S('<circle cx="20" cy="20" r="14"/><path d="M20 11v9l6 4"/>'),
+  facebook:   S('<rect x="3" y="3" width="34" height="34" rx="6" fill="#4c8fd6" stroke="#2f6aa8"/><path d="M23 33V21h4l1-5h-5v-3c0-2 1-3 3-3h2V6h-4c-4 0-6 3-6 6v4h-4v5h4v12z" fill="#fff" stroke="#fff" stroke-width="1"/>'),
+  cctv:       S('<rect x="6" y="6" width="28" height="28" rx="4"/><circle cx="17" cy="21" r="7"/><circle cx="27" cy="28" r="1.4" fill="#555"/>'),
+  kalkulator: S('<rect x="6" y="4" width="28" height="32" rx="4"/><path d="M20 12v14M13 19h14"/>'),
+  cuaca:      S('<path d="M11 28a6 6 0 0 1 0-12 8 8 0 0 1 15-2 6.5 6.5 0 0 1 3 14z" fill="#6ea6e8" stroke="#3d78bf"/>'),
+  sekolah:    S('<rect x="6" y="6" width="28" height="28" rx="4"/><path d="M25 14c-2-3-9-3-9 1s9 3 9 8-8 5-10 1" stroke-width="2.6"/>'),
+  sampah:     S('<path d="M9 12h22M16 12V8h8v4M12 12l2 22h12l2-22M17 18v10M23 18v10"/>'),
+  whatsapp:   S('<circle cx="20" cy="19" r="12" stroke="#2f9e4a" stroke-width="3"/><path d="M12 33l3-7" stroke="#2f9e4a" stroke-width="3"/><path d="M15 14c0 7 5 12 11 12" stroke="#2f9e4a" stroke-width="2.4"/>'),
+};
+
+/* Nama persis seperti yang ditulis Aslan, urutan sesuai gambar */
+const APPS = [
+  { id: 'pengaturan', n: 'Pengatur', w: 'w3' },
+  { id: 'yotube',     n: 'Yotube',   w: 'w3' },
+  { id: 'musik',      n: 'musik' },
+  { id: 'google',     n: 'google' },
+  { id: 'playstore',  n: 'playstore' },
+  { id: 'foto',       n: 'Foto' },
+  { id: 'meet',       n: 'meet' },
+  { id: 'iphone',     n: 'Iphone' },
+  { id: 'pencarian',  n: 'percarian' },
+  { id: 'jam',        n: 'Jam' },
+  { id: 'facebook',   n: 'Facebook' },
+  { id: 'cctv',       n: 'CCTV' },
+  { id: 'kalkulator', n: 'Kalkulator' },
+  { id: 'cuaca',      n: 'Cuaca' },
+  { id: 'sekolah',    n: 'sekolah' },
+  { id: 'sampah',     n: 'tong sampah' },
+  { id: 'whatsapp',   n: 'waats APP' },
+];
+const $ = (id) => document.getElementById(id);
+
+/* layar utama */
+$('grid').innerHTML =
+  `<button class="clock w6" id="clock" aria-label="Jam">9.41</button>` +
+  APPS.map(a => `<button class="app ${a.w || ''}" data-app="${a.id}"><div class="ico">${ICONS[a.id]}</div><span class="n">${a.n}</span></button>`).join('');
+
+/* layar aplikasi */
+const screen = $('screen');
+let timer = null;
+function header(id, name) {
+  return `<div class="app big"><div class="ico">${ICONS[id]}</div></div><h2>${name}</h2>`;
+}
+function openApp(id) {
+  const a = APPS.find(x => x.id === id);
+  clearInterval(timer);
+  let html = header(id, a.n);
+  if (id === 'jam') {
+    html += '<div class="bigtime" id="bt"></div><div class="bigdate" id="bd"></div>';
+  } else if (id === 'kalkulator') {
+    html += `<div class="calc"><div class="out" id="co">0</div><div class="keys" id="ck"></div></div>`;
+  } else if (id === 'sampah') {
+    html += '<div class="bin" id="bin">🗑️</div><div class="note" id="bn">Ketuk tong sampahnya!</div>';
+  } else if (id === 'cuaca') {
+    html += '<div class="bigtime">☀️ 30°</div><div class="note">Hari ini cerah. Cocok untuk main di luar!</div>';
+  } else {
+    html += `<div class="note">Aplikasi <b>${a.n}</b> buatan Aslan.<br>Isinya akan dibuat nanti ✨</div>`;
+  }
+  screen.innerHTML = html;
+  screen.classList.add('on');
+  if (id === 'jam') clockTick();
+  if (id === 'kalkulator') calcInit();
+  if (id === 'sampah') binInit();
+}
+function goHome() { clearInterval(timer); screen.classList.remove('on'); }
+
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-app]');
+  if (b) openApp(b.dataset.app);
+});
+$('clock').onclick = () => openApp('jam');
+$('homebtn').onclick = goHome;
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') goHome(); });
+
+/* jam sungguhan */
+function clockTick() {
+  const f = () => {
+    const d = new Date();
+    $('bt').textContent = d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' }).replace(/\./g, ':');
+    $('bd').textContent = d.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  };
+  f(); timer = setInterval(f, 1000);
+}
+
+/* kalkulator sungguhan */
+function calcInit() {
+  const keys = ['7','8','9','÷','4','5','6','×','1','2','3','−','C','0','+','='];
+  let cur = '0', prev = null, op = null, fresh = false;
+  const out = $('co');
+  const show = () => out.textContent = cur;
+  const calc = (a, b, o) => o === '+' ? a + b : o === '−' ? a - b : o === '×' ? a * b : (b === 0 ? NaN : a / b);
+  $('ck').innerHTML = keys.map(k => `<button class="${'÷×−+'.includes(k) ? 'op' : ''}${k === '=' ? 'eq' : ''}" data-k="${k}">${k}</button>`).join('');
+  $('ck').onclick = (e) => {
+    const k = e.target.dataset.k; if (!k) return;
+    if (/\d/.test(k)) { cur = (cur === '0' || fresh) ? k : (cur.length < 10 ? cur + k : cur); fresh = false; }
+    else if (k === 'C') { cur = '0'; prev = null; op = null; }
+    else if (k === '=') { if (op !== null) { cur = String(+calc(prev, +cur, op).toFixed(8)); op = null; prev = null; fresh = true; } }
+    else { if (op !== null && !fresh) { cur = String(+calc(prev, +cur, op).toFixed(8)); } prev = +cur; op = k; fresh = true; }
+    if (cur === 'NaN') { cur = 'Error'; prev = op = null; fresh = true; }
+    show();
+  };
+}
+
+/* tong sampah */
+function binInit() {
+  let n = 0;
+  $('bin').onclick = () => {
+    n++;
+    $('bn').textContent = ['Ketuk tong sampahnya!', 'Sampahnya dibuang! 🧻', 'Tong sampah makin penuh… 😮', 'Penuh! Ayo buang ke tempat sampah besar 🚛'][Math.min(n, 3)];
+    $('bin').textContent = n >= 3 ? '🗑️💨' : '🗑️';
+  };
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>iphone-aslan</title>
+<style>
+  :root {
+    --kuning: #ffd23f; --oranye: #ff9f1c; --ungu: #b65fcf; --merah: #e63946; --biru: #3a86ff;
+    --tinta: #14121f; --kaca: rgba(255,255,255,.2); --kaca-tepi: rgba(255,255,255,.34);
+    --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Roboto", "Segoe UI", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    display: grid; place-items: center; padding: 20px; font-family: var(--font); color: #fff;
+    background: radial-gradient(90% 70% at 50% 0%, #2c2a44 0%, #14121f 60%, #0b0a12 100%);
+    overflow: hidden;
+  }
+  button { font: inherit; color: inherit; }
+  .caption { position: fixed; left: 0; right: 0; bottom: 8px; text-align: center; font-size: 12px; letter-spacing: .04em; color: rgba(255,255,255,.4); }
+
+  /* ═════ bingkai HP ═════ */
+  .device {
+    position: relative; width: min(392px, 94vw); height: min(calc(100dvh - 48px), 852px); min-height: 600px;
+    padding: 11px; border-radius: 60px;
+    background: linear-gradient(145deg, #4a4a52 0%, #1b1b20 45%, #38383f 100%);
+    box-shadow: 0 0 0 2px #0d0d10, 0 0 0 3px rgba(255,255,255,.12), 0 40px 80px -20px rgba(0,0,0,.75), inset 0 0 6px rgba(255,255,255,.25);
+  }
+  .device::before, .device::after { /* tombol samping */
+    content: ""; position: absolute; width: 4px; border-radius: 2px; background: #2e2e35;
+  }
+  .device::before { left: -4px; top: 130px; height: 56px; box-shadow: 0 78px 0 #2e2e35; }
+  .device::after  { right: -4px; top: 170px; height: 92px; }
+  .display { position: relative; height: 100%; border-radius: 49px; overflow: hidden; isolation: isolate; background: #2a2565; }
+
+  /* ═════ wallpaper: warna krayon Aslan ═════ */
+  .wall { position: absolute; inset: -10%; z-index: 0; }
+  .wall::before {
+    content: ""; position: absolute; inset: 0;
+    background:
+      radial-gradient(48% 30% at 16% 12%, var(--kuning) 0%, rgba(255,210,63,0) 72%),
+      radial-gradient(46% 28% at 92% 14%, var(--oranye) 0%, rgba(255,159,28,0) 72%),
+      radial-gradient(40% 26% at 6% 44%, var(--ungu) 0%, rgba(182,95,207,0) 72%),
+      radial-gradient(62% 38% at 12% 96%, var(--merah) 0%, rgba(230,57,70,0) 70%),
+      radial-gradient(62% 38% at 92% 98%, var(--biru) 0%, rgba(58,134,255,0) 70%),
+      linear-gradient(175deg, #6a4aa6 0%, #44388f 45%, #29306f 100%);
+    filter: saturate(1.1);
+  }
+  .wall::after { /* butiran krayon halus */
+    content: ""; position: absolute; inset: 0; opacity: .12; mix-blend-mode: soft-light;
+    background: repeating-linear-gradient(118deg, #fff 0 1px, transparent 1px 5px);
+  }
+
+  /* status bar */
+  .status { position: absolute; z-index: 20; top: 0; left: 0; right: 0; height: 54px; padding: 0 34px; display: flex; align-items: center; justify-content: space-between; font-weight: 600; font-size: 16px; pointer-events: none; }
+  .status .r { display: flex; gap: 6px; align-items: center; }
+  .island { position: absolute; z-index: 21; top: 11px; left: 50%; transform: translateX(-50%); width: 112px; height: 32px; border-radius: 20px; background: #000; }
+  .island::after { content: ""; position: absolute; right: 14px; top: 11px; width: 10px; height: 10px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #2b3a6b, #0a0d1a 70%); }
+
+  /* ═════ layar utama ═════ */
+  .home { position: absolute; inset: 0; z-index: 2; padding: 64px 22px 0; transition: transform .35s cubic-bezier(.3,.7,.2,1), filter .35s; }
+  .home.under { transform: scale(.94); filter: blur(6px) brightness(.8); }
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px 12px; align-items: start; }
+
+  .widget {
+    grid-column: 1 / 3; grid-row: 1 / 3; align-self: stretch; padding: 14px 16px; border-radius: 26px; text-align: left; cursor: pointer;
+    background: linear-gradient(160deg, rgba(255,255,255,.3), rgba(255,255,255,.12)); border: 1px solid var(--kaca-tepi);
+    backdrop-filter: blur(22px) saturate(1.4); -webkit-backdrop-filter: blur(22px) saturate(1.4);
+    display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 8px 24px -10px rgba(0,0,0,.35);
+  }
+  .widget small { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; opacity: .85; }
+  .widget .t { font-size: 46px; line-height: 1; font-weight: 300; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+  .widget .d { font-size: 14px; font-weight: 500; opacity: .9; }
+
+  .wide {
+    grid-column: 1 / -1; margin-top: 4px; padding: 14px 18px; border-radius: 26px; text-align: left; cursor: pointer;
+    background: linear-gradient(120deg, rgba(58,134,255,.55), rgba(255,255,255,.16)); border: 1px solid var(--kaca-tepi);
+    backdrop-filter: blur(22px) saturate(1.4); -webkit-backdrop-filter: blur(22px) saturate(1.4);
+    display: flex; align-items: center; justify-content: space-between; box-shadow: 0 8px 24px -10px rgba(0,0,0,.35);
+  }
+  .wide small { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; opacity: .85; display: block; }
+  .wide .b { font-size: 40px; font-weight: 300; line-height: 1.1; letter-spacing: -.02em; }
+  .wide .k { font-size: 14px; opacity: .92; margin-top: 2px; }
+  .wide .e { font-size: 46px; line-height: 1; }
+  .app { display: flex; flex-direction: column; align-items: center; gap: 6px; background: none; border: 0; padding: 0; cursor: pointer; }
+  .tile {
+    width: min(100%, 64px); aspect-ratio: 1; border-radius: 23%; display: grid; place-items: center; position: relative; overflow: hidden;
+    box-shadow: 0 6px 14px -6px rgba(0,0,0,.45), inset 0 0 0 .5px rgba(255,255,255,.35), inset 0 1px 0 rgba(255,255,255,.35);
+    transition: transform .15s;
+  }
+  .tile svg { width: 100%; height: 100%; }
+  .app:active .tile { transform: scale(.9); filter: brightness(.9); }
+  .app .nm { font-size: 12px; font-weight: 500; text-shadow: 0 1px 3px rgba(0,0,0,.45); white-space: nowrap; }
+
+  .search {
+    position: absolute; left: 50%; transform: translateX(-50%); bottom: 118px; width: 112px; height: 32px; border-radius: 16px; border: 0;
+    background: var(--kaca); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); font-size: 13px; font-weight: 500;
+    display: flex; align-items: center; justify-content: center; gap: 6px; box-shadow: inset 0 0 0 1px var(--kaca-tepi); cursor: pointer;
+  }
+  .dock {
+    position: absolute; z-index: 3; left: 14px; right: 14px; bottom: 30px; padding: 12px 14px; border-radius: 34px;
+    display: flex; justify-content: space-between;
+    background: var(--kaca); border: 1px solid var(--kaca-tepi); backdrop-filter: blur(26px) saturate(1.4); -webkit-backdrop-filter: blur(26px) saturate(1.4);
+  }
+  .dock .tile { width: 54px; }
+  .indikator { position: absolute; z-index: 30; left: 50%; bottom: 8px; transform: translateX(-50%); width: 140px; height: 22px; border: 0; background: none; cursor: pointer; }
+  .indikator::after { content: ""; position: absolute; left: 3px; right: 3px; top: 8px; height: 5px; border-radius: 3px; background: rgba(255,255,255,.9); box-shadow: 0 0 6px rgba(0,0,0,.25); }
+
+  /* ═════ layar aplikasi ═════ */
+  #screen {
+    position: absolute; inset: 0; z-index: 10; overflow: hidden; display: none; flex-direction: column;
+    background: #f2f2f7; color: #111; border-radius: inherit;
+    transform: scale(.2); opacity: 0;
+  }
+  #screen.on { display: flex; animation: buka .38s cubic-bezier(.2,.8,.2,1) forwards; }
+  #screen.off { display: flex; animation: tutup .26s ease-in forwards; }
+  @keyframes buka { from { transform: scale(.2); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  @keyframes tutup { from { transform: scale(1); opacity: 1; } to { transform: scale(.2); opacity: 0; } }
+  #screen.gelap { background: #000; color: #fff; }
+  #screen .bar { padding: 56px 18px 6px; display: flex; align-items: center; gap: 4px; flex: none; }
+  #screen .back { border: 0; background: none; font-size: 17px; color: #0a84ff; display: flex; align-items: center; gap: 2px; padding: 6px 4px; cursor: pointer; }
+  #screen h2 { margin: 0; padding: 0 20px 10px; font-size: 32px; font-weight: 700; letter-spacing: -.02em; flex: none; }
+  #screen .body { flex: 1; overflow: auto; padding: 4px 18px 60px; }
+  #screen.gelap .back { color: #ff9f0a; }
+  .display.terang .status { color: #111; }
+  .display.terang .indikator::after { background: rgba(0,0,0,.55); box-shadow: none; }
+
+  .daftar { background: #fff; border-radius: 14px; overflow: hidden; margin-bottom: 18px; }
+  .baris { display: flex; align-items: center; gap: 12px; padding: 11px 14px; font-size: 17px; border-bottom: .5px solid #e5e5ea; width: 100%; background: none; border-left: 0; border-right: 0; border-top: 0; text-align: left; color: inherit; cursor: pointer; }
+  .baris:last-child { border-bottom: 0; }
+  .baris .ic { width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; font-size: 17px; flex: none; }
+  .baris .sp { flex: 1; }
+  .baris .val { color: #8e8e93; font-size: 16px; }
+  .sw { width: 51px; height: 31px; border-radius: 16px; background: #e5e5ea; position: relative; transition: background .2s; flex: none; }
+  .sw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 2px 4px rgba(0,0,0,.25); transition: transform .2s; }
+  .sw.on { background: #34c759; } .sw.on::after { transform: translateX(20px); }
+  .tentang { background: #fff; border-radius: 14px; padding: 16px; margin-bottom: 18px; line-height: 1.6; font-size: 16px; display: none; }
+  .tentang.on { display: block; }
+
+  .tengah { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; padding-top: 24px; }
+  .tengah .tile { width: 108px; }
+  .tengah p { margin: 0; color: #6c6c70; font-size: 17px; max-width: 280px; line-height: 1.4; }
+  .gelap .tengah p { color: #98989d; }
+
+  /* jam */
+  .jam-besar { font-size: 76px; font-weight: 200; letter-spacing: -.04em; text-align: center; margin: 14px 0 0; font-variant-numeric: tabular-nums; }
+  .jam-tgl { text-align: center; color: #8e8e93; font-size: 18px; margin-bottom: 22px; }
+  .dunia { background: #fff; border-radius: 14px; overflow: hidden; }
+  .dunia div { display: flex; justify-content: space-between; align-items: baseline; padding: 12px 16px; border-bottom: .5px solid #e5e5ea; }
+  .dunia div:last-child { border: 0; }
+  .dunia b { font-weight: 500; } .dunia span { font-size: 28px; font-weight: 300; font-variant-numeric: tabular-nums; } .dunia small { color: #8e8e93; display: block; font-size: 13px; }
+
+  /* kalkulator */
+  .kalk { display: flex; flex-direction: column; justify-content: flex-end; height: 100%; padding-bottom: 20px; }
+  #layar { text-align: right; font-size: 84px; font-weight: 300; padding: 0 8px 12px; white-space: nowrap; overflow: hidden; line-height: 1.05; }
+  .tombol { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .tombol button { aspect-ratio: 1; border-radius: 50%; border: 0; font-size: 30px; background: #333336; color: #fff; cursor: pointer; transition: filter .1s; }
+  .tombol button:active { filter: brightness(1.5); }
+  .tombol .abu { background: #a5a5a8; color: #000; }
+  .tombol .op { background: #ff9f0a; font-size: 38px; }
+  .tombol .op.aktif { background: #fff; color: #ff9f0a; }
+  .tombol .nol { grid-column: span 2; aspect-ratio: auto; border-radius: 40px; text-align: left; padding-left: 28px; }
+
+  /* cuaca */
+  .langit { border-radius: 22px; padding: 22px; color: #fff; background: linear-gradient(180deg, #3f8cf0, #6cb6ff 60%, #a9d6ff); text-align: center; box-shadow: 0 10px 30px -14px rgba(30,100,220,.7); }
+  .langit h3 { margin: 0; font-size: 26px; font-weight: 500; } .langit .s { font-size: 88px; font-weight: 200; line-height: 1.05; } .langit p { margin: 0; font-size: 18px; }
+  .jamjam { display: flex; justify-content: space-between; background: rgba(255,255,255,.22); border-radius: 16px; padding: 14px 12px; margin-top: 18px; font-size: 15px; }
+  .jamjam div { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .catatan { color: #8e8e93; font-size: 13px; text-align: center; margin-top: 14px; }
+
+  /* musik */
+  .lagu { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .sampul { width: 230px; height: 230px; border-radius: 22px; box-shadow: 0 24px 40px -16px rgba(230,57,70,.6); margin: 10px 0 18px; transition: transform .4s;
+    background: radial-gradient(60% 50% at 20% 15%, var(--kuning), transparent 70%), radial-gradient(60% 50% at 90% 20%, var(--oranye), transparent 70%), radial-gradient(60% 60% at 10% 100%, var(--merah), transparent 70%), radial-gradient(60% 60% at 95% 100%, var(--biru), transparent 70%), #6a4aa6; }
+  .lagu.main .sampul { transform: scale(1.04); }
+  .lagu h3 { margin: 0; font-size: 22px; } .lagu .a { color: #ff453a; font-size: 18px; }
+  .prog { width: 100%; height: 5px; border-radius: 3px; background: #3a3a3c; margin: 20px 0 4px; overflow: hidden; } .prog i { display: block; height: 100%; width: 0; background: #ebebf5; }
+  .ctrl { display: flex; align-items: center; gap: 34px; margin-top: 10px; }
+  .ctrl button { border: 0; background: none; color: #fff; font-size: 34px; cursor: pointer; } .ctrl .p { font-size: 54px; }
+
+  .btn-besar { border: 0; background: #0a84ff; color: #fff; font-size: 17px; font-weight: 600; padding: 12px 26px; border-radius: 14px; cursor: pointer; }
+  .btn-besar:active { filter: brightness(.9); }
+
+  /* ═════ layar HP sungguhan (aplikasi di Android) ═════ */
+  @media (max-width: 520px) {
+    body { padding: 0; place-items: stretch; }
+    .caption, .island, .status { display: none; }
+    .device { width: 100vw; height: 100dvh; min-height: 0; padding: 0; border-radius: 0; background: none; box-shadow: none; }
+    .device::before, .device::after { display: none; }
+    .display { border-radius: 0; }
+    .home { padding-top: 22px; }
+    #screen .bar { padding-top: 14px; }
+  }
+  @media (max-width: 520px) and (max-height: 700px) { .search { display: none; } }
+  @media (prefers-reduced-motion: reduce) { #screen.on, #screen.off { animation-duration: .01s; } }
+</style>
+</head>
+<body>
+
+<div class="device">
+  <div class="display" id="display">
+    <div class="wall"></div>
+
+    <div class="island"></div>
+    <div class="status">
+      <span id="jamStatus">9:41</span>
+      <span class="r">
+        <svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+        <svg width="17" height="12" viewBox="0 0 17 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M1.5 4.2a10 10 0 0 1 14 0M4 7a6.4 6.4 0 0 1 9 0"/><circle cx="8.5" cy="10" r="1.2" fill="currentColor" stroke="none"/></svg>
+        <svg width="27" height="13" viewBox="0 0 27 13"><rect x=".5" y=".5" width="22" height="12" rx="3.5" fill="none" stroke="currentColor" opacity=".5"/><rect x="2" y="2" width="19" height="9" rx="2.2" fill="currentColor"/><path d="M24 4.5v4c1-.3 1.7-1.1 1.7-2s-.7-1.7-1.7-2z" fill="currentColor" opacity=".5"/></svg>
+      </span>
+    </div>
+
+    <div class="home" id="home">
+      <div class="grid" id="grid"></div>
+      <button class="search" id="cari" aria-label="Cari">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M16 16l5 5"/></svg>Cari
+      </button>
+      <div class="dock" id="dock"></div>
+    </div>
+
+    <div id="screen"></div>
+    <button class="indikator" id="indikator" aria-label="Kembali ke layar utama"></button>
+  </div>
+</div>
+<div class="caption">iphone-aslan · dibuat oleh Aslan</div>
+
+<script>
+/* ═════ ikon: gradasi + gambar putih, ukuran 60×60 ═════ */
+const W = '#fff';
+const APPS = {
+  pengaturan: { n: 'Pengaturan', bg: 'linear-gradient(160deg,#a8afbd,#5b6270)',
+    g: `<circle cx="30" cy="30" r="17" fill="none" stroke="${W}" stroke-width="6" stroke-dasharray="6.7 6.7"/><circle cx="30" cy="30" r="14" fill="${W}"/><circle cx="30" cy="30" r="6" fill="#6b7280"/>` },
+  youtube: { n: 'YouTube', bg: 'linear-gradient(160deg,#ff4b4b,#c40d0d)',
+    g: `<rect x="10" y="17" width="40" height="27" rx="9" fill="${W}"/><path d="M26 23l13 7.5L26 38z" fill="#e11d1d"/>` },
+  google: { n: 'Google', bg: '#fff',
+    g: `<g fill="none" stroke-width="6.5"><path d="M39.9 20.1A14 14 0 0 0 17.9 23" stroke="#ea4335"/><path d="M17.9 23A14 14 0 0 0 17.9 37" stroke="#fbbc05"/><path d="M17.9 37A14 14 0 0 0 39.9 39.9" stroke="#34a853"/><path d="M39.9 39.9A14 14 0 0 0 44 30H31" stroke="#4285f4"/></g>` },
+  playstore: { n: 'Play Store', bg: '#fff',
+    g: `<path d="M19 14l15 16-15 16z" fill="#00c3ff"/><path d="M19 14l20 11.5-5 4.5z" fill="#34a853"/><path d="M39 25.5l6.2 4.5-6.2 4.5-5-4.5z" fill="#fbbc05"/><path d="M19 46l15-16 5 4.5z" fill="#ea4335"/>` },
+  meet: { n: 'Meet', bg: 'linear-gradient(160deg,#18c27a,#0a7a50)',
+    g: `<rect x="11" y="19" width="26" height="22" rx="5" fill="${W}"/><path d="M39 27l10-6v18l-10-6z" fill="${W}"/>` },
+  jam: { n: 'Jam', bg: '#111',
+    g: `<circle cx="30" cy="30" r="20" fill="${W}"/><g stroke="#111" stroke-width="3" stroke-linecap="round"><path d="M30 30V17M30 30l9 5"/></g><path d="M30 30L22 42" stroke="#ff9f0a" stroke-width="1.8" stroke-linecap="round"/><circle cx="30" cy="30" r="2.2" fill="#ff9f0a"/>` },
+  facebook: { n: 'Facebook', bg: 'linear-gradient(160deg,#3b97ff,#0b58d1)',
+    g: `<path d="M32.5 50V33h5.5l.9-6.4h-6.4v-4c0-1.9.8-3.1 3.2-3.1h3.4v-5.6c-.6-.1-2.6-.2-4.8-.2-5 0-8.2 3-8.2 8.4v4.5H16.5V33h5.6v17z" fill="${W}"/>` },
+  cctv: { n: 'CCTV', bg: 'linear-gradient(160deg,#3a4050,#12141a)',
+    g: `<rect x="10" y="19" width="34" height="16" rx="5" fill="#e5e7eb"/><circle cx="20" cy="27" r="5" fill="#12141a"/><circle cx="20" cy="27" r="2" fill="#3a86ff"/><circle cx="38" cy="24" r="1.8" fill="#ff453a"/><path d="M44 27h5M27 35v6M19 43h16" stroke="#e5e7eb" stroke-width="3" stroke-linecap="round"/>` },
+  kalkulator: { n: 'Kalkulator', bg: 'linear-gradient(160deg,#3b3b3f,#0a0a0b)',
+    g: `<rect x="13" y="12" width="34" height="11" rx="3" fill="#a5a5a8"/><g fill="#d4d4d8"><circle cx="19" cy="33" r="3.8"/><circle cx="30" cy="33" r="3.8"/><circle cx="19" cy="43" r="3.8"/><circle cx="30" cy="43" r="3.8"/></g><g fill="#ff9f0a"><circle cx="41" cy="33" r="3.8"/><circle cx="41" cy="43" r="3.8"/></g>` },
+  cuaca: { n: 'Cuaca', bg: 'linear-gradient(180deg,#2f80ed,#7cc3ff)',
+    g: `<circle cx="22" cy="23" r="10" fill="#ffd60a"/><path d="M19 47a9 9 0 0 1 1-18 12.5 12.5 0 0 1 24 3.5 7.8 7.8 0 0 1-1 14.5z" fill="${W}"/>` },
+  sekolah: { n: 'Sekolah', bg: 'linear-gradient(160deg,#ffbe55,#f2710c)',
+    g: `<path d="M30 15l21 10.5L30 36 9 25.5z" fill="${W}"/><path d="M17 31v9c4 5 22 5 26 0v-9l-13 6.5z" fill="${W}" opacity=".92"/><path d="M51 26v12" stroke="${W}" stroke-width="3" stroke-linecap="round"/>` },
+  sampah: { n: 'Tong Sampah', bg: 'linear-gradient(160deg,#9aa6ba,#4a5568)',
+    g: `<rect x="15" y="17" width="30" height="5" rx="2.5" fill="${W}"/><rect x="25" y="12" width="10" height="5" rx="2" fill="${W}"/><path d="M18 25h24l-2 23a3 3 0 0 1-3 3H23a3 3 0 0 1-3-3z" fill="${W}"/><path d="M25 30v15M30 30v15M35 30v15" stroke="#6b7280" stroke-width="2.4" stroke-linecap="round"/>` },
+  telepon: { n: 'Telepon', bg: 'linear-gradient(160deg,#42d26b,#16a34a)',
+    g: `<path d="M20 13c-3 0-6 3-6 6 0 15 12 27 27 27 3 0 6-3 6-6l-1-4-9-3-4 4c-4-2-8-6-10-10l4-4-3-9z" fill="${W}" transform="translate(0 0)"/>` },
+  pencarian: { n: 'Pencarian', bg: 'linear-gradient(160deg,#4a9bff,#1d4fd8)',
+    g: `<circle cx="26" cy="26" r="11" fill="none" stroke="${W}" stroke-width="5.5"/><path d="M34.5 34.5l12 12" stroke="${W}" stroke-width="6" stroke-linecap="round"/>` },
+  musik: { n: 'Musik', bg: 'linear-gradient(160deg,#ff5d7a,#c8133f)',
+    g: `<path d="M24 41V20l21-5v22" fill="none" stroke="${W}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="19.5" cy="42" rx="6" ry="4.6" fill="${W}"/><ellipse cx="40.5" cy="38" rx="6" ry="4.6" fill="${W}"/>` },
+  foto: { n: 'Foto', bg: '#fff',
+    g: [['#ff3b30',0],['#ff9500',60],['#ffcc00',120],['#34c759',180],['#32ade6',240],['#af52de',300]].map(([c, r]) =>
+      `<ellipse cx="30" cy="20" rx="6.5" ry="11" fill="${c}" opacity=".85" transform="rotate(${r} 30 30)" style="mix-blend-mode:multiply"/>`).join('') },
+  whatsapp: { n: 'WhatsApp', bg: 'linear-gradient(160deg,#3ddc7a,#0f9d58)',
+    g: `<path d="M30 12a18 18 0 0 0-15.4 27.3L12 48l9-2.4A18 18 0 1 0 30 12z" fill="none" stroke="${W}" stroke-width="3.6" stroke-linejoin="round"/><path d="M23.5 22c-.7 1.2-.6 3.4 1 6 2 3.2 5 5.6 8 6.2 1.4.3 2.8-.5 3.2-1.8l-3.6-1.8-1.6 1.4c-2.2-1.2-4-3-5-5.2l1.4-1.4z" fill="${W}"/>` },
+};
+/* Urutan sesuai gambar Aslan: 4 ikon di samping jam, lalu baris-baris di bawahnya. Sisanya masuk dock. */
+const GRID = ['pengaturan', 'youtube', 'google', 'playstore', 'meet', 'jam', 'facebook', 'cctv', 'kalkulator', 'cuaca', 'sekolah', 'sampah'];
+const DOCK = ['telepon', 'pencarian', 'musik', 'foto', 'whatsapp'];
+const $ = (id) => document.getElementById(id);
+const tile = (id) => `<div class="tile" style="background:${APPS[id].bg}"><svg viewBox="0 0 60 60">${APPS[id].g}</svg></div>`;
+const btn = (id, label) => `<button class="app" data-app="${id}" aria-label="${APPS[id].n}">${tile(id)}${label ? `<span class="nm">${APPS[id].n}</span>` : ''}</button>`;
+
+$('grid').innerHTML =
+  `<button class="widget" data-app="jam" aria-label="Jam"><small>Jam</small><div><div class="t" id="wJam">9:41</div><div class="d" id="wTgl"></div></div></button>` +
+  GRID.map(id => btn(id, true)).join('') +
+  `<button class="wide" data-app="cuaca" aria-label="Cuaca"><div><small>Cuaca · Kotaku</small><div class="b">30°</div><div class="k">Cerah · T 33° R 25°</div></div><div class="e">☀️</div></button>`;
+$('dock').innerHTML = DOCK.map(id => btn(id, false)).join('');
+
+/* ═════ jam & tanggal di layar utama ═════ */
+const pad = (n) => String(n).padStart(2, '0');
+function tick() {
+  const d = new Date();
+  const t = `${d.getHours()}:${pad(d.getMinutes())}`;
+  $('jamStatus').textContent = t; $('wJam').textContent = t;
+  $('wTgl').textContent = d.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' });
+}
+tick(); setInterval(tick, 10000);
+
+/* ═════ buka & tutup aplikasi ═════ */
+const screen = $('screen'), home = $('home');
+let timer = null, aktif = null;
+const back = '<button class="back" onclick="goHome()"><svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2L2 10l8 8"/></svg>Beranda</button>';
+
+function openApp(id, from) {
+  if (aktif) return;
+  aktif = id; clearInterval(timer);
+  const d = $('display').getBoundingClientRect();
+  if (from) { const r = from.getBoundingClientRect(); screen.style.transformOrigin = `${r.left + r.width / 2 - d.left}px ${r.top + r.height / 2 - d.top}px`; }
+  const a = APPS[id];
+  screen.className = id === 'kalkulator' || id === 'musik' ? 'gelap' : '';
+  screen.innerHTML = `<div class="bar">${back}</div><h2>${a.n}</h2><div class="body" id="isi"></div>`;
+  (VIEW[id] || VIEW._baru)(id);
+  screen.classList.add('on'); home.classList.add('under');
+  $('display').classList.toggle('terang', !screen.classList.contains('gelap'));
+}
+function goHome() {
+  if (!aktif) return;
+  clearInterval(timer); aktif = null;
+  screen.classList.remove('on'); screen.classList.add('off'); home.classList.remove('under'); $('display').classList.remove('terang');
+  setTimeout(() => { if (!aktif) screen.className = ''; }, 260);
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-app]');
+  if (b) openApp(b.dataset.app, b);
+});
+$('cari').onclick = () => openApp('pencarian', $('cari'));
+$('indikator').onclick = goHome;
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') goHome(); });
+
+/* ═════ isi tiap aplikasi ═════ */
+const VIEW = {
+  _baru(id) {
+    $('isi').innerHTML = `<div class="tengah">${tile(id)}<p>Aplikasi <b>${APPS[id].n}</b> sedang dibuat oleh Aslan. Tunggu ya!</p></div>`;
+  },
+
+  pengaturan() {
+    const sw = (on) => `<span class="sw${on ? ' on' : ''}"></span>`;
+    const row = (bg, ic, t, right) => `<button class="baris"><span class="ic" style="background:${bg}">${ic}</span><span class="sp">${t}</span>${right}</button>`;
+    $('isi').innerHTML = `
+      <div class="daftar">
+        ${row('#ff9f0a', '✈️', 'Mode Pesawat', sw(false))}
+        ${row('#0a84ff', '📶', 'Wi-Fi', '<span class="val">Rumah</span>')}
+        ${row('#0a84ff', '🔵', 'Bluetooth', sw(true))}
+      </div>
+      <div class="daftar">
+        ${row('#5e5ce6', '🔔', 'Notifikasi', '<span class="val">›</span>')}
+        ${row('#ff375f', '🔊', 'Suara', '<span class="val">›</span>')}
+        ${row('#5856d6', '🌙', 'Fokus Belajar', sw(true))}
+      </div>
+      <div class="daftar"><button class="baris" id="tg">${'<span class="ic" style="background:#8e8e93">ℹ️</span>'}<span class="sp">Tentang HP</span><span class="val">›</span></button></div>
+      <div class="tentang" id="tt"><b>iPhone Aslan</b><br>Pemilik: Aslan<br>Dibuat oleh: Aslan, kelas 4<br>Model: Buatan sendiri 💛<br>Aplikasi: 17</div>`;
+    $('isi').onclick = (e) => {
+      const s = e.target.closest('.baris')?.querySelector('.sw'); if (s) s.classList.toggle('on');
+      if (e.target.closest('#tg')) $('tt').classList.toggle('on');
+    };
+  },
+
+  jam() {
+    $('isi').innerHTML = `<div class="jam-besar" id="jb"></div><div class="jam-tgl" id="jt"></div>
+      <div class="dunia" id="dn"></div>`;
+    const kota = [['Jakarta', 'WIB', 'Asia/Jakarta'], ['Makassar', 'WITA', 'Asia/Makassar'], ['Jayapura', 'WIT', 'Asia/Jayapura'], ['Tokyo', 'Jepang', 'Asia/Tokyo'], ['London', 'Inggris', 'Europe/London']];
+    const f = () => {
+      const d = new Date();
+      $('jb').textContent = d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).replace(/\./g, ':');
+      $('jt').textContent = d.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+      $('dn').innerHTML = kota.map(([n, z, tz]) => `<div><b>${n}<small>${z}</small></b><span>${d.toLocaleTimeString('id-ID', { timeZone: tz, hour: '2-digit', minute: '2-digit', hour12: false }).replace('.', ':')}</span></div>`).join('');
+    };
+    f(); timer = setInterval(f, 1000);
+  },
+
+  kalkulator() {
+    const keys = [['AC','abu'],['±','abu'],['%','abu'],['÷','op'],['7'],['8'],['9'],['×','op'],['4'],['5'],['6'],['−','op'],['1'],['2'],['3'],['+','op'],['0','nol'],[','],['=','op']];
+    $('isi').innerHTML = `<div class="kalk"><div id="layar">0</div><div class="tombol" id="tb">${keys.map(([k, c]) => `<button class="${c || ''}" data-k="${k}">${k}</button>`).join('')}</div></div>`;
+    $('isi').style.padding = '0 14px 20px';
+    let cur = '0', acc = null, op = null, baru = false;
+    const hitung = (a, b, o) => o === '+' ? a + b : o === '−' ? a - b : o === '×' ? a * b : (b === 0 ? NaN : a / b);
+    const rapi = (n) => String(Number(n.toPrecision(10)));
+    const tampil = () => {
+      let [i, d] = cur.split('.');
+      i = i.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+      const s = cur === 'Error' ? 'Error' : d !== undefined ? `${i},${d}` : i;
+      const el = $('layar'); el.textContent = s; el.style.fontSize = s.length > 11 ? '44px' : s.length > 8 ? '58px' : s.length > 6 ? '70px' : '84px';
+      document.querySelectorAll('.tombol .op').forEach(b => b.classList.toggle('aktif', op === b.dataset.k && baru && b.dataset.k !== '='));
+      $('tb').querySelector('[data-k="AC"]').textContent = cur === '0' && acc === null ? 'AC' : 'C';
+    };
+    $('tb').onclick = (e) => {
+      const k = e.target.dataset.k; if (!k) return;
+      if (/^\d$/.test(k)) { cur = (baru || cur === '0' || cur === 'Error') ? k : (cur.replace(/[-.]/g, '').length < 9 ? cur + k : cur); baru = false; }
+      else if (k === ',') { if (baru || cur === 'Error') { cur = '0.'; baru = false; } else if (!cur.includes('.')) cur += '.'; }
+      else if (k === 'AC') { cur = '0'; acc = null; op = null; baru = false; }
+      else if (k === '±') { if (cur !== '0' && cur !== 'Error') cur = cur.startsWith('-') ? cur.slice(1) : '-' + cur; }
+      else if (k === '%') { if (cur !== 'Error') cur = rapi(parseFloat(cur) / 100); }
+      else if (k === '=') { if (op !== null) { const r = hitung(acc, parseFloat(cur), op); cur = isNaN(r) ? 'Error' : rapi(r); op = null; acc = null; baru = true; } }
+      else { if (op !== null && !baru) { const r = hitung(acc, parseFloat(cur), op); cur = isNaN(r) ? 'Error' : rapi(r); } acc = parseFloat(cur); op = k; baru = true; }
+      tampil();
+    };
+  },
+
+  cuaca() {
+    const j = [['Sekarang', '☀️', 30], ['10', '☀️', 31], ['11', '⛅', 32], ['12', '⛅', 33], ['13', '🌤️', 32]];
+    $('isi').innerHTML = `<div class="langit"><h3>Kotaku</h3><div class="s">30°</div><p>Cerah</p><p>T: 33° &nbsp; R: 25°</p>
+      <div class="jamjam">${j.map(([a, b, c]) => `<div><span>${a}</span><span style="font-size:24px">${b}</span><b>${c}°</b></div>`).join('')}</div></div>
+      <div class="catatan">Data contoh. Belum terhubung ke internet.</div>`;
+  },
+
+  sampah() {
+    let n = 0;
+    $('isi').innerHTML = `<div class="tengah"><div style="font-size:92px;line-height:1" id="bin">🗑️</div><h3 id="bj" style="margin:0;font-size:22px">Tong sampah kosong</h3>
+      <p id="bt">Tekan tombol untuk membuang sampah.</p><button class="btn-besar" id="bb">Buang sampah</button></div>`;
+    $('bb').onclick = () => {
+      n++;
+      $('bj').textContent = n < 5 ? `${n} sampah dibuang` : 'Tong sampah penuh!';
+      $('bt').textContent = n < 5 ? 'Bagus, lingkungan jadi bersih. 🌱' : 'Ayo bawa ke tempat sampah besar. 🚛';
+      $('bin').textContent = n < 5 ? '🗑️' : '🗑️💨';
+      if (n >= 5) $('bb').textContent = 'Kosongkan';
+      if (n > 5) { n = 0; $('bj').textContent = 'Tong sampah kosong'; $('bt').textContent = 'Terima kasih sudah membersihkan!'; $('bin').textContent = '🗑️'; $('bb').textContent = 'Buang sampah'; }
+    };
+  },
+
+  musik() {
+    $('isi').innerHTML = `<div class="lagu" id="lg"><div class="sampul"></div><h3>Lagu Aslan</h3><div class="a">Aslan</div>
+      <div class="prog"><i id="pg"></i></div>
+      <div class="ctrl"><button aria-label="Sebelumnya">⏮</button><button class="p" id="pp" aria-label="Putar">▶</button><button aria-label="Berikutnya">⏭</button></div></div>`;
+    let t = 0, main = false;
+    $('pp').onclick = () => {
+      main = !main; $('pp').textContent = main ? '⏸' : '▶'; $('lg').classList.toggle('main', main);
+      clearInterval(timer);
+      if (main) timer = setInterval(() => { t = (t + 1) % 100; $('pg').style.width = t + '%'; }, 300);
+    };
+  },
+};
+</script>
+</body>
+</html>

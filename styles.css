@@ -889,3 +889,5 @@ a.game-card:active { transform: scale(.98); }
   .side-sep { margin: 6px; }
 }
 
+/* Mengetik butuh keyboard komputer: sembunyikan di tablet/HP */
+@media (pointer: coarse) { .menu-tile.desktop-only { display: none; } }

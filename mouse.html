@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0C8A4B">
+<link rel="apple-touch-icon" href="icon.png">
+<title>Jago Mouse — Aslan's Daily Quest</title>
+<script>
+  // Hanya untuk komputer (sama seperti Mengetik, Folder, dan Logika).
+  var DESKTOP = !matchMedia('(pointer: coarse)').matches
+    && !/Android|iPhone|iPad|iPod|Mobile|Tablet/i.test(navigator.userAgent)
+    && !(/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  if (!DESKTOP) document.documentElement.classList.add('locked');
+</script>
+<link rel="stylesheet" href="theme.css">
+<style>
+:root { --shell: 1400px; }
+#lockScreen { display: none; }
+[hidden] { display: none !important; }
+.locked #lockScreen { display: block; }
+.locked .app { display: none !important; }
+.shell { max-width: 1400px; }
+.top { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.top h1 { flex: 1; font-family: var(--font-display); font-size: 26px; font-weight: 600; white-space: nowrap; }
+.reset-box { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-weight: 700; }
+.reset-box .input { width: 110px; }
+
+.work { display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 14px; align-items: start; }
+.side { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow-sm); padding: 12px 14px; display: flex; flex-direction: column; gap: 9px; }
+.hari { display: grid; grid-template-columns: repeat(30, 1fr); gap: 4px; }
+.hr { height: 34px; border-radius: 9px; border: 1.5px solid var(--line-strong); background: var(--surface); font-weight: 800; font-size: 14px; color: var(--ink-2); padding: 0; }
+.hr.ul { background: var(--violet-soft); border-color: #cfc2ff; }
+.hr.ok { background: var(--brand-500); border-color: var(--brand-500); color: #fff; }
+.hr.cur { box-shadow: 0 0 0 3px rgba(244, 174, 22, .8); }
+#namaHari { font-size: 17px; }
+#tag { font-size: 12px; font-weight: 800; color: var(--ink-3); }
+.soal-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; justify-items: center; }
+.dot { width: 36px; height: 36px; padding: 0; border-radius: 50%; border: 2px solid var(--line-strong); background: var(--surface); font-weight: 800; }
+.dot.ok { background: var(--brand-500); border-color: var(--brand-500); color: #fff; }
+.dot.cur { box-shadow: 0 0 0 4px rgba(244, 174, 22, .7); }
+.side h2 { font-family: var(--font-display); font-size: 21px; font-weight: 600; line-height: 1.2; }
+.side p { font-size: 15px; font-weight: 600; line-height: 1.5; color: var(--ink-2); }
+.tip { padding: 10px 12px; border-radius: var(--r-sm); background: var(--gold-soft); color: var(--gold-ink); font-size: 14px; font-weight: 700; line-height: 1.45; }
+.mouse-row { display: flex; align-items: center; gap: 14px; }
+.mouse-row svg { width: 50px; flex: none; }
+.mouse-row b { font-size: 14px; line-height: 1.4; }
+.stat { display: flex; justify-content: space-between; font-weight: 800; font-size: 14px; color: var(--ink-3); }
+.stat b { color: var(--ink); font-size: 18px; font-variant-numeric: tabular-nums; }
+.side .btns { display: grid; grid-template-columns: 1.45fr 1fr; gap: 8px; }
+.side .btns .btn { padding: 0 6px; font-size: 14px; white-space: nowrap; }
+.page { padding-bottom: 14px !important; }
+
+/* gambar mouse: bagian yang dipakai menyala */
+.mb { fill: #fff; stroke: #46574D; stroke-width: 3; transition: fill .12s; }
+.need .mb.l, .need .mb.r, .need .mb.w { fill: #FFF6DD; }
+svg[data-need~="l"] .mb.l, svg[data-need~="r"] .mb.r, svg[data-need~="w"] .mb.w { fill: #FFDf8a; }
+svg .mb.l.lit, svg .mb.r.lit, svg .mb.w.lit { fill: #16A35B; }
+
+/* ── Arena ── */
+#frame { position: relative; border-radius: 22px; overflow: hidden; box-shadow: var(--shadow-md); margin: 0 auto; }
+#stage {
+  position: absolute; left: 0; top: 0; width: 1000px; height: 560px; transform-origin: 0 0; overflow: hidden;
+  user-select: none; -webkit-user-select: none; color: #fff; font-weight: 800;
+  background:
+    radial-gradient(420px 300px at 85% 10%, rgba(122, 90, 248, .55), transparent 70%),
+    radial-gradient(480px 320px at 8% 95%, rgba(14, 159, 155, .45), transparent 70%), #0D1330;
+}
+.sky { position: absolute; inset: 0; pointer-events: none; }
+.sky i { position: absolute; border-radius: 50%; background: #fff; }
+.o { position: absolute; display: grid; place-items: center; line-height: 1; }
+.tap { cursor: pointer; }
+.glow { filter: drop-shadow(0 0 12px rgba(255, 214, 90, .75)); }
+.item { position: absolute; display: grid; place-items: center; line-height: 1; cursor: grab; border-radius: 16px; background: rgba(255, 255, 255, .13); box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .25); z-index: 5; }
+.item.plain { background: none; box-shadow: none; border-radius: 0; }
+.item.drag { cursor: grabbing; z-index: 50; filter: drop-shadow(0 14px 14px rgba(0, 0, 0, .5)); }
+.item.sel { box-shadow: 0 0 0 4px #FFD65A; background: rgba(255, 214, 90, .3); }
+.item.ok { cursor: default; background: none; box-shadow: none; pointer-events: none; z-index: 4; }
+.zone { position: absolute; border: 3px dashed rgba(255, 255, 255, .45); border-radius: 22px; background: rgba(255, 255, 255, .06); display: flex; align-items: flex-end; justify-content: center; padding-bottom: 10px; font-size: 18px; transition: background .15s, border-color .15s; }
+.zone.hot { background: rgba(63, 191, 122, .35); border-color: #7CF0AE; }
+.zone.slot { border-width: 2px; border-radius: 10px; padding: 0; }
+.menu { position: absolute; z-index: 60; width: 190px; padding: 6px; border-radius: 12px; background: #fff; color: var(--ink); box-shadow: 0 20px 40px rgba(0, 0, 0, .5); font-size: 16px; }
+.menu div { padding: 10px 12px; border-radius: 8px; cursor: pointer; }
+.menu div:hover { background: var(--sky-soft); }
+.lasso { position: absolute; z-index: 40; border: 2px solid #7CC4FF; background: rgba(124, 196, 255, .22); pointer-events: none; }
+.label { position: absolute; font-size: 18px; color: #fff; text-align: center; pointer-events: none; }
+.pane { position: absolute; overflow: auto; scrollbar-width: auto; overscroll-behavior: contain; }
+.pane .long { position: relative; }
+#say { position: absolute; z-index: 90; left: 50%; bottom: 16px; transform: translateX(-50%); padding: 9px 18px; border-radius: 99px; background: rgba(0, 0, 0, .72); font-size: 17px; opacity: 0; transition: opacity .2s; pointer-events: none; white-space: nowrap; }
+#say.on { opacity: 1; }
+#ghost { position: absolute; z-index: 100; left: 0; top: 0; width: 46px; pointer-events: none; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .6)); }
+#frame.contoh { box-shadow: 0 0 0 5px #F4AE16; }
+.ring { position: absolute; z-index: 98; width: 20px; height: 20px; margin: -10px; border: 4px solid #FFD65A; border-radius: 50%; pointer-events: none; }
+#winBox { position: absolute; inset: 0; z-index: 95; display: grid; place-content: center; justify-items: center; gap: 12px; background: rgba(8, 12, 34, .78); text-align: center; }
+#winBox .big { font-family: var(--font-display); font-size: 52px; font-weight: 600; }
+#winBox .sub { font-size: 20px; }
+#winBox .row { display: flex; gap: 12px; margin-top: 8px; }
+.conf { position: absolute; z-index: 96; width: 12px; height: 18px; border-radius: 3px; pointer-events: none; }
+
+.check { position: absolute; width: 330px; height: 66px; padding: 0 16px; border-radius: 16px; background: rgba(255, 255, 255, .1); display: flex; align-items: center; gap: 12px; font-size: 18px; pointer-events: none; }
+.check small { display: block; font-size: 13px; opacity: .8; margin-top: 3px; }
+.check i { font-style: normal; width: 32px; height: 32px; border-radius: 50%; border: 3px solid rgba(255, 255, 255, .5); display: grid; place-items: center; flex: none; }
+.check.ok { background: rgba(63, 191, 122, .4); }
+.check.ok i { background: #16A35B; border-color: #fff; }
+.floor { height: 100px; display: flex; align-items: center; justify-content: center; gap: 40px; font-size: 34px; border-bottom: 3px solid rgba(255, 255, 255, .18); }
+.toko { margin: 0 auto 60px; width: 620px; padding: 18px; border-radius: 22px; background: rgba(255, 255, 255, .12); }
+.toko h3 { font-size: 22px; margin-bottom: 10px; }
+.toko .isi { height: 230px; overflow: auto; overscroll-behavior: contain; border-radius: 14px; background: #fff; color: var(--ink); }
+.toko .isi div { height: 74px; display: flex; align-items: center; gap: 16px; padding: 0 20px; font-size: 20px; border-bottom: 1px solid var(--line); cursor: pointer; }
+.toko .isi div span { font-size: 40px; }
+.toko .isi div.ok { background: var(--brand-100); }
+.track { position: absolute; height: 22px; border-radius: 11px; background: rgba(255, 255, 255, .2); }
+.track .aim { position: absolute; top: -8px; bottom: -8px; border-radius: 10px; background: rgba(63, 191, 122, .55); border: 2px solid #7CF0AE; }
+.knob { position: absolute; top: -17px; width: 56px; height: 56px; margin-left: -28px; border-radius: 50%; background: #FFD65A; box-shadow: inset 0 -5px 0 rgba(0, 0, 0, .2), 0 6px 14px rgba(0, 0, 0, .4); cursor: grab; }
+.knob.ok { background: #3FBF7A; pointer-events: none; }
+.item.kartu { background: #fff; color: var(--ink); text-align: center; padding: 0 8px; line-height: 1.2; }
+.item.kartu.ok { background: var(--brand-100); }
+.bulat { border-radius: 50%; background: #2E7BF2; box-shadow: 0 0 18px rgba(124, 196, 255, .6); }
+.bulat.beres { background: #16A35B; opacity: .45; }
+.ketemu { pointer-events: none; }
+.lantai { display: flex; justify-content: center; gap: 34px; padding: 22px; border-bottom: 8px solid #5b3a7d; background: #8a5fb5; }
+.lantai div { width: 120px; height: 130px; border-radius: 12px; background: #ffe9a8; display: grid; place-items: end center; font-size: 70px; line-height: 1.1; }
+.gerbong { flex: none; width: 330px; height: 190px; border-radius: 22px; display: flex; align-items: center; justify-content: space-evenly; font-size: 80px; box-shadow: inset 0 -26px 0 rgba(0, 0, 0, .25); }
+.papan { height: 130px; display: flex; align-items: center; justify-content: space-around; font-size: 74px; background: #5a3a22; border-bottom: 14px solid #8b5e3c; }
+.jalurbar { position: absolute; border-radius: 15px; background: rgba(255, 255, 255, .18); }
+.batang { position: absolute; border-radius: 15px; background: #FFD65A; cursor: grab; }
+.jendela, .jendela2 { position: absolute; z-index: 5; border-radius: 12px; background: #fff; color: var(--ink); overflow: hidden; box-shadow: 0 18px 40px rgba(0, 0, 0, .5); }
+.jdl { height: 40px; padding: 0 6px 0 14px; background: #2E7BF2; color: #fff; display: flex; align-items: center; justify-content: space-between; cursor: grab; }
+.silang { width: 30px; height: 28px; border-radius: 7px; background: #EF5B4C; display: grid; place-items: center; cursor: pointer; }
+.isiJ { height: calc(100% - 40px); display: grid; place-content: center; justify-items: center; gap: 10px; text-align: center; line-height: 1.1; }
+.umpan { padding: 8px 14px; border-radius: 8px; background: #F4AE16; cursor: pointer; }
+.sudut { position: absolute; right: 0; bottom: 0; width: 34px; height: 34px; cursor: nwse-resize; background: linear-gradient(135deg, transparent 50%, #F4AE16 50%); }
+.bayang { position: absolute; z-index: 6; border: 4px dashed #7CF0AE; border-radius: 12px; pointer-events: none; }
+.kertas { position: absolute; padding: 26px 24px; border-radius: 18px; background: #fff; color: var(--ink); line-height: 1.7; overflow: hidden; }
+.kt { padding: 3px 5px; border-radius: 5px; cursor: text; }
+.kt.incar { border-bottom: 5px solid #F4AE16; }
+.kt.blokir { background: #9cc7ff; }
+.kt.jadi { background: var(--brand-200); }
+.item.incarF { box-shadow: inset 0 0 0 4px #F4AE16; }
+.item.incarF.sel { background: rgba(255, 214, 90, .45); box-shadow: 0 0 0 4px #7CF0AE; }
+.form { overflow: visible; padding: 16px 26px; line-height: 1.3; }
+.fl { padding: 9px 0; } .fl small { display: block; font-size: 14px; color: var(--ink-3); margin-bottom: 6px; }
+.op { display: inline-flex; align-items: center; gap: 8px; margin-right: 20px; cursor: pointer; }
+.op i { width: 24px; height: 24px; border: 3px solid var(--ink-3); border-radius: 6px; } .op.radio i { border-radius: 50%; }
+.op.on i { background: var(--brand-500); border-color: var(--brand-500); box-shadow: inset 0 0 0 3px #fff; }
+.drop { position: relative; width: 240px; padding: 8px 14px; border: 2px solid var(--line-strong); border-radius: 10px; cursor: pointer; display: flex; justify-content: space-between; }
+.lis { position: absolute; z-index: 9; left: 0; top: 100%; width: 100%; background: #fff; border-radius: 10px; box-shadow: var(--shadow-lg); padding: 4px; }
+.lis div { padding: 7px 12px; border-radius: 7px; } .lis div:hover { background: var(--sky-soft); }
+.kirim { position: absolute; right: 26px; bottom: 18px; padding: 10px 30px; border-radius: 12px; background: var(--brand-500); color: #fff; cursor: pointer; }
+.praktik { max-width: 620px; padding: 12px 20px; border-radius: 14px; background: #FFF6DD; color: #5e3f00; font-size: 18px; line-height: 1.4; }
+@media (max-width: 1000px) { .hari { grid-template-columns: repeat(15, 1fr); } .work { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="shell">
+  <main class="page">
+    <div class="card empty" id="lockScreen">
+      <span class="empty-emoji">🖱️</span><b>Jago Mouse hanya bisa dibuka di komputer.</b><br>
+      <a class="btn btn-primary" href="index.html" style="margin-top:16px">🏠 Kembali ke beranda</a>
+    </div>
+
+    <div class="app top">
+      <h1>🖱️ Jago Mouse</h1>
+      <b id="namaHari"></b>
+      <button class="btn btn-sm btn-danger" onclick="toggleReset()">🔄 Reset</button>
+      <a class="btn btn-sm btn-secondary" href="index.html">🏠 Beranda</a>
+    </div>
+    <form class="app card reset-box" id="resetBox" hidden onsubmit="resetAll(); return false">
+      <span>Hapus semua centang dan rekor? PIN Ayah/Bunda:</span>
+      <input class="input" type="password" inputmode="numeric" maxlength="4" id="pin" autocomplete="off">
+      <button class="btn btn-sm btn-danger">Reset ke nol</button>
+      <button class="btn btn-sm btn-ghost" type="button" onclick="toggleReset()">Batal</button>
+    </form>
+
+    <div class="app hari" id="hari"></div>
+    <div class="app work">
+      <aside class="side">
+        <div class="soal-row" id="soalRow"></div>
+        <div><small id="tag"></small><h2 id="judul"></h2></div>
+        <p id="tugas"></p>
+        <div class="mouse-row">
+          <svg id="mouse" viewBox="0 0 100 150">
+            <path class="mb" d="M8 60v36a42 42 0 0 0 84 0V60z"/>
+            <path class="mb l" d="M8 60V50A42 42 0 0 1 48 8v52z"/>
+            <path class="mb r" d="M92 60V50A42 42 0 0 0 52 8v52z"/>
+            <rect class="mb w" x="42" y="22" width="16" height="30" rx="8"/>
+          </svg>
+          <b id="jari"></b>
+        </div>
+        <div class="tip" id="tip"></div>
+        <div class="stat"><span>✅ <b id="hitung">0/0</b></span><span>⏱ <b id="waktu">0,0</b></span><span title="Rekor tercepat">🏆 <b id="rekor">–</b></span></div>
+        <div class="btns">
+          <button class="btn btn-primary" id="contohBtn" onclick="toggleDemo()">📖 Lihat contoh</button>
+          <button class="btn btn-secondary" onclick="openSoal(hr, no)">↺ Ulangi</button>
+        </div>
+      </aside>
+      <div id="frame"><div id="stage"></div></div>
+    </div>
+  </main>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const stage = $('stage'), W = 1000, H = 560, LS_KEY = 'aslan_mouse_30hari';
+const wait = (ms) => new Promise(r => setTimeout(r, ms));
+const rnd = (a, b) => a + Math.random() * (b - a);
+const shuffle = (a) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const secs = (ms) => (ms / 1000).toFixed(1).replace('.', ',');
+let data = {};
+try { data = JSON.parse(localStorage.getItem(LS_KEY)) || {}; } catch (e) {}   // 'hari-soal': waktu terbaik (ms)
+const save = () => { try { localStorage.setItem(LS_KEY, JSON.stringify(data)); } catch (e) {} };
+
+/* ════════ MESIN PERMAINAN ════════ */
+let hr = 1, no = 0, laju = 1, scale = 1, game = null, ctl = null, demo = null, count = 0, total = 0, t0 = 0, over = false, pos = { x: 500, y: 280 };
+
+// Semua pendengar & animasi milik satu soal; mati sendiri saat soal diganti.
+// Saat contoh diputar, mouse asli diabaikan supaya tidak mengganggu.
+function on(el, types, fn) {
+  types.split(' ').forEach(t => el.addEventListener(t, e => {
+    if (demo && e.isTrusted && t !== 'scroll') return;
+    if (!over) fn(e);
+  }, { signal: ctl.signal }));
+}
+function loop(fn) {
+  const s = ctl.signal; let last = performance.now();
+  const f = (now) => { if (s.aborted) return; if (!over) fn(Math.min(50, now - last), now); last = now; requestAnimationFrame(f); };
+  requestAnimationFrame(f);
+}
+const P = (e) => { const r = stage.getBoundingClientRect(); return { x: (e.clientX - r.left) / scale, y: (e.clientY - r.top) / scale }; };
+const box = (el) => { const r = el.getBoundingClientRect(), s = stage.getBoundingClientRect(); return { x: (r.left - s.left) / scale, y: (r.top - s.top) / scale, w: r.width / scale, h: r.height / scale }; };
+const mid = (el) => { const b = box(el); return { x: b.x + b.w / 2, y: b.y + b.h / 2 }; };
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+function add(cls, x, y, w, h, html = '', parent = stage) {
+  const el = document.createElement('div');
+  el.className = cls; el.innerHTML = html;
+  el.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px;font-size:${Math.min(w, h) * .74}px`;
+  parent.append(el); return el;
+}
+const label = (text, x, y, w) => { const l = add('label', x, y, w, 26, text); l.style.fontSize = '18px'; return l; };
+const near = (el) => { const m = mid(el); return dist(m, pos); };
+function setN(n) { count = n; $('hitung').textContent = `${n}/${total}`; }
+function step() { setN(count + 1); beep(520 + count * 40); if (count >= total) win(); }
+let sayT = 0;
+function say(text) { const s = $('say'); if (!s) return; s.textContent = text; s.classList.add('on'); clearTimeout(sayT); sayT = setTimeout(() => s.classList.remove('on'), 2600); }
+let audio = null;
+function beep(f, d = .09) {
+  try {
+    audio = audio || new AudioContext();
+    if (audio.state !== 'running') { audio.resume(); return; }
+    const o = audio.createOscillator(), g = audio.createGain();
+    o.frequency.value = f; o.type = 'triangle'; g.gain.value = .08; g.gain.exponentialRampToValueAtTime(.001, audio.currentTime + d);
+    o.connect(g).connect(audio.destination); o.start(); o.stop(audio.currentTime + d);
+  } catch (e) {}
+}
+function pop(el) { el.style.pointerEvents = 'none'; el.animate([{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(1.9)', opacity: 0 }], 260).onfinish = () => el.remove(); }
+function ring(p) { const r = add('ring', p.x, p.y, 20, 20); r.animate([{ transform: 'scale(.4)', opacity: 1 }, { transform: 'scale(2.6)', opacity: 0 }], 420).onfinish = () => r.remove(); }
+function scatter(n, size) {
+  const out = [];
+  for (let gap = size * 1.7, tries = 0; out.length < n; tries++) {
+    if (tries > 400) { gap *= .9; tries = 0; }
+    const p = { x: rnd(size, W - size), y: rnd(size, H - size - 30) };
+    if (out.every(q => dist(p, q) > gap)) out.push(p);
+  }
+  return out;
+}
+
+// Seret barang: bisa dari arena maupun dari dalam kotak yang digulir
+function dragging(drop, zones = []) {
+  let d = null;
+  const hot = (p) => zones.forEach(z => z.el.classList.toggle('hot', !!p && inZone(z, p)));
+  on(stage, 'pointerdown', e => {
+    const el = e.target.closest('.item');
+    if (e.button || d || !el || el.classList.contains('ok')) return;
+    e.preventDefault();
+    const p = P(e), els = el.classList.contains('sel') ? [...stage.querySelectorAll('.item.sel')] : [el];
+    d = els.map(x => {
+      const b = box(x), o = { x, par: x.parentNode, nx: x.nextSibling, l: x.style.left, t: x.style.top, dx: b.x - p.x, dy: b.y - p.y };
+      return o;
+    });
+    d.forEach(o => { stage.append(o.x); o.x.classList.add('drag'); o.x.style.left = p.x + o.dx + 'px'; o.x.style.top = p.y + o.dy + 'px'; });
+  });
+  on(window, 'pointermove', e => {
+    if (!d) return;
+    const p = P(e); hot(p);
+    d.forEach(o => { o.x.style.left = p.x + o.dx + 'px'; o.x.style.top = p.y + o.dy + 'px'; });
+  });
+  on(window, 'pointerup pointercancel', e => {
+    if (!d) return;
+    const p = P(e), all = d; d = null; hot(null);
+    all.forEach(o => o.x.classList.remove('drag'));
+    if (e.type === 'pointerup' && drop(all.map(o => o.x), p)) return;
+    all.forEach(o => {                                  // kembali ke tempat semula
+      const a = box(o.x);
+      o.par.insertBefore(o.x, o.nx && o.nx.parentNode === o.par ? o.nx : null);
+      o.x.style.left = o.l; o.x.style.top = o.t;
+      const b = box(o.x);
+      o.x.animate([{ transform: `translate(${a.x - b.x}px,${a.y - b.y}px)` }, { transform: 'none' }], { duration: 260, easing: 'ease-out' });
+    });
+  });
+}
+const inZone = (z, p) => p.x > z.x && p.x < z.x + z.w && p.y > z.y && p.y < z.y + z.h;
+function zone(id, x, y, w, h, text = '', cls = '') { const el = add('zone ' + cls, x, y, w, h, text); el.style.fontSize = '18px'; return { id, x, y, w, h, el, n: 0 }; }
+function item(e, x, y, size, id, parent, cls = '') { const el = add('item ' + cls, x, y, size, size, e, parent); el.style.fontSize = size * .66 + 'px'; el.dataset.z = id; return el; }
+// Letakkan barang ke zona yang benar; zona "slot" pas satu barang, lainnya berjajar
+function place(zones, wrong) {
+  return ([el], p) => {
+    const z = zones.find(q => inZone(q, p));
+    if (!z || z.penuh) return false;
+    if (z.id !== el.dataset.z) { say(wrong); beep(180, .2); return false; }
+    const w = el.offsetWidth, h = el.offsetHeight;
+    el.classList.add('ok');
+    if (z.el.classList.contains('slot')) { z.penuh = true; el.style.left = z.x + (z.w - w) / 2 + 'px'; el.style.top = z.y + (z.h - h) / 2 + 'px'; z.el.style.borderColor = 'transparent'; }
+    else {
+      const per = Math.max(1, Math.floor((z.w - 10) / 62)), i = z.n++;
+      el.style.transform = `scale(${Math.min(1, 52 / w)})`;
+      el.style.left = z.x + (z.w - per * 62) / 2 + 31 + (i % per) * 62 - w / 2 + 'px';
+      el.style.top = z.y + 36 + Math.floor(i / per) * 54 - h / 2 + 'px';
+    }
+    step(); return true;
+  };
+}
+const dragAll = (sel, zones) => async (h) => { let el; while ((el = stage.querySelector(sel + ':not(.ok)'))) { const z = zones.find(q => q.id === el.dataset.z && !q.penuh); await h.drag(() => mid(el), { x: z.x + z.w / 2, y: z.y + z.h / 2 }); } };
+
+/* ════════ JENIS PERMAINAN ════════ */
+const terdekat = (sel) => [...stage.querySelectorAll(sel)].sort((a, b) => near(a) - near(b))[0];
+// Pegang sesuatu (tombol geser, jendela, scrollbar) dan tarik
+function pegang(sel, mulai, gerak, lepas) {
+  let el = null, a = null;
+  on(stage, 'pointerdown', e => { const x = e.target.closest(sel); if (!x || e.button || el) return; e.preventDefault(); el = x; a = P(e); mulai(x, a); });
+  on(window, 'pointermove', e => { if (!el) return; const p = P(e); gerak(el, p.x - a.x, p.y - a.y, p); });
+  on(window, 'pointerup pointercancel', () => { if (!el) return; const x = el; el = null; lepas(x); });
+}
+
+// ── Gerak ──
+const sentuh = (n, size, e = '⭐') => () => {
+  total = n;
+  scatter(n, size).forEach(p => add('o star glow', p.x - size / 2, p.y - size / 2, size, size, e));
+  on(stage, 'pointermove', ev => { const p = P(ev); stage.querySelectorAll('.star').forEach(s => { if (dist(mid(s), p) < size / 2) { s.classList.remove('star'); pop(s); step(); } }); });
+  return async (h) => { let s; while ((s = terdekat('.star'))) await h.to(mid(s)); };
+};
+// Sentuh atau klik berurutan: angka, abjad, atau huruf sebuah kata
+const berurutan = (isi, size, cara) => () => {
+  const a = typeof isi === 'string' ? [...isi] : isi; total = a.length;
+  const pt = scatter(a.length, size);
+  shuffle(a).forEach((t, i) => { const el = add('o bulat huruf' + (cara === 'klik' ? ' tap' : ''), pt[i].x - size / 2, pt[i].y - size / 2, size, size, t); el.style.fontSize = size * .42 + 'px'; el.dataset.h = t; });
+  const kena = (el) => { el.classList.remove('huruf'); el.classList.add('beres'); step(); };
+  if (cara === 'klik') on(stage, 'pointerdown', e => { const el = e.target.closest('.huruf'); if (e.button || !el) return; if (el.dataset.h === a[count]) kena(el); else { say(`Sekarang giliran ${a[count]}.`); beep(180, .2); } });
+  else on(stage, 'pointermove', e => { const p = P(e), el = [...stage.querySelectorAll('.huruf')].find(x => x.dataset.h === a[count] && dist(mid(x), p) < size / 2); if (el) kena(el); });
+  return async (h) => { while (count < total) { const el = [...stage.querySelectorAll('.huruf')].find(x => x.dataset.h === a[count]); await (cara === 'klik' ? h.click(mid(el)) : h.to(mid(el))); } };
+};
+const sinus = (amp, n) => Array.from({ length: 81 }, (_, i) => [70 + i * 10.75, 280 + amp * Math.sin(i / 80 * n * 2 * Math.PI)]);
+const spiral = (t) => Array.from({ length: 111 }, (_, i) => { const r = 235 - 205 * i / 110, s = Math.PI + i / 110 * t * 2 * Math.PI; return [500 + r * 1.7 * Math.cos(s), 280 + r * Math.sin(s)]; });
+const tangga = (n) => { const p = [[70, 490]]; for (let i = 0; i < n; i++) { p.push([70 + 860 * (i + 1) / n, 490 - 420 * i / n]); p.push([70 + 860 * (i + 1) / n, 490 - 420 * (i + 1) / n]); } return p; };
+const benteng = (n) => { const p = [[70, 480]]; for (let i = 0; i < n; i++) { const x = 70 + 860 * i / n, y = i % 2 ? 480 : 80; p.push([x, y], [x + 860 / n, y]); } p.push([930, n % 2 ? 480 : 80]); return p; };
+const jalur = (pts, lebar, [mulai, kapalE, tuju] = ['🟢', '🚀', '🪐']) => () => {
+  total = 1;
+  const d = 'M' + pts.map(p => p.join(' ')).join('L');
+  const svg = add('o', 0, 0, W, H, `<svg width="${W}" height="${H}" fill="none" stroke-linejoin="round" stroke-linecap="round">
+    <path d="${d}" stroke="#7CC4FF" stroke-width="${lebar + 8}"/><path d="${d}" stroke="#18224f" stroke-width="${lebar}"/>
+    <path d="${d}" stroke="rgba(255,255,255,.35)" stroke-width="3" stroke-dasharray="4 16"/><polyline id="jejak" stroke="#FFD65A" stroke-width="7"/></svg>`);
+  svg.style.pointerEvents = 'none';
+  const A = { x: pts[0][0], y: pts[0][1] }, Z = { x: pts.at(-1)[0], y: pts.at(-1)[1] };
+  add('o', A.x - 26, A.y - 26, 52, 52, mulai); add('o glow', Z.x - 28, Z.y - 28, 56, 56, tuju);
+  const kapal = add('o', A.x - 20, A.y - 20, 40, 40, kapalE); kapal.style.pointerEvents = 'none';
+  const jauh = (p) => Math.min(...pts.slice(1).map((b, i) => { const a = pts[i], vx = b[0] - a[0], vy = b[1] - a[1], t = Math.max(0, Math.min(1, ((p.x - a[0]) * vx + (p.y - a[1]) * vy) / (vx * vx + vy * vy || 1))); return Math.hypot(p.x - a[0] - t * vx, p.y - a[1] - t * vy); }));
+  let last = null, trail = [];
+  const gagal = () => { last = null; trail = []; $('jejak').setAttribute('points', ''); kapal.style.left = A.x - 20 + 'px'; kapal.style.top = A.y - 20 + 'px'; say('Keluar jalur! Mulai lagi dari titik hijau.'); beep(180, .25); };
+  on(stage, 'pointermove', e => {
+    const p = P(e);
+    if (!last) { if (dist(p, A) < Math.min(26, lebar / 2)) { last = p; say('Jalan! Pelan-pelan saja.'); } return; }
+    const n = Math.ceil(dist(last, p) / 6);
+    for (let i = 1; i <= n; i++) if (jauh({ x: last.x + (p.x - last.x) * i / n, y: last.y + (p.y - last.y) * i / n }) > lebar / 2) return gagal();
+    last = p; trail.push(p.x.toFixed(0) + ',' + p.y.toFixed(0)); $('jejak').setAttribute('points', trail.join(' '));
+    kapal.style.left = p.x - 20 + 'px'; kapal.style.top = p.y - 20 + 'px';
+    if (dist(p, Z) < 26) step();
+  });
+  on(stage, 'pointerleave', () => last && gagal());
+  return async (h) => { await h.to(A); await h.susur(pts); };
+};
+const kejar = (e, size, laju_, detik) => () => {
+  total = detik;
+  const u = add('o glow', 0, 0, size, size, e), bar = add('o', 300, 530, 0, 14); bar.style.cssText += 'background:#3FBF7A;border-radius:7px';
+  let t = rnd(0, 9000), ms = 0, p = { x: -99, y: -99 };
+  on(window, 'pointermove', ev => { p = P(ev); });
+  const at = () => ({ x: 500 + 370 * Math.sin(t * .0007), y: 270 + 165 * Math.sin(t * .0011) });
+  loop(dt => {
+    t += dt * laju_; const c = at(); u.style.left = c.x - size / 2 + 'px'; u.style.top = c.y - size / 2 + 'px';
+    const kena = dist(p, c) < size * .54; u.style.opacity = kena ? 1 : .55;
+    if (kena) { ms += dt; bar.style.width = Math.min(400, ms / detik * .4) + 'px'; if (ms > (count + 1) * 1000) step(); }
+  });
+  return async (h) => { await h.to(at); while (true) { h.put(at()); await h.frame(); } };
+};
+
+// ── Klik ──
+const klik = (n, size, isi, gerak = 0) => () => {
+  total = n; isi = [isi].flat();
+  const a = scatter(n, size).map((p, i) => { const el = add('o tap target', p.x - size / 2, p.y - size / 2, size, size, isi[i % isi.length]), r = rnd(0, 6.3); return { el, x: p.x, y: p.y, vx: Math.cos(r) * .13 * gerak, vy: Math.sin(r) * .13 * gerak }; });
+  on(stage, 'pointerdown', e => {
+    if (e.button === 2) return say('Itu tombol kanan. Pakai tombol kiri, ya.');
+    const el = e.target.closest('.target');
+    if (!el) return say('Belum kena. Arahkan dulu, baru klik.');
+    el.classList.remove('target'); pop(el); step();
+  });
+  if (gerak) loop(dt => a.forEach(o => {
+    if (!o.el.classList.contains('target')) return;
+    o.x += o.vx * dt; o.y += o.vy * dt;
+    if (o.x < size / 2 || o.x > W - size / 2) { o.vx *= -1; o.x = Math.max(size / 2, Math.min(W - size / 2, o.x)); }
+    if (o.y < size / 2 || o.y > H - size / 2) { o.vy *= -1; o.y = Math.max(size / 2, Math.min(H - size / 2, o.y)); }
+    o.el.style.left = o.x - size / 2 + 'px'; o.el.style.top = o.y - size / 2 + 'px';
+  }));
+  return async (h) => { let s; while ((s = terdekat('.target'))) await h.click(() => mid(s)); };
+};
+// Klik hanya yang diminta
+const pilihan = (benar, n, lain, size) => () => {
+  total = n; const L = [...lain.split(' ')], m = n + 8, pt = scatter(m, size);
+  shuffle(Array.from({ length: m }, (_, i) => i < n ? benar : L[i % L.length])).forEach((e, i) => { const el = add('o tap benda', pt[i].x - size / 2, pt[i].y - size / 2, size, size, e); el.dataset.b = e === benar ? 1 : ''; });
+  on(stage, 'pointerdown', e => { const el = e.target.closest('.benda'); if (!el || e.button) return; if (!el.dataset.b) { say(`Cari ${benar} saja, ya.`); beep(180, .2); return; } el.classList.remove('benda'); pop(el); step(); });
+  return async (h) => { let s; while ((s = terdekat('.benda[data-b="1"]'))) await h.click(mid(s)); };
+};
+const ganda = (isi, tutup, size) => () => {
+  if (typeof isi === 'string') isi = isi.split(' '); total = isi.length; const pt = scatter(total, size);
+  isi.forEach((x, i) => { const el = add('o tap peti', pt[i].x - size / 2, pt[i].y - size / 2, size, size, tutup); el.dataset.isi = x; });
+  let t1 = 0, el1 = null;
+  on(stage, 'click', e => { const el = e.target.closest('.peti'); if (!el) return; if (el === el1 && performance.now() - t1 > 450) say('Kurang cepat. Klik-klik, dua kali berdekatan!'); el1 = el; t1 = performance.now(); el.animate([{ transform: 'rotate(-7deg)' }, { transform: 'rotate(7deg)' }, { transform: 'none' }], 160); });
+  on(stage, 'dblclick', e => { const el = e.target.closest('.peti'); if (!el) return; el.className = 'o glow'; el.textContent = el.dataset.isi; step(); });
+  return async (h) => { let s; while ((s = terdekat('.peti'))) await h.dbl(mid(s)); };
+};
+// Klik kanan: menu muncul, pilih dengan klik kiri
+const kanan = (isi, menuIsi, benar, akibat, target = 'semua') => () => {
+  const B = isi.split(' ').map(s => s.split('|')), kena = (n) => target === 'semua' || n === target;
+  total = B.filter(b => kena(b[1])).length;
+  const kol = Math.min(B.length, B.length > 8 ? 5 : 4), w = 940 / kol, brs = Math.ceil(B.length / kol);
+  shuffle(B).forEach(([e, n], i) => {
+    const el = add('o tap berkas', 30 + (i % kol) * w, 40 + Math.floor(i / kol) * (480 / brs), w - 10, 480 / brs - 16, `<span>${e}</span>${n ? `<span style="font-size:17px">${n}</span>` : ''}`);
+    el.style.fontSize = Math.min(100, 480 / brs * .52) + 'px'; el.style.alignContent = 'center'; el.style.gap = '8px'; el.dataset.v = kena(n) ? 1 : '';
+  });
+  let menu = null; const tutup = () => { if (menu) menu.remove(); menu = null; };
+  on(stage, 'contextmenu', e => {
+    const el = e.target.closest('.berkas'); tutup(); if (!el) return;
+    const p = P(e), M = menuIsi.split(','); menu = add('menu', Math.min(p.x + 4, W - 210), Math.min(p.y + 4, H - 30 - M.length * 42), 200, 0, M.map(t => `<div>${t}</div>`).join(''));
+    menu.style.height = 'auto'; menu.style.fontSize = '16px'; menu.el = el;
+  });
+  on(stage, 'click', e => {
+    const m = e.target.closest('.menu div');
+    if (!m) { if (!menu && e.target.closest('.berkas')) say('Pakai klik kanan, ya: jari tengah.'); return tutup(); }
+    const el = menu.el, ok = m.textContent === benar; tutup();
+    if (!ok) return say(`Pilih "${benar}", ya.`);
+    if (!el.dataset.v) return say('Jangan yang itu! Baca namanya dulu.');
+    el.classList.remove('berkas'); el.dataset.v = '';
+    if (akibat === 'hilang') pop(el); else { const s = el.firstChild; if (akibat === 'foto') { s.style.outline = '7px solid #fff'; el.animate([{ filter: 'brightness(5)' }, { filter: 'none' }], 350); } else s.textContent = akibat; }
+    step();
+  });
+  return async (h) => { let s; while ((s = stage.querySelector('.berkas[data-v="1"]'))) { await h.right(mid(s)); await h.click(mid([...menu.children].find(d => d.textContent === benar))); } };
+};
+
+// ── Pindah barang ──
+const muat = (isi, size, ikon, zx = 640, zy = 190) => () => {
+  if (typeof isi === 'string') isi = isi.split(' '); total = isi.length;
+  const z = [zone('z', zx, zy, 300, 190, `<span style="font-size:20px">${ikon} Taruh di sini</span>`)], kiri = zx > 400 ? 40 : 430, kol = Math.min(isi.length, Math.floor(540 / (size + 16)));
+  isi.forEach((e, i) => item(e, kiri + (i % kol) * (size + 16), 50 + Math.floor(i / kol) * (size + 22), size, 'z'));
+  dragging(place(z, ''), z); return dragAll('.item', z);
+};
+const pilah = (...K) => () => {
+  const B = K.flatMap(([, s], i) => s.split(' ').map(e => [e, 'k' + i])), w = (960 - K.length * 20) / K.length; total = B.length;
+  const z = K.map(([n], i) => zone('k' + i, 30 + i * (w + 20), 330, w, 200, n)), kol = Math.ceil(B.length / 2);
+  shuffle(B).forEach(([e, id], i) => item(e, 45 + (i % kol) * (920 / kol), i < kol ? 50 : 185, 90, id));
+  dragging(place(z, 'Itu bukan kotaknya. Coba kotak lain.'), z); return dragAll('.item', z);
+};
+const ukuran = (e, u) => () => {
+  total = u.length; let x = (W - u.reduce((a, b) => a + b + 40, -40)) / 2; const x0 = x;
+  const z = u.map((s, i) => { const q = zone('u' + i, x, 330 + (190 - s) / 2, s + 20, s + 20, '', 'slot'); x += s + 40; return q; });
+  if (typeof e === 'string') e = e.split(' '); let y = x0;
+  shuffle(u.map((_, i) => i)).forEach(k => { item(e[k % e.length], y, 60 + (190 - u[k]) / 2, u[k], 'u' + k, stage, 'plain'); y += u[k] + 40; });
+  dragging(place(z, 'Ukurannya belum pas. Urutkan dari kecil ke besar.'), z); return dragAll('.item', z);
+};
+// Susun kartu tulisan sesuai urutan
+const susun = (isi, w = 90) => () => {
+  const a = typeof isi === 'string' ? [...isi] : isi, g = Math.min(20, (960 - a.length * w) / a.length), x0 = (W - a.length * (w + g) + g) / 2; total = a.length;
+  const z = a.map((t, i) => { const q = zone(t, x0 + i * (w + g), 340, w, 90, '', 'slot'), l = label(i + 1, x0 + i * (w + g), 445, w); l.style.opacity = .6; return q; });
+  let s = shuffle(a); if (s.join() === a.join()) s = [...a].reverse();
+  s.forEach((t, i) => { const el = item(t, x0 + i * (w + g), 110, 90, t, stage, 'kartu'); el.style.width = w + 'px'; el.style.fontSize = [...t].length > 2 ? '19px' : '44px'; });
+  dragging(place(z, 'Belum tepat. Bukan di urutan itu.'), z); return dragAll('.item', z);
+};
+const uri = (s) => `url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 390">' + s + '</svg>')}")`;
+const PIC = {
+  roket: uri('<defs><linearGradient id="a" x2="0" y2="1"><stop stop-color="#ff7b54"/><stop offset="1" stop-color="#ffd56b"/></linearGradient></defs><rect width="390" height="390" fill="url(#a)"/><circle cx="80" cy="85" r="50" fill="#fff6c9"/><path d="M0 290 120 170 230 300 310 220 390 300V390H0z" fill="#7a3cb8"/><path d="M0 330 90 260 200 350 300 280 390 340V390H0z" fill="#3b1e74"/><path d="M250 60q50 50 40 150h-80q-10-100 40-150z" fill="#fff"/><circle cx="250" cy="135" r="17" fill="#2E7BF2" stroke="#13261C" stroke-width="5"/><path d="M210 170l-34 55 40-15zM290 170l34 55-40-15z" fill="#EF5B4C"/><path d="M225 212h50l-25 62z" fill="#F4AE16"/><circle cx="345" cy="70" r="6" fill="#fff"/><circle cx="160" cy="45" r="5" fill="#fff"/><circle cx="45" cy="200" r="6" fill="#fff"/>'),
+  laut: uri('<rect width="390" height="390" fill="#39b6e8"/><rect y="250" width="390" height="140" fill="#1677b8"/><circle cx="320" cy="70" r="42" fill="#ffe066"/><path d="M20 90q30-40 60 0 40-25 60 20H10z" fill="#fff"/><path d="M190 60v170H90z" fill="#fff"/><path d="M205 90v140h85z" fill="#EF5B4C"/><path d="M70 245h250l-40 60H110z" fill="#8a4b23"/><path d="M0 320q50-30 100 0t100 0 100 0 100 0v70H0z" fill="#0c4f86"/><path d="M60 360q30-25 60 0l20-14v28l-20-14q-30 25-60 0z" fill="#F4AE16"/><path d="M260 365q25-20 50 0l16-12v24l-16-12q-25 20-50 0z" fill="#E5508D"/>'),
+  rumah: uri('<rect width="390" height="390" fill="#bfe9ff"/><rect y="280" width="390" height="110" fill="#5cc26a"/><path d="M60 180 195 70l135 110z" fill="#EF5B4C"/><rect x="85" y="180" width="220" height="140" fill="#fff1c9"/><rect x="170" y="230" width="55" height="90" fill="#8a4b23"/><rect x="105" y="205" width="46" height="46" fill="#2E7BF2"/><rect x="243" y="205" width="46" height="46" fill="#2E7BF2"/><circle cx="50" cy="50" r="30" fill="#ffd23f"/><rect x="335" y="240" width="16" height="70" fill="#7a4a21"/><circle cx="343" cy="215" r="42" fill="#2f9e4a"/><path d="M175 320h45l45 70H125z" fill="#e5c58b"/><circle cx="30" cy="345" r="12" fill="#E5508D"/><circle cx="330" cy="355" r="12" fill="#fff"/>'),
+  robot: uri('<rect width="390" height="390" fill="#7A5AF8"/><circle cx="195" cy="200" r="180" fill="#8f74ff"/><rect x="110" y="80" width="170" height="125" rx="24" fill="#dfe7ee"/><circle cx="155" cy="135" r="22" fill="#13261C"/><circle cx="235" cy="135" r="22" fill="#13261C"/><circle cx="162" cy="128" r="7" fill="#7CF0AE"/><circle cx="242" cy="128" r="7" fill="#7CF0AE"/><rect x="155" y="172" width="80" height="14" rx="7" fill="#EF5B4C"/><path d="M195 80V40" stroke="#dfe7ee" stroke-width="9"/><circle cx="195" cy="32" r="16" fill="#F4AE16"/><rect x="95" y="220" width="200" height="130" rx="22" fill="#F47B20"/><circle cx="195" cy="280" r="30" fill="#ffd65a"/><rect x="35" y="230" width="46" height="100" rx="20" fill="#dfe7ee"/><rect x="309" y="230" width="46" height="100" rx="20" fill="#dfe7ee"/><rect x="125" y="350" width="50" height="40" fill="#46574D"/><rect x="215" y="350" width="50" height="40" fill="#46574D"/>'),
+};
+const puzzle = (gb, k, b) => () => {
+  total = k * b; const z = [], w = 390 / k, t = 390 / b, sx = Math.min(520 / k, w + 40), sy = Math.min(540 / b, t + 40);
+  for (let i = 0; i < total; i++) z.push(zone('p' + i, 580 + (i % k) * w, 85 + Math.floor(i / k) * t, w, t, '', 'slot'));
+  const g = add('o', 580, 85, 390, 390); g.style.cssText += `;background:${PIC[gb]};opacity:.16;pointer-events:none`;
+  shuffle(z.map((_, i) => i)).forEach((q, i) => {
+    const el = item('', 14 + (i % k) * sx, 12 + Math.floor(i / k) * sy, w, 'p' + q, stage, 'plain'); el.style.height = t + 'px';
+    el.style.backgroundImage = PIC[gb]; el.style.backgroundSize = '390px'; el.style.backgroundPosition = `${-(q % k) * w}px ${-Math.floor(q / k) * t}px`;
+  });
+  dragging(place(z, 'Belum cocok. Lihat gambar samar di kotak.'), z); return dragAll('.item', z);
+};
+const geser = (...S) => () => {
+  total = S.length; const lb = S[0][2] || .12, jrk = Math.min(145, 440 / S.length);
+  const L = S.map(([n, t], i) => {
+    const y = 110 + i * jrk, tr = add('track', 290, y, 600, 22, `<div class="aim" style="left:${(t - lb / 2) * 100}%;width:${lb * 100}%"></div>`), k = document.createElement('div');
+    const l = label(n, 40, y - 6, 210); l.style.fontSize = '23px'; k.className = 'knob'; k.style.left = t < .5 ? '95%' : '4%'; k.v = t < .5 ? .95 : .04; tr.append(k); k.t = t; return k;
+  });
+  let v0 = 0;
+  pegang('.knob', k => { v0 = k.v; }, (k, dx) => { k.v = Math.max(0, Math.min(1, v0 + dx / 600)); k.style.left = k.v * 100 + '%'; },
+    k => { if (Math.abs(k.v - k.t) < lb / 2) { k.classList.add('ok'); step(); } else say('Lepaskan tombolnya di daerah hijau.'); });
+  return async (h) => { for (const x of L) await h.drag(mid(x), { x: 290 + x.t * 600, y: mid(x).y }); };
+};
+// Pilih banyak dengan kotak seret, lalu pindahkan bersama
+const blok = (e, n, ikon, lain = '') => () => {
+  total = n; const z = [zone('bat', 680, 150, 280, 260, ikon)], bat = [], kol = Math.ceil(Math.sqrt(n)), s = n > 9 ? 64 : 80;
+  for (let i = 0; i < n; i++) bat.push(item(e, 110 + (i % kol) * (s + 26), 110 + Math.floor(i / kol) * (s + 26), s, 'bat'));
+  const brs = Math.ceil(n / kol), kn = 110 + kol * (s + 26), bw = 110 + brs * (s + 26);
+  if (lain) lain.split(' ').forEach((x, i) => { const el = item(x, i % 2 ? kn + 30 : 120 + i * 90, i % 2 ? 130 + i * 70 : bw + 24, 60, 'x'); bat.push(el); });
+  let a = null, kotak = null;
+  dragging((els, p) => {
+    if (!inZone(z[0], p)) return false;
+    if (els.some(x => x.dataset.z === 'x')) { say('Ada benda lain yang ikut. Pilih ulang.'); return false; }
+    if (els.length < n) { say('Pilih semuanya dulu, lalu pindahkan sekaligus.'); return false; }
+    els.forEach((el, i) => { el.classList.remove('sel'); el.classList.add('ok'); el.style.transform = `scale(${56 / s})`; el.style.left = z[0].x + 40 + (i % 4) * 66 - s / 2 + 'px'; el.style.top = z[0].y + 40 + Math.floor(i / 4) * 60 - s / 2 + 'px'; });
+    els.forEach(() => step()); return true;
+  }, z);
+  on(stage, 'pointerdown', ev => {
+    if (ev.button || ev.target.closest('.item')) return;
+    ev.preventDefault(); a = P(ev); bat.forEach(b => b.classList.remove('sel')); kotak = add('lasso', a.x, a.y, 0, 0);
+  });
+  on(window, 'pointermove', ev => {
+    if (!a) return; const p = P(ev), x = Math.min(a.x, p.x), y = Math.min(a.y, p.y), w = Math.abs(a.x - p.x), h = Math.abs(a.y - p.y);
+    Object.assign(kotak.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
+    bat.forEach(b => { if (b.classList.contains('ok')) return; const m = box(b); b.classList.toggle('sel', m.x < x + w && m.x + m.w > x && m.y < y + h && m.y + m.h > y); });
+  });
+  on(window, 'pointerup', () => { if (!a) return; a = null; kotak.remove(); const m = bat.filter(b => b.classList.contains('sel')); if (m.length) say(m.length === n && m.every(b => b.dataset.z === 'bat') ? 'Pas! Sekarang seret semuanya.' : 'Belum pas. Buat kotak yang mengelilingi semuanya.'); });
+  return async (h) => { await h.drag({ x: 85, y: 85 }, { x: kn - 10, y: bw - 10 }); await h.drag(mid(bat[0]), { x: 820, y: 280 }); };
+};
+
+// ── Scroll ──
+const pane = (x, y, w, h, html, style = '') => { const el = add('pane', x, y, w, h, `<div class="long" style="${style}">${html}</div>`); el.style.fontSize = ''; return el; };
+const ada = (el, p) => { const b = box(el), c = box(p); return b.y > c.y + 10 && b.y + b.h < c.y + c.h - 10 && b.x > c.x + 10 && b.x + b.w < c.x + c.w - 10; };
+const gulirKe = async (h, p, el, sumbu = 'y') => {
+  const c = mid(p), m = mid(el);
+  await h.to(c);
+  await h.wheel(p, sumbu === 'y' ? p.scrollTop + m.y - c.y : p.scrollLeft + m.x - c.x, sumbu);
+};
+const klikTarget = (jadi) => on(stage, 'click', e => { const c = e.target.closest('[data-t]'); if (!c) return; c.removeAttribute('data-t'); if (jadi) c.textContent = jadi; c.classList.add('ketemu'); step(); });
+const cariSemua = (p, sumbu = 'y') => async (h) => { let c; while ((c = stage.querySelector('[data-t]'))) { if (!ada(c, p)) await gulirKe(h, p, c, sumbu); await h.click(mid(c)); } };
+const DUNIA = {
+  laut: ['linear-gradient(#8fd8ff 0,#2f9be0 12%,#0b5fa8 40%,#062d63 70%,#020c24)', '⛵ 🐟 🐠 🐢 🐬 🐟 🦑 🐠 🐙 🦈 🐡 🐳 🦀 🐙 🐋 🦐'],
+  langit: ['linear-gradient(#050818 0,#1b1f5e 30%,#3f7fd8 65%,#a8e0ff 90%,#5cc26a 97%)', '🪐 ⭐ 🛰️ ☄️ 🌕 ⭐ 🛸 ✈️ 🎈 🚁 ☁️ 🦅 🪁 ☁️ 🐦 🌳'],
+  gua: ['linear-gradient(#6b4a2b 0,#4a321f 30%,#2b1d14 70%,#120b08)', '🌱 🐜 🪱 🥕 🐰 🪨 🦴 🐀 💧 🪨 🦇 🍄 🕷️ 🪨 🦖 🔥'],
+};
+// Perjalanan panjang ke bawah (atau ke atas): temukan benda lalu klik
+const jauhkan = (dunia, e, n, tinggi, naik) => () => {
+  total = n; const [bg, isi] = DUNIA[dunia];
+  const p = pane(0, 0, W, H, '', `height:${tinggi}px;background:${bg}`), L = p.firstChild, I = isi.split(' '), jr = tinggi / I.length;
+  I.forEach((x, i) => add('o', (i * 373 + 80) % 560, 60 + i * jr, 90, 90, x, L));
+  for (let i = 0; i < n; i++) { const q = naik ? n - 1 - i : i, y = n === 1 ? (naik ? 60 : tinggi - 190) : naik ? 60 + q * (tinggi - H - 200) / (n - .5) : H + 60 + q * (tinggi - H - 250) / (n - 1); add('o tap glow', 690 + (i * 97) % 150, y, 120, 120, e, L).dataset.t = 1; }
+  if (naik) p.scrollTop = tinggi;
+  klikTarget('✅'); return cariSemua(p);
+};
+const menara = (N, e, n, lain) => () => {
+  total = n; const K = shuffle([...Array(N - 2).keys()].map(i => i + 2)).slice(0, n); if (typeof lain === 'string') lain = lain.split(' '); let html = '';
+  for (let i = 0; i < N; i++) {
+    const k = Math.floor(rnd(0, 4));
+    html += '<div class="lantai">' + [0, 1, 2, 3].map(j => { const t = K.includes(i) && j === k; return `<div ${t ? 'data-t="1" class="tap"' : ''}>${t ? e : lain[Math.floor(rnd(0, lain.length))]}</div>`; }).join('') + '</div>';
+  }
+  const p = pane(120, 0, 760, H, html); klikTarget('✅'); return cariSemua(p);
+};
+const lift = (N, n) => () => {
+  total = n; let html = '';
+  for (let f = N; f > 0; f--) html += `<div class="floor" style="background:hsl(${f * 12} 45% 34%)">${['🪟', '🚪', '🪴'][f % 3]} Lantai ${f} ${['🛋️', '🖼️', '🧹'][f % 3]}</div>`;
+  const p = pane(330, 0, 640, H, html, 'padding:230px 0;background:#2a2f55'), tuj = shuffle([...Array(N - 3).keys()].map(i => i + 4)).slice(0, n);
+  p.scrollTop = N * 100;
+  const f = add('o', 330, 226, 620, 108); f.style.cssText += ';border:6px solid #FFD65A;border-radius:16px;pointer-events:none';
+  const papan = add('o', 40, 170, 250, 220); papan.style.cssText += ';border-radius:24px;background:rgba(255,255,255,.12);font-size:24px;align-content:center;gap:12px';
+  const tulis = () => { if (count < total) papan.innerHTML = `<span>Berhenti di</span><span style="font-size:76px;color:#FFD65A">${tuj[count]}</span>`; };
+  tulis(); let diam = 0, last = -1;
+  loop(dt => { const s = p.scrollTop; diam = s === last ? diam + dt : 0; last = s; const kena = Math.abs(s - (N - tuj[count]) * 100) < 40; f.style.borderColor = kena ? '#3FBF7A' : '#FFD65A'; if (kena && diam > 700) { diam = 0; step(); tulis(); } });
+  return async (h) => { await h.to(mid(p)); while (true) { const c = count; await h.wheel(p, (N - tuj[c]) * 100, 'y'); while (count === c) await h.frame(); } };
+};
+const kotakDalam = (...T) => () => {
+  total = T.length;
+  const p = pane(0, 0, W, H, T.map(([j, a, l]) => { const n = l.split(',').find(x => x.startsWith(a)).split(' ')[1]; return `<div class="toko"><h3>${j}: klik ${n} ${a}</h3><div class="isi">${l.split(',').map(x => { const [e, b] = x.split(' '); return `<div ${e === a ? 'data-t="1"' : ''}><span>${e}</span>${b}</div>`; }).join('')}</div></div>`; }).join(''), 'padding:40px 0 60px');
+  on(stage, 'click', e => { const d = e.target.closest('.isi div'); if (!d || d.classList.contains('ok')) return; if (!d.dataset.t) return say('Bukan itu. Gulir kotak putihnya, cari yang diminta.'); d.removeAttribute('data-t'); d.classList.add('ok'); step(); });
+  return async (h) => { let t; while ((t = stage.querySelector('[data-t]'))) { const k = t.parentNode; if (!ada(k, p)) { await h.to({ x: 90, y: 280 }); await h.wheel(p, p.scrollTop + mid(k).y - 280, 'y'); } await gulirKe(h, k, t); await h.click(mid(t)); } };
+};
+const gerbong = (N, e, n) => {
+  const K = shuffle([...Array(N - 3).keys()].map(i => i + 4)).slice(0, n), org = '👨 👩 🧒 👴 🐶 👷'.split(' ');
+  return '<div style="font-size:170px;line-height:1">🚂</div>' + Array.from({ length: N }, (_, k) => { const i = k + 1; return `<div class="gerbong" style="background:hsl(${i * 47} 60% 45%)">${[0, 1].map(j => K.includes(i) && j === i % 2 ? `<span data-t="1" class="tap">${e}</span>` : `<span>${org[(i * 2 + j) % 6]}</span>`).join('')}</div>`; }).join('');
+};
+const RELS = 'display:flex;gap:16px;align-items:center;width:max-content;height:300px;padding:0 40px;border-bottom:10px solid #6b7280';
+const kereta = (N, e, n) => () => {
+  total = n; const p = pane(0, 120, W, 340, gerbong(N, e, n), RELS);
+  label('Tahan tombol Shift, lalu putar roda  →', 250, 60, 500);
+  klikTarget('✅'); return cariSemua(p, 'x');
+};
+// Seret batang gulir (scrollbar), roda dimatikan
+const batang = (sumbu, N, e, n, lain = '🍞 🥫 🧴 🧃 🍪 🧻 🧂 🍯') => () => {
+  total = n; const y = sumbu === 'y'; let p;
+  if (y) {
+    const K = shuffle([...Array(N - 2).keys()].map(i => i + 2)).slice(0, n), I = lain.split(' ');
+    p = pane(90, 20, 720, 520, Array.from({ length: N }, (_, i) => `<div class="papan">${[0, 1, 2, 3].map(j => K.includes(i) && j === i % 4 ? `<span data-t="1" class="tap">${e}</span>` : `<span>${I[(i * 3 + j) % I.length]}</span>`).join('')}</div>`).join(''));
+  } else p = pane(40, 90, 920, 320, gerbong(N, e, n), RELS);
+  p.style.overflow = 'hidden'; p.style.borderRadius = '18px';
+  const PJ = y ? 520 : 920, max = () => y ? p.scrollHeight - p.clientHeight : p.scrollWidth - p.clientWidth, bs = y ? add('jalurbar', 830, 20, 30, PJ) : add('jalurbar', 40, 430, PJ, 30);
+  const ib = Math.max(70, PJ * PJ / (PJ + max())), j = document.createElement('div'); j.className = 'batang'; bs.append(j);
+  j.style.cssText = y ? `width:30px;height:${ib}px` : `height:30px;width:${ib}px`;
+  let v = 0, v0 = 0; const set = (q) => { v = Math.max(0, Math.min(PJ - ib, q)); j.style[y ? 'top' : 'left'] = v + 'px'; p[y ? 'scrollTop' : 'scrollLeft'] = v / (PJ - ib) * max(); };
+  pegang('.batang', () => { v0 = v; }, (_, dx, dy) => set(v0 + (y ? dy : dx)), () => {});
+  on(stage, 'wheel', () => say('Kali ini tanpa roda. Seret batang kuningnya.'));
+  klikTarget('✅');
+  return async (h) => { let c; while ((c = stage.querySelector('[data-t]'))) {
+    if (!ada(c, p)) { const a = mid(c), b = mid(p), q = Math.max(0, Math.min(PJ - ib, v + (y ? a.y - b.y : a.x - b.x) / max() * (PJ - ib))), m = mid(j); await h.drag(m, { x: m.x + (y ? 0 : q - v), y: m.y + (y ? q - v : 0) }); }
+    await h.click(mid(c)); } };
+};
+
+// ── Jendela ──
+const win_ = (x, y, w, h, judul, isi) => { const el = add('jendela', x, y, w, h, `<div class="jdl"><span>${judul}</span><b class="silang">✕</b></div><div class="isiJ">${isi}</div><i class="sudut"></i>`); el.style.fontSize = '17px'; return el; };
+let zTop = 10; const depan = (el) => { el.style.zIndex = ++zTop; };
+const pindahJendela = (n, w = 300, hh = 200) => () => {
+  total = n; const pt = shuffle([[30, 30], [660, 30], [30, 320], [660, 320], [350, 170]]), J = win_(350, 170, w, hh, '🖼️ Foto liburan', '<span style="font-size:80px">🏖️</span>');
+  if (pt[0][0] === 350) pt.push(pt.shift());
+  const t = add('bayang', 0, 0, w, hh), taruh = () => { const q = pt[count % 5]; if (q) { t.style.left = q[0] + 'px'; t.style.top = q[1] + 'px'; } }; taruh();
+  let a = 0, b = 0;
+  pegang('.jdl', () => { a = J.offsetLeft; b = J.offsetTop; }, (_, dx, dy) => { J.style.left = a + dx + 'px'; J.style.top = b + dy + 'px'; },
+    () => { if (Math.hypot(J.offsetLeft - t.offsetLeft, J.offsetTop - t.offsetTop) < 24) { J.style.left = t.style.left; J.style.top = t.style.top; step(); taruh(); } else say('Belum pas dengan garis putusnya.'); });
+  on(stage, 'click', e => { if (e.target.closest('.isiJ')) say('Pegang bagian judul di atas, bukan isinya.'); });
+  return async (h) => { while (count < total) { const g = { x: J.offsetLeft + 90, y: J.offsetTop + 20 }; await h.drag(g, { x: g.x + t.offsetLeft - J.offsetLeft, y: g.y + t.offsetTop - J.offsetTop }); } };
+};
+const ubahUkuran = (n) => () => {
+  total = n; const uk = shuffle([[620, 420], [300, 380], [760, 220], [420, 300], [700, 470], [260, 180]]), J = win_(80, 40, 380, 240, '📝 Catatan', 'Tarik sudut kanan bawah'), t = add('bayang', 80, 40, 10, 10);
+  const pas = () => { const q = uk[count % 6]; t.style.width = q[0] + 'px'; t.style.height = q[1] + 'px'; }; pas(); let a, b;
+  pegang('.sudut', () => { a = J.offsetWidth; b = J.offsetHeight; }, (_, dx, dy) => { J.style.width = Math.max(180, a + dx) + 'px'; J.style.height = Math.max(120, b + dy) + 'px'; },
+    () => { if (Math.abs(J.offsetWidth - t.offsetWidth) < 20 && Math.abs(J.offsetHeight - t.offsetHeight) < 20) { step(); pas(); } else say('Samakan dengan garis putus-putus.'); });
+  return async (h) => { while (count < total) { const g = mid(J.querySelector('.sudut')); await h.drag(g, { x: g.x + t.offsetWidth - J.offsetWidth, y: g.y + t.offsetHeight - J.offsetHeight }); } };
+};
+const tutupIklan = (n) => () => {
+  total = n; const I = ['🎁 KAMU MENANG!', '🚨 HP KAMU RUSAK!', '🍩 DONAT GRATIS!', '💰 UANG KAGET!', '🎮 GAME GRATIS!'];
+  scatter(n, 150).forEach((p, i) => { const el = win_(Math.min(700, Math.max(10, p.x - 140)), Math.min(400, Math.max(10, p.y - 75)), 280, 150, 'Iklan', `<b>${I[i % 5]}</b><span class="umpan">KLIK DI SINI</span>`); el.querySelector('.sudut').remove(); });
+  on(stage, 'click', e => { if (e.target.closest('.umpan')) { beep(180, .25); return say('Itu jebakan! Tutup dengan tanda ✕.'); } const s = e.target.closest('.silang'); if (s) { const j = s.closest('.jendela'); j.classList.remove('jendela'); j.classList.add('jendela2'); pop(j); step(); } });
+  return async (h) => { let s; while ((s = [...stage.querySelectorAll('.jendela')].pop())) await h.click(mid(s.querySelector('.silang'))); };
+};
+const diBalik = (e, n) => () => {
+  total = n;
+  for (let i = 0; i < n; i++) add('o tap', 60 + (i % 3) * 200, 70 + Math.floor(i / 3) * 250, 110, 110, e).dataset.t = 1;
+  for (let i = 0; i < n; i++) win_(10 + (i % 3) * 200, 20 + Math.floor(i / 3) * 250, 230, 200, ['📄 Tugas', '🎵 Musik', '🖼️ Foto', '🌐 Internet', '📁 Folder', '🎮 Game'][i], '<span style="font-size:60px">' + ['📄', '🎵', '🖼️', '🌐', '📁', '🎮'][i] + '</span>');
+  let a, b; pegang('.jdl', (x) => { const j = x.parentNode; depan(j); a = j.offsetLeft; b = j.offsetTop; }, (x, dx, dy) => { x.parentNode.style.left = a + dx + 'px'; x.parentNode.style.top = b + dy + 'px'; }, () => {});
+  on(stage, 'click', ev => { if (ev.target.closest('.silang')) say('Jangan ditutup. Geser saja jendelanya.'); });
+  klikTarget('✅');
+  return async (h) => { for (const j of [...stage.querySelectorAll('.jendela')].reverse()) { const g = { x: j.offsetLeft + 70, y: j.offsetTop + 20 }; await h.drag(g, { x: 830, y: 60 + rnd(0, 260) }); } let c; while ((c = stage.querySelector('[data-t]'))) await h.click(mid(c)); };
+};
+
+// ── Teks ──
+// Tanda [ ... ] di teks = bagian yang harus dipilih
+const teks = (isi, ganda_) => () => {
+  let no_ = 0, dalam = -1; const T = [];
+  const html = isi.split(' ').map((w) => { let m = w; if (m.startsWith('[')) { dalam = no_++; T.push([]); m = m.slice(1); } const k = dalam, tutup = m.includes(']'); m = m.replace(']', ''); if (tutup) dalam = -1; return `<span class="kt${k >= 0 ? ' incar' : ''}" data-k="${k}">${m}</span>`; }).join(' ');
+  const c = add('kertas', 90, 50, 820, 440, html); c.style.fontSize = '30px';
+  const S = [...c.querySelectorAll('.kt')]; S.forEach((s, i) => { if (s.dataset.k >= 0) T[s.dataset.k].push(i); }); total = T.length;
+  const beres = (a, b) => { const t = T.findIndex(x => x.length && x[0] === a && x.at(-1) === b); if (t < 0) return false; T[t].forEach(i => { S[i].className = 'kt jadi'; }); T[t] = []; step(); return true; };
+  let a = -1, b = -1; const lukis = () => S.forEach((s, i) => s.classList.toggle('blokir', a >= 0 && i >= Math.min(a, b) && i <= Math.max(a, b)));
+  if (ganda_) on(stage, 'dblclick', e => { const i = S.indexOf(e.target.closest('.kt')); if (i < 0) return; if (!beres(i, i)) say('Klik dua kali kata yang bergaris kuning.'); });
+  else {
+    on(stage, 'pointerdown', e => { const i = S.indexOf(e.target.closest('.kt')); if (i < 0 || e.button) return; e.preventDefault(); a = b = i; lukis(); });
+    on(stage, 'pointermove', e => { if (a < 0) return; const i = S.indexOf(e.target.closest('.kt')); if (i >= 0) { b = i; lukis(); } });
+    on(window, 'pointerup', () => { if (a < 0) return; const x = Math.min(a, b), y = Math.max(a, b); a = -1; lukis(); if (!beres(x, y)) say('Mulai dari kata pertama yang bergaris, lepas di kata terakhirnya.'); });
+  }
+  return async (h) => { for (const t of T.map(x => [...x])) { if (ganda_) await h.dbl(mid(S[t[0]])); else await h.drag(mid(S[t[0]]), mid(S[t.at(-1)])); } };
+};
+// ── Pilih banyak file: Ctrl + klik atau Shift + klik ──
+const berkas = (cara, isi, tujuan = '📁 Foto') => () => {
+  const B = isi.split(' ').map(s => { const t = s.endsWith('*'); const [e, n] = s.replace('*', '').split('|'); return { e, n, t }; }); total = B.filter(b => b.t).length;
+  const z = [zone('z', 700, 150, 260, 260, tujuan)];
+  const el = B.map((b, i) => { const x = item(`<span>${b.e}</span><span style="font-size:14px">${b.n}</span>`, 30 + (i % 5) * 128, 30 + Math.floor(i / 5) * 128, 116, b.t ? 'z' : 'x'); x.style.fontSize = '54px'; x.style.alignContent = 'center'; x.style.gap = '6px'; if (b.t) x.classList.add('incarF'); return x; });
+  let awal = -1;
+  on(stage, 'pointerdown', e => {
+    const x = e.target.closest('.item'), i = el.indexOf(x); if (e.button) return; if (i < 0) return el.forEach(q => q.classList.remove('sel'));
+    if (e.ctrlKey || e.metaKey) { x.classList.toggle('sel'); awal = i; e.stopImmediatePropagation(); }
+    else if (e.shiftKey && awal >= 0) { el.forEach((q, k) => q.classList.toggle('sel', k >= Math.min(awal, i) && k <= Math.max(awal, i))); e.stopImmediatePropagation(); }
+    else if (!x.classList.contains('sel')) { el.forEach(q => q.classList.toggle('sel', q === x)); awal = i; }
+  });
+  dragging((S, p) => {
+    if (!inZone(z[0], p)) return false;
+    if (S.some(x => x.dataset.z === 'x')) { say('Ada file lain yang ikut terpilih.'); return false; }
+    if (S.length < total) { say(`Baru ${S.length} file. Pilih semua yang bertanda kuning dulu.`); return false; }
+    S.forEach((x, i) => { x.classList.remove('sel', 'incarF'); x.classList.add('ok'); x.style.transform = 'scale(.5)'; x.style.left = z[0].x + (i % 4) * 60 - 18 + 'px'; x.style.top = z[0].y + Math.floor(i / 4) * 66 - 14 + 'px'; }); S.forEach(() => step()); return true;
+  }, z);
+  return async (h) => {
+    const T = el.filter(x => x.dataset.z === 'z');
+    if (cara === 'shift') { await h.click(mid(T[0])); say('Tahan Shift'); await h.click(mid(T.at(-1)), { shiftKey: true }); }
+    else { say('Tahan Ctrl'); for (const x of T) await h.click(mid(x), { ctrlKey: true }); }
+    await h.drag(mid(T[0]), { x: 830, y: 280 });
+  };
+};
+// ── Formulir: kotak centang, pilihan bulat, daftar turun ──
+const formulir = (judul, ...F) => () => {
+  total = 1; if (Array.isArray(F[0])) F = F.map(([t, l, o, a]) => ({ t, l, o: o.split(','), a: [a].flat() }));
+  const mau = add('kertas', 30, 30, 300, 500, `<b>${judul}</b>` + F.map(f => `<div style="margin-top:9px;font-size:16px;color:#7B8A81">${f.l}</div><div style="font-size:21px">${f.a.map(i => f.o[i]).join(', ')}</div>`).join('')); mau.style.fontSize = '24px';
+  const k = add('kertas form', 360, 30, 610, 500, F.map((f, i) => `<div class="fl"><small>${f.l}</small>${f.t === 'drop' ? `<div class="drop" data-f="${i}"><span>Pilih…</span> ▾<div class="lis" hidden>${f.o.map((x, j) => `<div data-o="${j}">${x}</div>`).join('')}</div></div>` : f.o.map((x, j) => `<span class="op ${f.t}" data-f="${i}" data-o="${j}"><i></i>${x}</span>`).join('')}</div>`).join('') + '<div class="kirim">Kirim</div>'); k.style.fontSize = '19px';
+  const V = F.map(() => []);
+  on(stage, 'click', e => {
+    const o = e.target.closest('.op'), d = e.target.closest('.drop'), l = e.target.closest('.lis div');
+    k.querySelectorAll('.lis').forEach(x => { if (!d || !d.contains(x)) x.hidden = true; });
+    if (o) { const f = +o.dataset.f, j = +o.dataset.o; if (F[f].t === 'cek') { V[f] = V[f].includes(j) ? V[f].filter(x => x !== j) : [...V[f], j]; } else V[f] = [j]; k.querySelectorAll(`.op[data-f="${f}"]`).forEach(x => x.classList.toggle('on', V[f].includes(+x.dataset.o))); beep(440); }
+    else if (l) { const f = +d.dataset.f; V[f] = [+l.dataset.o]; d.firstChild.textContent = l.textContent; l.parentNode.hidden = true; beep(440); }
+    else if (d) { const x = d.querySelector('.lis'); x.hidden = !x.hidden; }
+    else if (e.target.closest('.kirim')) { const s = F.findIndex((f, i) => f.a.slice().sort().join() !== V[i].slice().sort().join()); if (s < 0) step(); else { say(`Periksa lagi bagian "${F[s].l}".`); beep(180, .2); } }
+  });
+  return async (h) => {
+    for (let i = 0; i < F.length; i++) {
+      if (F[i].t === 'drop') { const d = k.querySelector(`.drop[data-f="${i}"]`); await h.click(mid(d.firstChild)); await h.click(mid(d.querySelector(`[data-o="${F[i].a[0]}"]`))); }
+      else for (const j of F[i].a) await h.click(mid(k.querySelector(`.op[data-f="${i}"][data-o="${j}"]`)));
+    }
+    await h.click(mid(k.querySelector('.kirim')));
+  };
+};
+
+// ── Menggambar ──
+const garis = (titik, tutup = true) => () => {
+  const pt = titik.map(p => ({ x: p[0], y: p[1] })); if (tutup) pt.push({ ...pt[0] });
+  total = pt.length - 1;
+  const s = add('o', 0, 0, W, H, `<svg width="${W}" height="${H}"><polyline id="garis" fill="none" stroke="#FFD65A" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/></svg>`); s.style.pointerEvents = 'none';
+  (tutup ? pt.slice(0, -1) : pt).forEach((p, i) => { const d = add('o', p.x - 22, p.y - 22, 44, 44, i + 1); d.style.cssText += `;font-size:19px;border-radius:50%;background:${i ? '#2E7BF2' : '#16A35B'};box-shadow:0 0 16px #7CC4FF`; });
+  let i = -1; const gambar = (p) => $('garis').setAttribute('points', [...pt.slice(0, i + 1), ...(p ? [p] : [])].map(q => `${q.x},${q.y}`).join(' '));
+  on(stage, 'pointerdown', e => { if (e.button) return; e.preventDefault(); if (dist(P(e), pt[0]) < 30) { i = 0; gambar(); } else say('Mulai dari nomor 1.'); });
+  on(window, 'pointermove', e => { if (i < 0) return; const p = P(e); if (dist(p, pt[i + 1]) < 26) { i++; const akhir = i === total; gambar(akhir ? null : p); step(); if (akhir) i = -1; } else gambar(p); });
+  on(window, 'pointerup', () => { if (i < 0) return; i = -1; gambar(); setN(0); $('garis').setAttribute('points', ''); say('Tombolnya terlepas. Mulai lagi dari nomor 1, tahan terus.'); });
+  return async (h) => { await h.to(pt[0]); h.down(); for (const p of pt.slice(1)) await h.to(p); h.up(); };
+};
+const bentuk = (n, r2 = 1, putar = 0) => Array.from({ length: n * (r2 < 1 ? 2 : 1) }, (_, i, m = n * (r2 < 1 ? 2 : 1)) => { const a = -Math.PI / 2 + putar + i / m * 2 * Math.PI, r = i % 2 && r2 < 1 ? 235 * r2 : 235; return [500 + r * Math.cos(a), 285 + r * Math.sin(a)]; });
+// Mewarnai sesuai nomor: pilih warna, lalu klik bagian gambar
+const CAT = ['', '#EF5B4C', '#F4AE16', '#2E7BF2', '#3FBF7A', '#7A5AF8', '#8a4b23'];
+const GBR = {
+  rumah: [['M0 400H640V500H0z', 4], ['M140 220H500V430H140z', 2], ['M100 220 320 60 540 220z', 1], ['M280 300H360V430H280z', 6], ['M175 260H245V330H175z', 3], ['M395 260H465V330H395z', 3]],
+  ikan: [['M0 0H640V500H0z', 3], ['M120 250Q300 80 470 250 300 420 120 250z', 2], ['M455 250 570 150V350z', 1], ['M250 165Q300 70 370 170z', 1], ['M250 335Q300 430 370 332z', 1], ['M190 215a22 22 0 1 0 .1 0z', 5]],
+  roket: [['M0 0H640V500H0z', 5], ['M320 30Q420 130 400 340H240Q220 130 320 30z', 2], ['M240 230 150 370 243 340z', 1], ['M400 230 490 370 397 340z', 1], ['M320 130a42 42 0 1 0 .1 0z', 3], ['M265 340H375L320 480z', 1]],
+  mobil: [['M0 380H640V500H0z', 4], ['M60 260H580V370H60z', 1], ['M170 260 230 160H420L480 260z', 3], ['M170 320a50 50 0 1 0 .1 0z', 6], ['M470 320a50 50 0 1 0 .1 0z', 6], ['M545 275H580V310H545z', 2]],
+};
+const warnai = (g) => () => {
+  const R = GBR[g]; total = R.length; let w = 0;
+  add('kertas', 300, 24, 672, 512, `<svg width="640" height="500" viewBox="0 0 640 500" style="display:block;margin:-10px 0 0 -8px">${R.map(([d, n], i) => `<path class="tap rg" data-i="${i}" d="${d}" fill="#fff" stroke="#13261C" stroke-width="5"/>`).join('')}<g id="nmr" pointer-events="none" font-size="24" font-weight="800" text-anchor="middle" fill="#13261C"></g></svg>`);
+  const rg = [...stage.querySelectorAll('.rg')], pusat = rg.map((p, i) => { const b = p.getBBox(); for (let k = 0; k < 400; k++) { const q = k ? { x: b.x + rnd(.08, .92) * b.width, y: b.y + rnd(.1, .9) * b.height } : { x: b.x + b.width / 2, y: b.y + b.height / 2 }, t = new DOMPoint(q.x, q.y); if (p.isPointInFill(t) && !rg.slice(i + 1).some(o => o.isPointInFill(t) || o.isPointInFill(new DOMPoint(q.x + 14, q.y)) || o.isPointInFill(new DOMPoint(q.x - 14, q.y)))) return q; } return { x: b.x + 20, y: b.y + 20 }; });
+  $('nmr').innerHTML = pusat.map((q, i) => `<text x="${q.x}" y="${q.y + 8}">${R[i][1]}</text>`).join('');
+  [...new Set(R.map(r => r[1]))].sort().forEach((n, i) => { const c = add('o tap cat', 40 + (i % 2) * 120, 60 + Math.floor(i / 2) * 120, 100, 100, n); c.style.cssText += `;background:${CAT[n]};border-radius:24px;font-size:40px`; c.dataset.n = n; });
+  on(stage, 'click', e => {
+    const c = e.target.closest('.cat'), r = e.target.closest('.rg');
+    if (c) { w = +c.dataset.n; stage.querySelectorAll('.cat').forEach(x => { x.style.outline = x === c ? '6px solid #fff' : ''; }); beep(500); }
+    else if (r) { const i = +r.dataset.i; if (r.dataset.ok) return; if (!w) return say('Pilih warnanya dulu di kiri.'); if (R[i][1] !== w) return say(`Bagian itu nomor ${R[i][1]}.`); r.dataset.ok = 1; r.setAttribute('fill', CAT[w]); $('nmr').children[i].style.opacity = 0; step(); }
+  });
+  return async (h) => {
+    for (const c of [...stage.querySelectorAll('.cat')]) { await h.click(mid(c)); for (let i = 0; i < R.length; i++) if (R[i][1] === +c.dataset.n) { const s = rg[i].ownerSVGElement, b = box(s); await h.click({ x: b.x + pusat[i].x, y: b.y + pusat[i].y }); } }
+  };
+};
+
+// ── Misi ──
+const rak = (isi, zid) => {
+  const p = pane(40, 20, 420, 520, '', `height:${Math.ceil(isi.length / 3) * 150 + 20}px;background:#5a3a22;border-radius:18px`), L = p.firstChild; p.style.overflowX = 'hidden';
+  isi.forEach((e, i) => { if (i % 3 === 0) { const b = add('o', 0, Math.floor(i / 3) * 150 + 128, 420, 14, '', L); b.style.background = '#8b5e3c'; } item(e, 25 + (i % 3) * 130, Math.floor(i / 3) * 150 + 26, 100, zid(e), L, 'plain'); });
+  return p;
+};
+const ambilRak = (p, z) => async (h) => {
+  let el; const ids = z.map(q => q.id);
+  while ((el = [...p.querySelectorAll('.item')].find(x => ids.includes(x.dataset.z)))) {
+    if (!ada(el, p)) await gulirKe(h, p, el);
+    const t = z.find(q => q.id === el.dataset.z); await h.drag(mid(el), { x: t.x + t.w / 2, y: t.y + t.h / 2 });
+  }
+};
+const gudang = (isi, n, ikon) => () => {
+  total = n; isi = shuffle([isi].flat().join(' ').split(' ')); const minta = shuffle(isi.slice(6)).slice(0, n), z = [zone('troli', 540, 230, 400, 250, ikon)];
+  label('Pesanan:', 540, 50, 400); const l = label(minta.join(' '), 520, 88, 440); l.style.fontSize = n > 5 ? '42px' : '54px'; l.style.whiteSpace = 'nowrap';
+  const p = rak(isi, e => minta.includes(e) ? 'troli' : 'x');
+  dragging(place(z, 'Itu tidak ada di pesanan.'), z); return ambilRak(p, z);
+};
+const roket = () => {
+  total = 5;
+  const B = { hidung: [120, 100, '<path d="M60 4Q112 50 112 100H8Q8 50 60 4z" fill="#EF5B4C"/>'], badan: [120, 130, '<rect x="8" width="104" height="130" fill="#fff"/><circle cx="60" cy="55" r="26" fill="#2E7BF2" stroke="#46574D" stroke-width="7"/>'], sayap: [220, 90, '<path d="M58 0h104l56 88-56-22H58L2 88z" fill="#F4AE16"/>'], mesin: [120, 60, '<path d="M28 0h64l18 58H10z" fill="#7B8A81"/>'] };
+  const svg = (k) => `<svg width="${B[k][0]}" height="${B[k][1]}" viewBox="0 0 ${B[k][0]} ${B[k][1]}">${B[k][2]}</svg>`;
+  let y = 70; const z = Object.keys(B).map(k => { const [w, h] = B[k], q = zone(k, 730 - w / 2, y, w, h, svg(k), 'slot'); q.el.firstChild.style.opacity = .16; y += h - (k === 'sayap' ? 24 : 0); return q; });
+  const p = rak('🧦 🍌 🪨 🎩 @hidung 🥁 🐟 🧸 🍕 @mesin 🎲 🧻 🪴 🍩 @badan 🥾 🎈 🧀 🪣 @sayap 🦴'.split(' ').map(e => e[0] === '@' ? svg(e.slice(1)) : e), e => Object.keys(B).find(k => svg(k) === e) || 'x');
+  p.querySelectorAll('.item').forEach(el => { const b = B[el.dataset.z]; if (b) { const s = Math.min(1, 100 / b[0]); el.firstChild.style.cssText = `width:${b[0] * s}px;height:${b[1] * s}px`; } });
+  const taruh = place(z, 'Belum cocok. Cari bagian roketnya.');
+  dragging((els, q) => {
+    const el = els[0], id = el.dataset.z, t = z.find(o => o.id === id && inZone(o, q));
+    if (t) { el.style.width = t.w + 'px'; el.style.height = t.h + 'px'; el.firstChild.style.cssText = ''; }
+    const ok = taruh(els, q); if (ok && count === 4) { say('Roket jadi! Klik dua kali roketnya untuk meluncur.'); z.forEach(o => { o.el.style.cursor = 'pointer'; }); } return ok;
+  }, z);
+  let terbang = false;
+  on(stage, 'dblclick', e => {
+    if (count !== 4 || terbang || !e.target.closest('.zone')) return; terbang = true;
+    const api = add('o', 690, y - 10, 80, 80, '🔥'), s = ctl.signal; beep(120, .8);
+    [...stage.querySelectorAll('.item.ok'), api].forEach(el => el.animate([{ transform: 'none' }, { transform: 'translateY(8px)', offset: .25 }, { transform: 'translateY(-700px)' }], { duration: 1700, easing: 'ease-in', fill: 'forwards' }));
+    setTimeout(() => { if (!s.aborted) step(); }, 1600);
+  });
+  const ambil = ambilRak(p, z);
+  return async (h) => { await ambil(h); await h.dbl(mid(z[1].el)); };
+};
+// Kenalan: coba semua gerakan mouse
+const kenalan = () => {
+  total = 6;
+  const C = {};
+  [['gerak', 'Gerakkan mouse', 'Geser di meja, panahnya ikut'], ['kiri', 'Klik kiri', 'Telunjuk: memilih'], ['ganda', 'Klik dua kali', 'Telunjuk, cepat: membuka'], ['kanan', 'Klik kanan', 'Jari tengah: memunculkan menu'], ['roda', 'Putar roda', 'Telunjuk: menggulir halaman'], ['seret', 'Seret bola ke gawang', 'Tahan kiri, geser, lalu lepas']]
+    .forEach(([k, a, b], i) => { C[k] = add('check', 30, 40 + i * 80, 330, 66, `<i></i><span>${a}<small>${b}</small></span>`); C[k].style.fontSize = '18px'; });
+  const beres = (k) => { if (C[k].classList.contains('ok')) return; C[k].classList.add('ok'); C[k].firstChild.textContent = '✓'; step(); };
+  const m = add('o', 420, 70, 260, 390, `<svg width="260" height="390" viewBox="0 0 100 150">${$('mouse').innerHTML}</svg>`); m.style.pointerEvents = 'none';
+  label('Kiri', 395, 44, 120); label('Roda', 490, 44, 120); label('Kanan', 585, 44, 120);
+  const g = [zone('gol', 740, 60, 220, 150, '🥅 Gawang')], bola = item('⚽', 805, 380, 90, 'gol');
+  let jarak = 0, l = null;
+  on(stage, 'pointermove', e => { const p = P(e); if (l) jarak += dist(p, l); l = p; if (jarak > 700) beres('gerak'); });
+  on(stage, 'click', () => beres('kiri')); on(stage, 'dblclick', () => beres('ganda')); on(stage, 'contextmenu', () => beres('kanan')); on(stage, 'wheel', () => beres('roda'));
+  dragging((els, p) => { if (!inZone(g[0], p)) return false; bola.classList.add('ok'); bola.style.left = '805px'; bola.style.top = '80px'; beres('seret'); return true; }, g);
+  return async (h) => { await h.to({ x: 700, y: 480 }); await h.to({ x: 420, y: 480 }); await h.to({ x: 700, y: 300 }); await h.click({ x: 550, y: 500 }); await h.dbl({ x: 550, y: 500 }); await h.right({ x: 600, y: 500 }); await h.wheel(null); await h.drag(mid(bola), { x: 850, y: 130 }); };
+};
+
+/* ════════ 30 HARI ════════
+   Tiap hari: need = bagian mouse yang dipakai (l kiri, r kanan, w roda), jari, tip, praktik di laptop, dan soal [judul, tugas, permainan] */
+const T_KIRI = 'Telunjuk di tombol kiri', T_DIAM = 'Belum perlu menekan tombol', T_RODA = 'Telunjuk memutar roda', T_SERET = 'Tahan tombol kiri, geser, lepas', T_KANAN = 'Jari tengah klik kanan, telunjuk memilih';
+const PB = ['🟢', '🐝', '🌻'], PM = ['🟢', '🏎️', '🏁'], PK = ['🟢', '🐭', '🧀'];
+const UL = (n, minggu) => ({ n, ulang: minggu });
+const HARI = [
+  { n: 'Kenalan & gerak', need: '', jari: T_DIAM, tip: 'Pegang santai: telapak menempel di mouse, pergelangan di meja.', praktik: 'Gerakkan panah ke empat pojok layar laptop.', s: [
+    ['Kenalan dengan mouse', 'Coba keenam gerakan di daftar. Urutannya bebas.', kenalan, 'l r w', 'Telunjuk di kiri, jari tengah di kanan'],
+    ['Petik bintang', 'Sentuh semua bintang. Tidak perlu klik.', sentuh(6, 92)], ['Kumpulkan apel', 'Sentuh semua apel dengan panah.', sentuh(8, 78, '🍎')], ['Hujan permen', 'Sentuh semua permen.', sentuh(10, 66, '🍬')],
+    ['Jalan pertama', 'Mulai dari titik hijau, ikuti jalur sampai ujung.', jalur([[80, 280], [920, 280]], 110)], ['Bintang kecil', 'Bintangnya lebih kecil.', sentuh(12, 48)], ['Belok sekali', 'Ikuti jalur, ada satu belokan.', jalur([[80, 100], [900, 100], [900, 470]], 104)],
+    ['Kunang-kunang', 'Kecil dan banyak. Sentuh semuanya.', sentuh(14, 38, '✨')], ['Bukit kecil', 'Ikuti jalur yang naik turun.', jalur(sinus(130, 1), 96)], ['Permata mungil', 'Yang paling kecil hari ini!', sentuh(12, 30, '💎')]] },
+  { n: 'Ikuti jalur', need: '', jari: T_DIAM, tip: 'Mouse mentok di tepi meja? Angkat, lalu taruh lagi di tengah.', praktik: 'Ikuti tepi jendela di layar dengan panah, pelan-pelan.', s: [
+    ['Terbang ke planet', 'Ikuti jalur sampai ke planet.', jalur([[80, 460], [80, 120], [400, 120], [400, 420], [720, 420], [720, 130], [910, 130]], 96)], ['Naik tangga', 'Naik tiga anak tangga.', jalur(tangga(3), 84)], ['Lebah ke bunga', 'Antar lebah lewat jalur bergelombang.', jalur(sinus(150, 1.5), 80, PB)],
+    ['Lintasan balap', 'Antar mobil ke garis akhir.', jalur(benteng(3), 76, PM)], ['Lorong tikus', 'Lorongnya lebih sempit.', jalur([[70, 90], [280, 90], [360, 210], [200, 330], [270, 470], [480, 480], [560, 330], [500, 170], [640, 80], [800, 150], [740, 320], [830, 460], [930, 440]], 56, PK)], ['Tangga tinggi', 'Enam anak tangga.', jalur(tangga(6), 54)],
+    ['Rumah siput', 'Masuk ke tengah lewat jalur melingkar.', jalur(spiral(1.8), 58, ['🟢', '🐌', '🏠'])], ['Labirin sempit', 'Yang paling sempit. Pelan itu cepat!', jalur(benteng(6), 44)]] },
+  { n: 'Kejar yang bergerak', need: '', jari: T_DIAM, tip: 'Ikuti gerakannya dengan halus, jangan menyentak.', praktik: 'Ikuti gerakan mobil di sebuah video dengan panah.', s: [
+    ['Kejar UFO', 'Jaga panah tetap di atas UFO selama 5 detik.', kejar('🛸', 130, .7, 5)], ['Angka 1 sampai 6', 'Sentuh angka berurutan dari 1. Tidak perlu klik.', berurutan(['1', '2', '3', '4', '5', '6'], 84)], ['Kupu-kupu', 'Ikuti kupu-kupu 5 detik.', kejar('🦋', 110, .9, 5)],
+    ['Abjad A sampai H', 'Sentuh huruf berurutan dari A.', berurutan('ABCDEFGH', 72)], ['Ikan gesit', 'Lebih cepat! Ikuti 6 detik.', kejar('🐠', 100, 1.2, 6)], ['Hitung mundur', 'Sentuh dari 10 turun ke 1.', berurutan(['10', '9', '8', '7', '6', '5', '4', '3', '2', '1'], 62)],
+    ['Lebah kecil', 'Kecil dan lincah. Ikuti 6 detik.', kejar('🐝', 74, 1.2, 6)], ['Komet kilat', 'Yang tercepat! Ikuti 6 detik.', kejar('☄️', 84, 1.6, 6)]] },
+  { n: 'Klik', need: 'l', jari: T_KIRI, tip: 'Diam dulu di atas sasaran, baru klik.', praktik: 'Klik ikon-ikon di bilah bawah layar laptop.', s: [
+    ['Pecahkan balon', 'Klik semua balon.', klik(8, 104, '🎈')], ['Ketuk telur', 'Klik semua telur.', klik(8, 80, '🥚')], ['Tangkap katak', 'Klik semua katak.', klik(10, 66, '🐸')], ['Kue di meja', 'Klik semua kue.', klik(10, 54, ['🍪', '🍩', '🧁'])],
+    ['Batu angkasa', 'Sasarannya makin kecil.', klik(12, 44, ['🪨', '☄️'])], ['Semut', 'Saat menekan, jangan ikut menggeser mouse.', klik(12, 36, '🐜')], ['Kancing', 'Kecil sekali! Pelan saja.', klik(12, 28, '🔘')], ['Serbu balon', 'Banyak dan cepat: 20 balon!', klik(20, 58, '🎈')]] },
+  { n: 'Klik yang tepat', need: 'l', jari: T_KIRI, tip: 'Lihat dulu, baru klik. Tidak semua boleh diklik.', praktik: 'Buka kalkulator, hitung 125 + 75 hanya dengan mouse.', s: [
+    ['Cari kucing', 'Klik kucing saja.', pilihan('🐱', 5, '🐶 🐻 🐼 🦊', 74)], ['Alien melayang', 'Klik alien yang bergerak.', klik(8, 76, ['👾', '👽'], 1)], ['Klik 1 sampai 8', 'Klik angka berurutan.', berurutan(['1', '2', '3', '4', '5', '6', '7', '8'], 68, 'klik')], ['Eja: MOUSE', 'Klik huruf sampai menjadi M-O-U-S-E.', berurutan('MOUSE', 76, 'klik')],
+    ['Apel merah', 'Klik apel merah saja, bukan yang hijau.', pilihan('🍎', 6, '🍏 🍅 🍒', 60)], ['Lalat', 'Kecil dan bergerak.', klik(8, 54, '🪰', 1.3)], ['Eja: KOMPUTER', 'Klik huruf sampai menjadi K-O-M-P-U-T-E-R.', berurutan('KOMPUTER', 62, 'klik')], ['Roket kencang', 'Roketnya makin cepat!', klik(10, 60, '🚀', 2)]] },
+  { n: 'Klik dua kali', need: 'l', jari: 'Telunjuk: klik-klik, cepat', tip: 'Mouse harus diam saat klik dua kali.', praktik: 'Buka satu folder di laptop dengan klik dua kali.', s: [
+    ['Buka hadiah', 'Klik dua kali dengan cepat untuk membuka.', ganda('💎 👑 🤖 🦖', '🎁', 130)], ['Telur menetas', 'Klik dua kali setiap telur.', ganda('🐣 🦖 🐢 🐍 🐥', '🥚', 106)], ['Buka folder', 'Klik dua kali tiap folder.', ganda('🖼️ 🎵 📄 🎮 🎬 📚', '📁', 96)], ['Peti harta', 'Klik dua kali untuk membuka peti.', ganda('💰 💎 👑 🗡️ 🏆 🕷️', '📦', 84)],
+    ['Pintu rahasia', 'Klik dua kali semua pintu.', ganda('👻 🐱 🤡 🦄 🐲 👽 🧙', '🚪', 74)], ['Kerang mutiara', 'Makin kecil!', ganda('⚪ 🦀 ⚪ 🐟 ⚪ 🦐 ⚪', '🐚', 60)], ['Bunga mekar', 'Klik dua kali kuncupnya.', ganda('🌸 🌻 🌷 🌹 🌺 🌼 💐 🌸', '🌱', 52)], ['Lampu kota', 'Nyalakan 10 lampu kecil.', ganda('💡 💡 💡 💡 💡 💡 💡 💡 💡 💡', '⚫', 44)]] },
+  UL('Ulangan minggu 1', [1, 6]),
+
+  { n: 'Seret barang', need: 'l', jari: T_SERET, tip: 'Jangan lepas tombolnya sebelum sampai.', praktik: 'Seret satu ikon di layar utama ke tempat lain.', s: [
+    ['Muat ke truk', 'Seret semua barang ke kotak.', muat('📦 🎁 🧳 🧸', 120, '🚚')], ['Belanja buah', 'Seret buah ke keranjang.', muat('🍎 🍌 🍇 🍊 🍓', 104, '🧺')], ['Pulang ke kandang', 'Kandangnya ada di kiri.', muat('🐄 🐑 🐔 🐖 🐎', 100, '🏠', 50, 190)], ['Kemas koper', 'Masukkan semua ke koper.', muat('👕 👖 🧦 👟 🧢 🕶️', 84, '🧳', 660, 40)],
+    ['Isi kulkas', 'Barangnya lebih kecil.', muat('🥛 🧀 🥚 🥕 🍅 🥦 🧈 🍗', 66, '🧊')], ['Tangkap ikan', 'Seret ikan ke ember kiri bawah.', muat('🐟 🐠 🐡 🦐 🦀 🐙 🦑 🐟', 60, '🪣', 40, 340)], ['Buang sampah', 'Bersihkan semuanya.', muat('🍌 🥤 📰 🧻 🍕 🥫 🍬 🦴 🧦 🥡', 56, '🗑️', 660, 330)], ['Koin celengan', 'Koinnya kecil. Masukkan semua.', muat('🪙 🪙 🪙 🪙 🪙 🪙 🪙 🪙 🪙 🪙', 46, '🐷')]] },
+  { n: 'Pilah barang', need: 'l', jari: T_SERET, tip: 'Kotaknya menyala hijau kalau barang sudah tepat di atasnya.', praktik: 'Seret file foto ke folder Gambar.', s: [
+    ['Darat atau laut', 'Masukkan hewan ke tempat hidupnya.', pilah(['🌳 Darat', '🐘 🦁 🐒'], ['🌊 Laut', '🐳 🐙 🦈'])], ['Panas atau dingin', 'Pisahkan yang panas dan dingin.', pilah(['🔥 Panas', '☀️ ☕ 🌋 🍲'], ['❄️ Dingin', '🍦 ⛄ 🧊 🐧'])], ['Rapikan kamar', 'Masukkan ke kotak yang cocok.', pilah(['🧺 Buah', '🍎 🍌 🍇'], ['🧸 Mainan', '🪀 🚗 🎲'], ['✏️ Alat tulis', '📏 🖍️ 📎'])], ['Kendaraan', 'Di mana kendaraan ini berjalan?', pilah(['🛣️ Jalan', '🚗 🚌 🚲'], ['✈️ Udara', '🚁 🛩️ 🚀'], ['⚓ Air', '⛵ 🚤 🛶'])],
+    ['Pilah sampah', 'Bantu bumi: pisahkan sampahnya.', pilah(['🍃 Sisa makanan', '🍌 🍎 🥕 🦴'], ['📰 Kertas', '📰 📦 📄'], ['🥤 Plastik & kaleng', '🥤 🥫 🧴'])], ['File ke folder', 'Masukkan file ke folder yang benar.', pilah(['🖼️ Gambar', '🏖️ 🌄 🌇'], ['🎵 Musik', '🎵 🎶 🎼'], ['🎬 Video', '🎬 🎥 📹'], ['📄 Tulisan', '📄 📝 📃'])], ['Genap atau ganjil', 'Pisahkan bilangannya.', pilah(['Genap', '12 8 34 50 26'], ['Ganjil', '7 15 41 33 9'])], ['Perangkat komputer', 'Memberi masukan atau menampilkan hasil?', pilah(['⬅️ Masukan', '⌨️ 🖱️ 🎤 📷 🎮'], ['➡️ Hasil', '🖥️ 🖨️ 🔊 🎧'])]] },
+  { n: 'Susun berurutan', need: 'l', jari: T_SERET, tip: 'Taruh kartu tepat di tengah kotak putus-putus.', praktik: 'Susun ikon di layar utama supaya berbaris rapi.', s: [
+    ['Kecil ke besar', 'Susun bintang dari yang terkecil.', ukuran('⭐', [60, 95, 135, 175])], ['Benda langit', 'Susun dari kecil ke besar.', ukuran('🌑 🌕 🌍 🪐 ☀️', [60, 85, 110, 135, 165])], ['Angka', 'Urutkan dari yang terkecil.', susun(['3', '8', '15', '27', '42', '60'], 100)], ['Susun kata BUKU', 'Susun menjadi B-U-K-U.', susun('BUKU', 110)],
+    ['Dari biji ke pohon', 'Urutkan pertumbuhannya.', susun(['🌰', '🌱', '🪴', '🌳', '🍎'], 120)], ['Susun kata LAPTOP', 'Susun menjadi L-A-P-T-O-P.', susun('LAPTOP', 96)], ['Menyalakan laptop', 'Urutkan langkahnya.', susun(['Buka layar', 'Tekan power', 'Isi sandi', 'Buka aplikasi'], 200)], ['Matryoshka', 'Tujuh ukuran. Teliti bedanya!', ukuran('🪆', [50, 64, 78, 92, 106, 120, 134])]] },
+  { n: 'Puzzle', need: 'l', jari: T_SERET, tip: 'Mulai dari bagian yang paling mudah dikenali.', praktik: 'Seret jendela aplikasi ke kiri layar, lalu ke kanan.', s: [
+    ['Rumah 4 potong', 'Pasang sampai gambarnya utuh.', puzzle('rumah', 2, 2)], ['Kapal 6 potong', 'Pasang sampai gambarnya utuh.', puzzle('laut', 3, 2)], ['Robot 6 potong', 'Potongannya memanjang.', puzzle('robot', 2, 3)], ['Roket 9 potong', 'Mulai dari matahari dan roket.', puzzle('roket', 3, 3)],
+    ['Rumah 9 potong', 'Mulai dari atap dan pintu.', puzzle('rumah', 3, 3)], ['Kapal 12 potong', 'Potongannya makin kecil.', puzzle('laut', 4, 3)], ['Robot 12 potong', 'Mulai dari mata robot.', puzzle('robot', 3, 4)], ['Roket 16 potong', 'Puzzle terbesar!', puzzle('roket', 4, 4)]] },
+  { n: 'Geser pengatur', need: 'l', jari: T_SERET, tip: 'Sama seperti mengatur suara di video.', praktik: 'Naikkan dan turunkan suara laptop dengan mouse.', s: [
+    ['Atur suara', 'Seret bulatan ke daerah hijau.', geser(['🔊 Suara', .6, .18])], ['Lampu kamar', 'Dua pengatur.', geser(['💡 Terang', .75, .15], ['🌡️ Hangat', .3])], ['Panel roket', 'Atur ketiganya.', geser(['🔥 Mesin', .78, .12], ['🌡️ Suhu', .3], ['🧭 Arah', .58])], ['Campur warna', 'Daerah hijaunya lebih kecil.', geser(['🔴 Merah', .82, .09], ['🟢 Hijau', .4], ['🔵 Biru', .2])],
+    ['Studio musik', 'Empat pengatur.', geser(['🥁 Drum', .7, .09], ['🎸 Gitar', .25], ['🎹 Piano', .55], ['🎤 Suara', .88])], ['Kapal selam', 'Teliti, daerahnya sempit.', geser(['🌊 Dalam', .66, .06], ['⚙️ Cepat', .35], ['💨 Udara', .9])], ['Teleskop', 'Lebih sempit lagi.', geser(['🔭 Jarak', .43, .045], ['🎯 Fokus', .71], ['☀️ Cahaya', .18], ['🔄 Putar', .58])], ['Brankas', 'Buka brankas: lima kunci, sangat teliti.', geser(['🔑 Kunci 1', .33, .035], ['🔑 Kunci 2', .81], ['🔑 Kunci 3', .52], ['🔑 Kunci 4', .15], ['🔑 Kunci 5', .67])]] },
+  { n: 'Pilih banyak sekaligus', need: 'l', jari: 'Seret dari tempat kosong', tip: 'Mulai dari pojok kiri atas, tarik ke pojok kanan bawah.', praktik: 'Di folder, pilih beberapa file dengan kotak seret.', s: [
+    ['Baterai robot', 'Kelilingi semua baterai, lalu seret bersama ke robot.', blok('🔋', 4, '🤖 Robot')], ['Anak ayam', 'Pindahkan semuanya sekaligus.', blok('🐥', 6, '🏠 Kandang')], ['Kotak susu', 'Sembilan sekaligus!', blok('🥛', 9, '🧊 Kulkas')], ['Bola tenis', 'Jangan ikutkan benda lain.', blok('🎾', 6, '🧺 Keranjang', '🪨 🌵')],
+    ['Permata', 'Awas, batunya dekat.', blok('💎', 9, '💼 Koper', '🪨 🪨 🪨')], ['Buku', 'Dua belas sekaligus.', blok('📕', 12, '📚 Rak')], ['Foto liburan', 'Pilih foto saja, bukan kaset.', blok('🏞️', 9, '📁 Liburan', '📼 📼 📼')], ['Semut pindah rumah', 'Enam belas semut!', blok('🐜', 16, '🏔️ Sarang', '🍬 🍬')]] },
+  UL('Ulangan minggu 2', [8, 13]),
+
+  { n: 'Scroll naik turun', need: 'l w', jari: T_RODA, tip: 'Putar roda ke arah badanmu untuk turun, menjauh untuk naik.', praktik: 'Buka situs berita, gulir sampai paling bawah lalu kembali.', s: [
+    ['Menyelam', 'Gulir ke dasar laut, lalu klik hartanya.', jauhkan('laut', '💰', 1, 2400)], ['Terbang ke atas', 'Gulir ke ATAS, klik roketnya.', jauhkan('langit', '🚀', 1, 2600, true)], ['Gali tanah', 'Gulir turun, klik 2 permata.', jauhkan('gua', '💎', 2, 3000)], ['Botol pesan', 'Temukan 3 botol di laut.', jauhkan('laut', '🍾', 3, 3600)],
+    ['Lonceng angin', 'Naik dan temukan 3 lonceng angin.', jauhkan('langit', '🎐', 3, 4000, true)], ['Dunia dinosaurus', 'Gali sangat dalam. Temukan 4 dinosaurus.', jauhkan('gua', '🦕', 4, 5000)], ['Mutiara', 'Laut terdalam: temukan 5 kerang.', jauhkan('laut', '🐚', 5, 6400)], ['Sampai ke bulan', 'Perjalanan terjauh: 5 satelit.', jauhkan('langit', '📡', 5, 7000, true)]] },
+  { n: 'Scroll berhenti tepat', need: 'w', jari: T_RODA, tip: 'Sudah dekat? Putar roda satu klik saja.', praktik: 'Buka kalender, gulir sampai bulan ulang tahunmu.', s: [
+    ['Tukang lift', 'Hentikan lantai yang diminta di bingkai kuning.', lift(12, 2)], ['Lift hotel', 'Tiga kali berhenti.', lift(18, 3)], ['Antar pizza', 'Tiga pesanan di gedung tinggi.', lift(25, 3)], ['Bersih-bersih', 'Empat lantai harus dibersihkan.', lift(25, 4)],
+    ['Gedung 40 lantai', 'Lebih tinggi!', lift(40, 4)], ['Antar surat', 'Lima surat.', lift(40, 5)], ['Pencakar langit', 'Gedung 60 lantai.', lift(60, 5)], ['Petugas tercepat', 'Enam lantai. Kejar rekormu!', lift(60, 6)]] },
+  { n: 'Scroll sambil mencari', need: 'l w', jari: T_RODA, tip: 'Gulir sedikit demi sedikit supaya tidak ada yang terlewat.', praktik: 'Cari satu gambar lucu di halaman pencarian gambar.', s: [
+    ['Kucing di menara', 'Temukan 2 kucing.', menara(8, '🐱', 2, '🧑‍🍳 👮 🐶 🪴 👧 🧔')], ['Hantu apartemen', 'Temukan 3 hantu.', menara(10, '👻', 3, '🧑‍🍳 👮 🪴 👧 🧔 🛋️')], ['Pencuri kue', 'Temukan 4 rakun.', menara(12, '🦝', 4, '👩 👨 🐶 🐹 🪴 📺')], ['Kunci hilang', 'Benda lain mirip. Teliti!', menara(12, '🔑', 4, '🔨 🔧 🪛 ✏️ 🖍️')],
+    ['Jam yang benar', 'Temukan 4 jam weker.', menara(14, '⏰', 4, '⌚ 🧭 🎯 📀 🪙')], ['Panda bersembunyi', 'Di antara beruang.', menara(16, '🐼', 5, '🐻 🐨 🐻‍❄️ 🐹')], ['Robot menyamar', 'Temukan 5 robot.', menara(20, '🤖', 5, '👩 👨 👵 👴 🧒 👾')], ['Detektif', 'Menara tertinggi: 6 kaca pembesar.', menara(26, '🔍', 6, '💡 🔦 🕯️ 🔭 🎤')]] },
+  { n: 'Batang gulir', need: 'l', jari: T_SERET, tip: 'Batang di tepi halaman menunjukkan posisimu.', praktik: 'Seret batang di kanan halaman web, tanpa roda.', s: [
+    ['Rak toko', 'Seret batang kuning, lalu klik cokelat.', batang('y', 8, '🍫', 1)], ['Rak panjang', 'Temukan 2 semangka.', batang('y', 12, '🍉', 2)], ['Kereta', 'Batangnya di bawah. Temukan 1 alien.', batang('x', 8, '👽', 1)], ['Gudang mainan', 'Temukan 3 beruang.', batang('y', 16, '🧸', 3, '🚗 🎲 🪀 🎨 🧩 🪁')],
+    ['Kereta malam', 'Temukan 2 hantu.', batang('x', 12, '👻', 2)], ['Perpustakaan', 'Temukan 3 buku hijau.', batang('y', 24, '📗', 3, '📕 📘 📙 📔')], ['Kereta ekspres', 'Temukan 3 pencuri kue.', batang('x', 16, '🦝', 3)], ['Rak raksasa', 'Gerakan kecil = lompatan besar. Temukan 4 berlian.', batang('y', 36, '💎', 4, '🪨 🧱 🪵 🧊')]] },
+  { n: 'Kotak di dalam kotak', need: 'l w', jari: T_RODA, tip: 'Yang bergulir adalah kotak di bawah panah.', praktik: 'Gulir daftar chat, lalu gulir isi satu chat.', s: (() => {
+    const A = '🐘 Gajah,🐼 Panda,🦁 Singa,🐸 Katak,🐧 Pinguin,🦊 Rubah,🐨 Koala', B = '🍎 Apel,🍌 Pisang,🍊 Jeruk,🍓 Stroberi,🍍 Nanas,🥭 Mangga,🍇 Anggur', C = '🚲 Sepeda,🚌 Bus,🚂 Kereta,⛵ Perahu,🚁 Helikopter,🚜 Traktor,🚑 Ambulans', D = '🍚 Nasi,🍜 Mi,🍲 Sup,🍗 Ayam,🍤 Udang,🍰 Kue,🍦 Es', E = '⚽ Sepakbola,🏀 Basket,🏸 Badminton,🎾 Tenis,🏓 Pingpong,🥋 Silat,🏊 Renang';
+    return [['Satu kotak', 'Gulir kotak putih, klik yang diminta.', kotakDalam(['🐾 Hewan', '🐨', A])], ['Dua toko', 'Gulir halaman, lalu gulir kotaknya.', kotakDalam(['🍉 Buah', '🍇', B], ['🚗 Kendaraan', '🚜', C])], ['Tiga toko', 'Satu benda di tiap kotak.', kotakDalam(['🐾 Hewan', '🦊', A], ['🍉 Buah', '🥭', B], ['🚗 Kendaraan', '🚁', C])], ['Pesan makan', 'Cari menu yang diminta.', kotakDalam(['🍽️ Makan siang', '🍤', D], ['🍨 Pencuci mulut', '🍦', D])],
+      ['Pilih olahraga', 'Tiga anak, tiga olahraga.', kotakDalam(['Olahraga Budi', '🥋', E], ['Olahraga Sari', '🏊', E], ['Olahraga Dito', '🏓', E])], ['Empat kotak', 'Lebih panjang.', kotakDalam(['🐾 Hewan', '🐧', A], ['🍉 Buah', '🍍', B], ['🚗 Kendaraan', '🚑', C], ['🍽️ Makanan', '🍰', D])], ['Lima kotak', 'Teruskan sampai bawah.', kotakDalam(['🐾 Hewan', '🐨', A], ['🍉 Buah', '🍇', B], ['🚗 Kendaraan', '🚜', C], ['🍽️ Makanan', '🍦', D], ['🏅 Olahraga', '🏊', E])], ['Belanja kilat', 'Enam kotak. Kejar rekormu!', kotakDalam(['Buah pertama', '🥭', B], ['Buah kedua', '🍇', B], ['Hewan pertama', '🦊', A], ['Hewan kedua', '🐨', A], ['Kendaraan', '🚁', C], ['Olahraga', '🥋', E])]];
+  })() },
+  { n: 'Scroll ke samping', need: 'l w', jari: 'Tahan Shift + putar roda', tip: 'Shift ada di ujung kiri keyboard. Tahan dengan tangan kiri.', praktik: 'Besarkan sebuah foto, lalu gulir ke samping.', s: [
+    ['Kereta alien', 'Gulir ke samping, klik 1 alien.', kereta(7, '👽', 1)], ['Kereta kucing', 'Temukan 2 kucing.', kereta(9, '🐱', 2)], ['Kereta hantu', 'Temukan 2 hantu.', kereta(12, '👻', 2)], ['Kereta robot', 'Temukan 3 robot.', kereta(12, '🤖', 3)],
+    ['Kereta kue', 'Temukan 3 kue.', kereta(15, '🎂', 3)], ['Kereta malam', 'Temukan 4 burung hantu.', kereta(18, '🦉', 4)], ['Kereta antarkota', 'Temukan 4 koper.', kereta(22, '🧳', 4)], ['Kereta terpanjang', 'Temukan 5 mahkota.', kereta(28, '👑', 5)]] },
+  UL('Ulangan minggu 3', [15, 20]),
+
+  { n: 'Klik kanan', need: 'l r', jari: T_KANAN, tip: 'Klik kanan memunculkan menu pilihan.', praktik: 'Klik kanan di layar utama, baca menunya, lalu klik tempat kosong.', s: [
+    ['Juru foto planet', 'Klik kanan planet, pilih "Ambil foto".', kanan('🪐 🌍 🌕 ☄️', '🔍 Lihat,📷 Ambil foto,✏️ Ganti nama', '📷 Ambil foto', 'foto')], ['Beri makan', 'Klik kanan, pilih "Beri makan".', kanan('🐶 🐱 🐰 🐹 🐼', '🛁 Mandikan,🍖 Beri makan,😴 Tidurkan', '🍖 Beri makan', '😋')], ['Siram tanaman', 'Klik kanan, pilih "Siram".', kanan('🌱 🌱 🌱 🌱 🌱 🌱', '✂️ Potong,💧 Siram,☀️ Jemur', '💧 Siram', '🌻')], ['Buang virus', 'Klik kanan virus, pilih "Hapus". File lain jangan!', kanan('👾|virus 🖼️|kucing 👾|virus 🎵|lagu 👾|virus 📄|tugas', '📂 Buka,📋 Salin,🗑️ Hapus', '🗑️ Hapus', 'hilang', 'virus')],
+    ['Salin tugas', 'Pilih "Salin" hanya untuk file "tugas".', kanan('📄|tugas 📄|puisi 📄|tugas 📄|surat 📄|tugas 📄|cerita 📄|resep 📄|tugas', '📂 Buka,📋 Salin,🗑️ Hapus', '📋 Salin', '✅', 'tugas')], ['Kunci folder', 'Kunci semua folder "rahasia".', kanan('📁|rahasia 📁|musik 📁|foto 📁|rahasia 📁|game 📁|rahasia 📁|sekolah 📁|rahasia', '📂 Buka,🔒 Kunci,✏️ Ganti nama,🗑️ Hapus', '🔒 Kunci', '🔒', 'rahasia')], ['Pembasmi virus', 'Lebih banyak file. Baca namanya.', kanan('👾|virus 👾|virus 👾|virus 👾|virus 👾|virus 🖼️|liburan 🎵|lagu 📄|tugas 📁|sekolah 🎮|game', '📂 Buka,📋 Salin,✏️ Ganti nama,🗑️ Hapus', '🗑️ Hapus', 'hilang', 'virus')], ['Lelang bintang', 'Tandai hanya yang bernama "emas".', kanan('⭐|emas ⭐|perak ⭐|emas ⭐|perunggu ⭐|perak ⭐|emas ⭐|perunggu ⭐|emas ⭐|perak ⭐|emas', '🔍 Lihat,📌 Tandai,🗑️ Hapus,📤 Kirim', '📌 Tandai', '🏆', 'emas')]] },
+  { n: 'Jendela', need: 'l', jari: T_SERET, tip: 'Pegang judul untuk memindah, pegang sudut untuk mengubah ukuran.', praktik: 'Kecilkan dua jendela, lalu taruh berdampingan.', s: [
+    ['Pindahkan jendela', 'Pegang judulnya, geser ke garis putus-putus.', pindahJendela(2)], ['Tutup iklan', 'Klik tanda ✕. Jangan klik iklannya!', tutupIklan(3), 'l', T_KIRI], ['Ubah ukuran', 'Tarik sudut kanan bawah sampai pas.', ubahUkuran(2)], ['Di balik jendela', 'Geser jendela, temukan 3 kucing.', diBalik('🐱', 3)],
+    ['Empat pojok', 'Pindahkan empat kali.', pindahJendela(4)], ['Serbuan iklan', 'Tutup 6 iklan tanpa terjebak.', tutupIklan(6), 'l', T_KIRI], ['Penata layar', 'Empat ukuran berbeda.', ubahUkuran(4)], ['Meja berantakan', 'Ada 6 harta di balik jendela.', diBalik('💰', 6)]] },
+  { n: 'Blok teks', need: 'l', jari: T_SERET, tip: 'Klik dua kali memilih satu kata. Seret untuk memilih kalimat.', praktik: 'Blok satu kalimat di halaman web, lalu klik tempat kosong.', s: [
+    ['Pilih kata', 'Klik dua kali kata yang bergaris kuning.', teks('Aslan punya [robot] kecil. Robot itu bisa [berjalan] dan [menari] di atas meja.', true), 'l', 'Telunjuk: klik-klik'], ['Pilih dua kata', 'Tahan dari kata pertama, lepas di kata terakhir.', teks('Setiap pagi [Ayah minum] kopi dan [Bunda membaca] koran di teras rumah.')], ['Nama hewan', 'Klik dua kali semua nama hewan.', teks('Di kebun ada [kucing] tidur, [burung] bernyanyi, [kelinci] makan wortel, dan [semut] berbaris.', true), 'l', 'Telunjuk: klik-klik'], ['Satu kalimat', 'Blok kalimat yang bergaris.', teks('Hari ini hujan. [Aku bermain di dalam rumah.] Besok aku akan pergi ke taman bersama teman.')],
+    ['Dua kalimat', 'Kalimatnya sampai ke baris berikutnya.', teks('Komputer punya otak. [Otak komputer bernama prosesor.] Prosesor bekerja sangat cepat. [Ia bisa menghitung jutaan kali dalam sedetik.] Hebat sekali!')], ['Kata kerja', 'Klik dua kali kata kerjanya.', teks('Kami [berlari] ke lapangan, [menendang] bola, lalu [melompat] gembira. Sesudah itu kami [minum] dan [beristirahat] sebentar.', true), 'l', 'Telunjuk: klik-klik'], ['Pantun', 'Blok dua baris isi pantun.', teks('Buah nanas buah pepaya, dibeli ibu di hari Jumat. [Rajin belajar setiap harinya,] [agar kelak jadi orang hebat.]')], ['Editor buku', 'Blok keempat bagian yang bergaris.', teks('[Bumi mengelilingi matahari] selama setahun. [Bulan mengelilingi bumi] selama sebulan. Bintang tampak kecil [karena letaknya sangat jauh.] Matahari adalah [bintang terdekat dari bumi.]')]] },
+  { n: 'Pilih banyak file', need: 'l', jari: 'Tangan kiri di Ctrl atau Shift', tip: 'Ctrl memilih satu-satu. Shift memilih berderet.', praktik: 'Pilih 3 file dengan Ctrl + klik, lalu klik tempat kosong.', s: [
+    ['Ctrl + klik', 'Tahan Ctrl, klik 3 file kuning, lalu seret ke folder.', berkas('ctrl', '🖼️|pantai* 🎵|lagu1 🖼️|gunung* 📄|tugas 🎵|lagu2 🖼️|hutan* 📄|surat')], ['Shift + klik', 'Klik file kuning pertama, tahan Shift, klik yang terakhir. Lalu seret.', berkas('shift', '📄|satu 📄|dua* 📄|tiga* 📄|empat* 📄|lima* 📄|enam 📄|tujuh', '📁 Tugas')], ['Kumpulkan lagu', 'Pakai Ctrl untuk memilih lagu.', berkas('ctrl', '🎵|pop* 📄|puisi 🎵|rock* 🖼️|kota 🎵|jazz* 🖼️|desa 📄|resep 🎵|lagu* 🎮|catur 🖼️|laut', '📁 Musik')], ['Foto berderet', 'Pakai Shift: berderet sampai baris bawah.', berkas('shift', '📄|a 📄|b 🖼️|foto1* 🖼️|foto2* 🖼️|foto3* 🖼️|foto4* 🖼️|foto5* 🖼️|foto6* 📄|c 📄|d')],
+    ['Kemas game', 'Lima game tersebar.', berkas('ctrl', '🎮|catur* 📄|x 📄|y 🎮|ular* 🖼️|z 🎮|bola* 🎵|p 🎵|q 🎮|balap* 📄|r 📄|s 🎮|kota*', '📁 Game')], ['Satu album', 'Sepuluh foto dengan dua klik!', berkas('shift', '📄|a 🖼️|01* 🖼️|02* 🖼️|03* 🖼️|04* 🖼️|05* 🖼️|06* 🖼️|07* 🖼️|08* 🖼️|09* 🖼️|10* 📄|b 📄|c')], ['Pilah dokumen', 'Hanya yang bertanda kuning.', berkas('ctrl', '📄|ipa* 📄|lama 📄|ips* 📄|coret 📄|mtk* 📄|usang 📄|pkn* 📄|draf 📄|sbk* 📄|salah 📄|bing* 📄|buang', '📁 Sekolah')], ['Pindah kelas', 'Cara tercepat: Shift.', berkas('shift', '📄|k3a 📄|k3b 📄|k4a* 📄|k4b* 📄|k4c* 📄|k4d* 📄|k4e* 📄|k4f* 📄|k4g* 📄|k4h* 📄|k4i* 📄|k4j* 📄|k5a 📄|k5b 📄|k5c', '📁 Kelas 4')]] },
+  { n: 'Isi formulir', need: 'l', jari: T_KIRI, tip: 'Kotak ☑ boleh banyak. Bulatan ◉ hanya satu.', praktik: 'Buka Pengaturan laptop dan lihat tombol-tombolnya. Jangan diubah dulu.', s: [
+    ['Pesan es krim', 'Isi sesuai pesanan di kiri, lalu klik Kirim.', formulir('Es krim', ['radio', 'Wadah', 'Mangkuk,Cone', 1], ['cek', 'Rasa', 'Cokelat,Vanila,Stroberi', [0, 2]])], ['Pesan pizza', 'Ada daftar turun: klik, lalu pilih.', formulir('Pizza', ['drop', 'Ukuran', 'Kecil,Sedang,Besar', 2], ['cek', 'Isi', 'Keju,Jamur,Sosis,Jagung', [0, 3]])], ['Kartu perpustakaan', 'Isi datanya.', formulir('Kartu anggota', ['radio', 'Kelas', '3,4,5,6', 1], ['drop', 'Hari pinjam', 'Senin,Rabu,Jumat', 1], ['cek', 'Suka buku', 'Komik,Sains,Dongeng', [0, 1]])], ['Rakit robot', 'Pilih bagian robotmu.', formulir('Robot', ['radio', 'Kaki', 'Roda,Dua kaki,Empat kaki', 2], ['drop', 'Warna', 'Merah,Biru,Hijau,Kuning', 3], ['cek', 'Alat', 'Senter,Kamera,Capit,Sirine', [1, 2, 3]])],
+    ['Tiket kereta', 'Teliti sebelum Kirim.', formulir('Tiket', ['drop', 'Dari', 'Jakarta,Bandung,Solo', 1], ['drop', 'Ke', 'Yogyakarta,Malang,Surabaya', 2], ['radio', 'Kursi', 'Jendela,Lorong', 0])], ['Pesan bekal', 'Empat bagian.', formulir('Bekal', ['radio', 'Nasi', 'Putih,Merah,Kuning', 2], ['cek', 'Lauk', 'Ayam,Telur,Tempe,Ikan', [1, 2]], ['drop', 'Minum', 'Air,Susu,Jus', 0], ['cek', 'Buah', 'Pisang,Apel,Jeruk', [0, 2]])], ['Pengaturan game', 'Seperti pengaturan sungguhan.', formulir('Pengaturan', ['drop', 'Bahasa', 'Inggris,Indonesia,Jawa,Sunda', 1], ['radio', 'Tingkat', 'Mudah,Sedang,Sulit', 1], ['cek', 'Nyalakan', 'Musik,Efek suara,Getar,Obrolan', [0, 1]], ['drop', 'Layar', 'Kecil,Penuh', 1])], ['Daftar lomba', 'Semua jenis tombol.', formulir('Lomba sains', ['drop', 'Kelompok', 'A,B,C,D', 3], ['radio', 'Kelas', '3,4,5,6', 1], ['cek', 'Hari hadir', 'Senin,Selasa,Kamis,Jumat', [0, 2, 3]], ['drop', 'Kaus', 'S,M,L,XL', 1], ['radio', 'Makan siang', 'Ya,Tidak', 0])]] },
+  { n: 'Menggambar', need: 'l', jari: 'Tahan tombol kiri terus', tip: 'Gerakan ini dipakai di aplikasi menggambar.', praktik: 'Buka aplikasi menggambar, buat rumah dan matahari.', s: [
+    ['Segitiga', 'Tahan dari nomor 1, lewati semua, kembali ke 1.', garis(bentuk(3))], ['Mewarnai rumah', 'Klik warna, lalu klik bagian yang nomornya sama.', warnai('rumah'), 'l', T_KIRI], ['Segi enam', 'Tahan terus sampai kembali ke 1.', garis(bentuk(6))], ['Mewarnai ikan', 'Cocokkan nomor dan warna.', warnai('ikan'), 'l', T_KIRI],
+    ['Bintang', 'Sepuluh titik.', garis(bentuk(5, .45))], ['Mewarnai mobil', 'Cocokkan nomor dan warna.', warnai('mobil'), 'l', T_KIRI], ['Mewarnai roket', 'Cocokkan nomor dan warna.', warnai('roket'), 'l', T_KIRI], ['Matahari', 'Enam belas titik tanpa lepas!', garis(bentuk(8, .6))]] },
+  UL('Ulangan minggu 4', [22, 27]),
+  { n: 'Misi besar', need: 'l w', jari: 'Roda untuk mencari, tahan kiri untuk membawa', tip: 'Semua gerakan dipakai di sini.', praktik: 'Buat folder baru, lalu pindahkan 3 file ke dalamnya, hanya dengan mouse.', s: [
+    ['Petugas gudang', 'Cari pesanan di rak, seret ke troli.', gudang('🎸 📷 ⏰ 🧲 🔦 🎧 🏀 🔑 🎺 🧭 🥁 🔭', 3, '🛒 Troli')], ['Dapur sibuk', 'Ambil 4 bahan.', gudang('🥕 🧅 🧄 🍅 🥔 🌽 🥦 🍆 🌶️ 🥒 🍄 🥬 🥚 🧀 🍗', 4, '🍲 Panci')], ['Toko mainan', 'Rak lebih panjang.', gudang('🧸 🎲 🪀 🪁 🚗 🎨 🧩 🏓 🎯 🎮 🎳 🛹 🎺 🪆 🚂 🦖 🤖 🎈 ⚽ 🏀 🎾', 4, '🎁 Kado')], ['Luncurkan roket', 'Cari 4 bagian roket, pasang, lalu klik dua kali.', roket],
+    ['Kebun binatang', 'Bawa 5 hewan ke kandang.', gudang('🦁 🐯 🐻 🐼 🐨 🐵 🐸 🐧 🦉 🦆 🐢 🦎 🐍 🦓 🦒 🐘 🦏 🐫 🦘 🦔 🐿️ 🦥 🦩 🦜', 5, '🏞️ Kandang')], ['Bengkel', 'Enam alat, rak panjang.', gudang('🔨 🔧 🪛 🪚 🔩 ⚙️ 🧰 🧲 🪜 🔦 🔋 🔌 💡 🧯 🪣 🧹 🧽 🪝 🧪 📏 ✂️ 📎 🖌️ 📐', 6, '🧰 Kotak alat')], ['Tamasya', 'Enam bekal piknik.', gudang('🍎 🍌 🍇 🍉 🍓 🥪 🍪 🧃 🥛 🧁 🍩 🥨 🧀 🍕 🌭 🍿 🍫 🍬 🧊 🥤 🍦 🥥 🍍 🥭 🍑 🍒 🥝', 6, '🧺 Piknik')], ['Pustakawan', 'Rak terpanjang: tujuh benda!', gudang('📕 🖊️ 📐 📏 ✂️ 📌 📎 🖇️ 🗂️ 📒 🧮 🖍️ 🔖 📰 🗞️ 📷 🎞️ 📻 🕰️ ⏳ 🔔 🗝️ 🖼️ 🧵 🪡 🧶 🎻 🪕 🎹 🪗', 7, '🗄️ Lemari')]] },
+  { n: 'Ujian Jago Mouse', ulang: [1, 29] },
+];
+// Soal per hari. Hari biasa: 2 ulangan + 8 baru. Hari ulangan: 10 campuran. Selalu tetap, supaya centangnya cocok.
+const soalJadi = (h, i, tag) => { const D = HARI[h - 1], [t, tugas, main, need, jari] = D.s[i]; return { t, tugas, main, need: need ?? D.need, jari: jari ?? D.jari, tip: D.tip, tag }; };
+const SOAL = HARI.map((D, k) => {
+  const h = k + 1, biasa = [...HARI.keys()].map(x => x + 1).filter(x => HARI[x - 1].s);
+  if (D.ulang) {
+    const B = biasa.filter(x => x >= D.ulang[0] && x <= D.ulang[1]);
+    return Array.from({ length: 10 }, (_, i) => soalJadi(D.ulang[1] - D.ulang[0] > 6 ? B[(i * 7 + 3) % B.length] : B[i % B.length], D.ulang[1] - D.ulang[0] > 6 ? 7 : 3 + (i * 3 + h) % 5, '🔀 Campuran'));
+  }
+  const baru = D.s.map((_, i) => soalJadi(h, i, '⭐ Materi baru'));
+  if (h === 1) return baru;
+  const lalu = biasa.filter(x => x < h), kemarin = lalu.at(-1), lama = lalu[(h * 5) % lalu.length] === kemarin ? lalu[0] : lalu[(h * 5) % lalu.length];
+  return [soalJadi(kemarin, 2 + h % 5, '🔁 Ulangan'), soalJadi(lama, 1 + h % 4, '🔁 Ulangan'), ...baru];
+});
+
+/* ════════ CONTOH: panah kuning mengerjakan soal yang sama ════════ */
+const HENTI = {};
+function tangan(tok) {
+  const g = add('', 0, 0, 46, 46, '<svg viewBox="0 0 24 24"><path d="M4 2l15 11.5-6.6.9 3.9 7-3 1.6-3.8-7L4 20.500z" fill="#FFD65A" stroke="#111" stroke-width="1.5" stroke-linejoin="round"/></svg>'); g.id = 'ghost';
+  let b = 0;
+  const cek = () => { if (demo !== tok) throw HENTI; };
+  const fire = (Tipe, type, o = {}) => {
+    const r = stage.getBoundingClientRect(), x = r.left + pos.x * scale, y = r.top + pos.y * scale;
+    const hit = document.elementFromPoint(x, y), t = hit && stage.contains(hit) ? hit : stage;
+    t.dispatchEvent(new Tipe(type, { bubbles: true, cancelable: true, clientX: x, clientY: y, buttons: b, ...o }));
+  };
+  const h = {
+    put(p) { cek(); pos = { x: p.x, y: p.y }; g.style.left = pos.x - 7 + 'px'; g.style.top = pos.y - 4 + 'px'; fire(PointerEvent, 'pointermove'); },
+    async frame() { await new Promise(r => requestAnimationFrame(r)); cek(); },
+    async jeda(ms) { await wait(ms / laju); cek(); },
+    async susur(pts) {                                    // berjalan rata di sepanjang jalur
+      for (let i = 1; i < pts.length; i++) {
+        const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], L = Math.hypot(x1 - x0, y1 - y0);
+        for (let d = 0; d < L; ) { h.put({ x: x0 + (x1 - x0) * d / L, y: y0 + (y1 - y0) * d / L }); const t = performance.now(); await h.frame(); d += Math.min(50, performance.now() - t) * .55 * laju; }
+      }
+      h.put({ x: pts.at(-1)[0], y: pts.at(-1)[1] });
+    },
+    async to(target) {
+      const f = typeof target === 'function' ? target : () => target, a = { ...pos };
+      const ms = Math.max(220, dist(a, f()) * 1.5) / laju, t = performance.now();
+      for (let k = 0; k < 1;) { await h.frame(); k = Math.min(1, (performance.now() - t) / ms); const e = k * k * (3 - 2 * k), z = f(); h.put({ x: a.x + (z.x - a.x) * e, y: a.y + (z.y - a.y) * e }); }
+    },
+    down(btn = 0, o = {}) { b = btn ? 2 : 1; ring(pos); fire(PointerEvent, 'pointerdown', { button: btn, ...o }); },
+    up(btn = 0) { b = 0; fire(PointerEvent, 'pointerup', { button: btn }); },
+    async click(p, o = {}) { await h.to(p); h.down(0, o); await h.jeda(110); h.up(); fire(MouseEvent, 'click', o); await h.jeda(230); },
+    async dbl(p) { await h.to(p); for (let i = 0; i < 2; i++) { h.down(); await h.jeda(80); h.up(); fire(MouseEvent, 'click'); await h.jeda(80); } fire(MouseEvent, 'dblclick'); await h.jeda(350); },
+    async right(p) { await h.to(p); h.down(2); await h.jeda(130); h.up(2); fire(MouseEvent, 'contextmenu', { button: 2 }); await h.jeda(450); },
+    async drag(a, z) { await h.to(a); h.down(); await h.jeda(180); await h.to(z); await h.jeda(120); h.up(); await h.jeda(200); },
+    async wheel(el, ke, sumbu = 'y') {
+      const key = sumbu === 'y' ? 'scrollTop' : 'scrollLeft';
+      if (!el) { for (let i = 0; i < 4; i++) { fire(WheelEvent, 'wheel', { deltaY: 100 }); await h.jeda(140); } return; }
+      const a = el[key], z = Math.max(0, Math.min(ke, sumbu === 'y' ? el.scrollHeight - el.clientHeight : el.scrollWidth - el.clientWidth)), ms = Math.max(350, Math.min(3200, Math.abs(z - a) * 1.1)) / laju, t = performance.now();
+      for (let k = 0; k < 1;) { await h.frame(); k = Math.min(1, (performance.now() - t) / ms); el[key] = a + (z - a) * k * k * (3 - 2 * k); nyala('w'); }
+      await h.jeda(250);
+    },
+  };
+  return h;
+}
+async function toggleDemo() {
+  if (demo) return openSoal(hr, no);
+  openSoal(hr, no);
+  const tok = demo = {};
+  $('contohBtn').textContent = '⏹ Hentikan';
+  $('tag').textContent = '📖 CONTOH: lihat panah kuning'; $('frame').classList.add('contoh');
+  $('frame').scrollIntoView({ block: 'nearest' });
+  pos = { x: 500, y: 300 };
+  try { const h = tangan(tok); await h.jeda(500); await game(h); } catch (e) { if (e !== HENTI) throw e; }
+}
+
+/* ════════ SELESAI ════════ */
+function win() {
+  if (over) return;
+  over = true;
+  const ms = performance.now() - t0;
+  if (demo) {
+    const tok = demo; say('Begitu caranya! Sekarang giliranmu ✏️');
+    setTimeout(() => { if (demo === tok) { openSoal(hr, no); say('Sekarang giliranmu ✏️'); } }, 1900);
+    return;
+  }
+  const k = `${hr}-${no}`, rekor = !data[k] || ms < data[k], lama = data[k];
+  if (rekor) { data[k] = Math.round(ms); save(); }
+  render();
+  [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => beep(f, .2), i * 110));
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) for (let i = 0; i < 46; i++) {
+    const c = add('conf', 500, 250, 12, 18); c.style.background = ['#FFD65A', '#EF5B4C', '#3FBF7A', '#2E7BF2', '#7A5AF8'][i % 5];
+    c.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${rnd(-520, 520)}px,${rnd(-280, 340)}px) rotate(${rnd(-700, 700)}deg)`, opacity: 0 }], { duration: rnd(900, 1900), easing: 'cubic-bezier(.1,.7,.4,1)' }).onfinish = () => c.remove();
+  }
+  const habis = lulus(hr), semua = HARI.every((_, i) => lulus(i + 1)), D = HARI[hr - 1], s = ctl.signal;
+  const w = document.createElement('div'); w.id = 'winBox';
+  w.innerHTML = `<div class="big">${semua ? '🏆 Aslan Jago Mouse!' : habis ? `Hari ${hr} selesai! 🎉` : 'Berhasil! 🎉'}</div><div class="sub">${secs(ms)} detik${rekor && lama ? ' · 🏆 Rekor baru!' : lama ? ` · rekormu ${secs(lama)} detik` : ''}</div>
+    ${habis && D.praktik ? `<div class="praktik">💻 <b>Coba di laptop:</b> ${D.praktik}</div>` : ''}
+    <div class="row"><button class="btn btn-secondary" onclick="openSoal(hr, no)">↺ Coba lebih cepat</button>${lanjutKe() ? `<button class="btn btn-primary" onclick="openSoal(...lanjutKe())">${habis ? `Lanjut Hari ${lanjutKe()[0]} ›` : 'Lanjut ›'}</button>` : ''}</div>`;
+  setTimeout(() => { if (!s.aborted) stage.append(w); }, 450);
+}
+const lulus = (h) => SOAL[h - 1].every((_, i) => data[`${h}-${i}`]);
+// Soal berikutnya yang belum dicentang di hari ini; kalau habis, pindah ke hari berikutnya
+function lanjutKe() {
+  for (let i = 1; i < 10; i++) { const n = (no + i) % 10; if (!data[`${hr}-${n}`]) return [hr, n]; }
+  if (hr === 30) return null;
+  const n = SOAL[hr].findIndex((_, i) => !data[`${hr + 1}-${i}`]); return [hr + 1, Math.max(0, n)];
+}
+
+/* ════════ TAMPILAN ════════ */
+const nT = {};
+function nyala(k) { document.querySelectorAll('.mb.' + k).forEach(m => m.classList.add('lit')); clearTimeout(nT[k]); nT[k] = setTimeout(() => document.querySelectorAll('.mb.' + k).forEach(m => m.classList.remove('lit')), k === 'w' ? 220 : 6000); }
+function padam() { ['l', 'r'].forEach(k => { clearTimeout(nT[k]); document.querySelectorAll('.mb.' + k).forEach(m => m.classList.remove('lit')); }); }
+stage.addEventListener('pointerdown', e => { if (demo && e.isTrusted) return; if (e.button === 0) nyala('l'); if (e.button === 2) nyala('r'); }, true);
+window.addEventListener('pointerup', e => { if (demo && e.isTrusted) return; padam(); });
+stage.addEventListener('wheel', e => { if (demo && e.isTrusted) return e.preventDefault(); nyala('w'); if (!e.target.closest('.pane')) e.preventDefault(); }, { capture: true, passive: false });
+stage.addEventListener('contextmenu', e => e.preventDefault());
+stage.addEventListener('dragstart', e => e.preventDefault());
+
+function render() {
+  const q = SOAL[hr - 1][no], k = `${hr}-${no}`;
+  $('hari').innerHTML = HARI.map((D, i) => `<button class="hr${lulus(i + 1) ? ' ok' : ''}${D.ulang ? ' ul' : ''}${i + 1 === hr ? ' cur' : ''}" title="Hari ${i + 1}: ${D.n}" aria-label="Hari ${i + 1}: ${D.n}" onclick="bukaHari(${i + 1})">${i + 1}</button>`).join('');
+  $('namaHari').textContent = `Hari ${hr} · ${HARI[hr - 1].n}`;
+  $('soalRow').innerHTML = SOAL[hr - 1].map((s, i) => `<button class="dot${data[`${hr}-${i}`] ? ' ok' : ''}${i === no ? ' cur' : ''}" title="${s.t}" aria-label="Soal ${i + 1}: ${s.t}" onclick="openSoal(${hr}, ${i})">${data[`${hr}-${i}`] ? '✓' : i + 1}</button>`).join('');
+  $('tag').textContent = q.tag; $('judul').textContent = q.t; $('tugas').textContent = q.tugas; $('jari').textContent = q.jari; $('tip').textContent = '💡 ' + q.tip;
+  $('mouse').dataset.need = q.need;
+  $('rekor').textContent = data[k] ? secs(data[k]) : '–';
+}
+function bukaHari(h) { openSoal(h, Math.max(0, SOAL[h - 1].findIndex((_, i) => !data[`${h}-${i}`]))); }
+function openSoal(h, n) {
+  if (ctl) ctl.abort();
+  ctl = new AbortController(); demo = null; over = false; hr = h; no = n; t0 = 0; padam();
+  $('contohBtn').textContent = '📖 Lihat contoh'; $('frame').classList.remove('contoh');
+  stage.innerHTML = '<div class="sky">' + Array.from({ length: 60 }, () => `<i style="left:${rnd(0, 100)}%;top:${rnd(0, 100)}%;width:${rnd(1, 3.5)}px;aspect-ratio:1;opacity:${rnd(.2, .9)}"></i>`).join('') + '</div><div id="say"></div>';
+  $('waktu').textContent = '0,0';
+  render(); fit();
+  game = SOAL[h - 1][n].main();
+  setN(0);
+  on(stage, 'pointermove pointerdown wheel', () => { if (!t0) t0 = performance.now(); });   // waktu mulai saat mouse masuk arena
+  loop(() => { if (t0 && !demo) $('waktu').textContent = secs(performance.now() - t0); });
+}
+function fit() {
+  const f = $('frame'), w = f.parentNode.clientWidth - (innerWidth > 1000 ? 284 : 0);
+  scale = Math.max(.55, Math.min(w / W, (innerHeight - f.getBoundingClientRect().top - scrollY - 14) / H, 1.35));
+  f.style.width = W * scale + 'px'; f.style.height = H * scale + 'px'; stage.style.transform = `scale(${scale})`;
+}
+addEventListener('resize', fit);
+
+function toggleReset() { const b = $('resetBox'); b.hidden = !b.hidden; $('pin').value = ''; $('pin').placeholder = ''; if (!b.hidden) $('pin').focus(); fit(); }
+function resetAll() {
+  if ($('pin').value !== '9380') { $('pin').value = ''; $('pin').placeholder = 'PIN salah'; return; }
+  data = {}; save(); toggleReset(); openSoal(1, 0);
+}
+
+// Buka hari pertama yang belum selesai
+if (DESKTOP) {
+  bukaHari(HARI.findIndex((_, i) => !lulus(i + 1)) + 1 || 1);
+}
+</script>
+</body>
+</html>

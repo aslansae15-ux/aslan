@@ -76,6 +76,10 @@
 .star-legend { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .old-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 
+/* Latihan komputer: disembunyikan di tablet/HP */
+.computer-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+@media (pointer: coarse) { .computer-links { display: none; } }
+
 /* ── Peta level ── */
 .track-head { display: flex; align-items: center; gap: 14px; }
 .back-btn { width: 46px; height: 46px; border-radius: 50%; font-size: 20px; }
@@ -288,6 +292,16 @@ body.focus-mode .page { padding-top: calc(16px + var(--safe-t)); padding-bottom:
     <section class="view" id="view-home">
       <div class="section-head"><h2 class="section-title">Pilih materi</h2><span class="section-meta">Nilai 80 = naik level</span></div>
       <div class="track-grid" id="trackGrid"></div>
+
+      <div class="view computer-links" style="animation:none">
+        <div class="section-head"><h2 class="section-title">Latihan komputer</h2><span class="section-meta">Di PC atau laptop</span></div>
+        <div class="computer-grid">
+          <a class="tile-link" href="mouse.html"><span class="tile-icon">🖱️</span><span class="tile-text"><span class="tile-title">Mouse</span><span class="tile-desc">Klik, pindah barang, scroll</span></span><span class="tile-chevron">›</span></a>
+          <a class="tile-link" href="mengetik.html"><span class="tile-icon">⌨️</span><span class="tile-text"><span class="tile-title">Mengetik</span><span class="tile-desc">Huruf F J sampai baris kode</span></span><span class="tile-chevron">›</span></a>
+          <a class="tile-link" href="folder.html"><span class="tile-icon">🗂️</span><span class="tile-text"><span class="tile-title">Folder</span><span class="tile-desc">30 hari menuju VS Code</span></span><span class="tile-chevron">›</span></a>
+          <a class="tile-link" href="logika.html"><span class="tile-icon">🤖</span><span class="tile-text"><span class="tile-title">Logika</span><span class="tile-desc">Susun blok, gerakkan robot</span></span><span class="tile-chevron">›</span></a>
+        </div>
+      </div>
 
       <div class="home-bottom">
         <div class="home-col">

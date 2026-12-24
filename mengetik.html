@@ -1,0 +1,1235 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0C8A4B">
+<link rel="apple-touch-icon" href="icon.png">
+<title>Belajar Mengetik — Aslan's Daily Quest</title>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+<script>
+  const firebaseConfig = {
+    apiKey: "AIzaSyCUaY5sPMLlw9Vhz6xj-pWPpzREea4gFLI",
+    authDomain: "aslan-sae.firebaseapp.com",
+    databaseURL: "https://aslan-sae-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "aslan-sae",
+    storageBucket: "aslan-sae.appspot.com",
+    messagingSenderId: "938084212857",
+    appId: "1:938084212857:web:54257ad8a0b2714510b4a8"
+  };
+  // Halaman tetap bisa dipakai saat offline; data disinkronkan kalau Firebase tersedia.
+  var MDB = null;
+  try {
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    MDB = firebase.database().ref('aslan_mengetik_v1');
+  } catch (e) { MDB = null; }
+</script>
+
+<link rel="stylesheet" href="theme.css">
+<script>
+  // Hanya untuk komputer. Tablet/HP dikenali dari layar sentuh atau jenis perangkatnya (bukan lebar layar).
+  var DESKTOP = !matchMedia('(pointer: coarse)').matches
+    && !/Android|iPhone|iPad|iPod|Mobile|Tablet/i.test(navigator.userAgent)
+    && !(/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);   // iPad yang mengaku Mac
+  if (!DESKTOP) document.documentElement.classList.add('locked');
+</script>
+<style>
+[hidden] { display: none !important; }
+#lockScreen { display: none; }
+.locked #lockScreen { display: block; }
+.locked .hero-xp, .locked .bottom-nav, .locked main > .view { display: none !important; }
+.view { display: flex; flex-direction: column; gap: 16px; animation: rise .35s var(--ease-out); }
+.hero-xp-note { margin-top: 8px; font-size: 12px; font-weight: 700; color: rgba(255, 255, 255, .8); }
+
+/* ── Tugas ── */
+.task-list { display: flex; flex-direction: column; gap: 10px; }
+.task {
+  display: flex; align-items: center; gap: 14px; padding: 16px;
+  background: var(--surface); border: 1.5px solid var(--line);
+  border-radius: var(--r-lg); box-shadow: var(--shadow-sm);
+}
+.task.done { background: var(--brand-50); border-color: var(--brand-200); }
+.task-icon { width: 52px; height: 52px; flex-shrink: 0; display: grid; place-items: center; font-size: 25px; border-radius: 16px; background: var(--surface-2); }
+.task-main { flex: 1; min-width: 0; }
+.task-title { font-size: 16px; font-weight: 800; overflow-wrap: anywhere; }
+.task-meta { font-size: 13px; font-weight: 600; color: var(--ink-3); overflow-wrap: anywhere; }
+.task-note { margin-top: 4px; font-size: 13px; font-weight: 700; color: var(--gold-ink); overflow-wrap: anywhere; }
+.task .btn { flex-shrink: 0; }
+.task-actions { display: flex; gap: 6px; flex-shrink: 0; }
+
+.day-nav { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.day-nav .select { width: auto; min-width: 150px; }
+
+/* ── Peta latihan ── */
+.stage-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; padding: 6px 2px 0; }
+.stage-title { font-family: var(--font-display); font-size: 19px; font-weight: 600; }
+.stage-note { font-size: 12px; font-weight: 700; color: var(--ink-3); }
+.level-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.level-card {
+  display: flex; flex-direction: column; gap: 6px; min-height: 128px; padding: 14px; text-align: left;
+  background: var(--surface); border: 1.5px solid var(--line);
+  border-radius: var(--r-lg); box-shadow: var(--shadow-sm);
+}
+.level-card.next { border-color: var(--brand-500); box-shadow: 0 0 0 4px var(--brand-100); }
+.level-top { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 800; color: var(--ink-3); }
+.level-name { flex: 1; font-size: 14px; font-weight: 800; line-height: 1.3; }
+.level-preview { font-family: ui-monospace, 'DejaVu Sans Mono', Menlo, Consolas, monospace; font-size: 16px; font-weight: 700; color: var(--brand-700); white-space: nowrap; overflow: hidden; }
+.level-foot { font-size: 12px; font-weight: 700; color: var(--ink-3); }
+
+/* ── Keyboard ── */
+.kbd svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.kbd { position: relative; display: flex; flex-direction: column; gap: 5px; width: 100%; user-select: none; -webkit-user-select: none; }
+.kbd-row { display: flex; gap: 5px; }
+.kc {
+  flex: 1 1 0; min-width: 0; height: 36px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.05;
+  border-radius: 8px; border: 1px solid rgba(19, 38, 28, .12); border-bottom-width: 3px;
+  font-size: 13px; font-weight: 800; color: var(--ink);
+}
+.kc small { font-size: 9px; font-weight: 700; color: var(--ink-3); }
+.kc.wide { flex-grow: 1.7; font-size: 10px; }
+.kc.xwide { flex-grow: 2.4; font-size: 10px; }
+.kc.space { flex: 0 1 46%; margin: 0 auto; font-size: 10px; }
+.kc.bump { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 4px; }
+.f-lp, .f-rp { background: #FDE2EC; }
+.f-lr, .f-rr { background: #FFEBD6; }
+.f-lm, .f-rm { background: #FFF6C9; }
+.f-li { background: #DCF2DF; }
+.f-ri { background: #DCEBFD; }
+.f-th { background: #ECE6FF; }
+.f-no { background: var(--surface-3); color: var(--ink-3); }
+.kc.target { background: var(--ink); color: #fff; border-color: var(--ink); transform: translateY(-3px); box-shadow: 0 0 0 4px rgba(244, 174, 22, .7); }
+.kc.target small { color: #fff; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.legend span { padding: 4px 10px; border-radius: var(--r-full); font-size: 12px; font-weight: 700; }
+
+/* ── Layar mengetik ── */
+body.focus-mode .hero, body.focus-mode .bottom-nav { display: none; }
+body.focus-mode .page { padding-top: calc(16px + var(--safe-t)); padding-bottom: calc(24px + var(--safe-b)); }
+.play-bar { display: flex; align-items: center; gap: 12px; }
+.play-title { flex: 1; min-width: 0; }
+.play-title b { display: block; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.play-title span { display: block; font-size: 12px; font-weight: 700; color: var(--ink-3); }
+.stat-pill { padding: 6px 12px; border-radius: var(--r-full); background: var(--surface); border: 1px solid var(--line); font-size: 13px; font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.type-box {
+  padding: 20px 16px; background: var(--surface); border: 2px solid var(--line);
+  border-radius: var(--r-xl); box-shadow: var(--shadow-md);
+  font-family: ui-monospace, 'DejaVu Sans Mono', Menlo, Consolas, monospace;
+  font-size: 26px; font-weight: 600; line-height: 1.9; color: var(--ink-4);
+  max-height: 34vh; overflow-y: auto; user-select: none; -webkit-user-select: none;
+}
+.type-box .w { display: inline-block; white-space: pre; }
+.type-box i { font-style: normal; border-radius: 4px; border-bottom: 3px solid transparent; }
+.type-box i.ok { color: var(--brand-700); }
+.type-box i.miss { color: var(--orange-ink); background: var(--orange-soft); }
+.type-box i.cur { color: var(--ink); background: var(--gold-soft); border-bottom-color: var(--gold); }
+.type-box.bad { border-color: var(--coral); animation: shake .3s ease; }
+.type-box.bad i.cur { background: var(--coral-soft); border-bottom-color: var(--coral); }
+/* Lima soal dalam satu halaman: yang sedang dikerjakan besar, lainnya ringkas */
+.type-box.multi { max-height: none; overflow: visible; padding-top: 12px; padding-bottom: 12px; }
+.soal { display: flex; align-items: flex-start; gap: 12px; }
+.soal + .soal { border-top: 1px solid var(--line); }
+.soal-no { width: 30px; height: 30px; flex-shrink: 0; margin-top: 5px; display: grid; place-items: center; border-radius: 50%; background: var(--surface-3); font-family: var(--font-ui); font-size: 13px; font-weight: 800; color: var(--ink-3); }
+.soal-text { flex: 1; min-width: 0; }
+.soal:not(.cur) { padding: 2px 0; }
+.soal:not(.cur) .soal-no { width: 24px; height: 24px; margin-top: 2px; font-size: 12px; }
+.soal:not(.cur) .soal-text { font-size: 16px; line-height: 1.75; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.soal.cur { padding: 4px 0; }
+.soal-tag { display: inline-block; margin-right: 10px; font-family: var(--font-ui); font-size: 12px; font-weight: 800; color: var(--ink-3); }
+.soal.cur .soal-tag { display: block; line-height: 1.4; }
+.soal.cur .soal-no { margin-top: 10px; background: var(--gold); color: #fff; }
+.soal.ok .soal-no { background: var(--brand-500); color: #fff; }
+.soal.ok .soal-text { color: var(--brand-700); }
+.finger-hint { min-height: 26px; text-align: center; font-size: 16px; font-weight: 800; color: var(--ink-2); }
+
+/* ── Hasil ── */
+.result-card { text-align: center; padding: 28px 20px; }
+.result-emoji { font-size: 58px; line-height: 1; animation: pop .5s var(--ease-spring); }
+.result-msg { margin-top: 10px; font-size: 18px; font-weight: 800; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 18px 0; }
+.stats div { padding: 14px 6px; border-radius: var(--r-md); background: var(--surface-2); border: 1px solid var(--line); }
+.stats b { display: block; font-family: var(--font-display); font-size: 30px; font-weight: 600; }
+.stats span { font-size: 12px; font-weight: 700; color: var(--ink-3); }
+.result-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+
+/* ── Panduan ── */
+.guide p, .guide li { font-size: 14px; line-height: 1.65; color: var(--ink-2); }
+.guide ul, .guide ol { padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
+.guide h3 { font-size: 16px; font-weight: 800; margin-bottom: 8px; }
+.guide h4 { font-size: 14px; font-weight: 800; margin: 12px 0 4px; }
+.guide details { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow-xs); }
+.guide summary { cursor: pointer; padding: 16px 18px; font-weight: 800; font-size: 15px; }
+.guide details > div { padding: 0 18px 18px; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { padding: 9px 8px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-weight: 800; color: var(--ink-3); font-size: 12px; }
+
+/* ── Orang tua ── */
+.field + .field { margin-top: 14px; }
+.check { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700; }
+.check input { width: 22px; height: 22px; accent-color: var(--brand-600); }
+.form-actions { display: flex; gap: 10px; margin-top: 18px; }
+.form-actions .btn-primary { flex: 1; }
+
+@media (min-width: 768px) {
+  .level-grid { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 14px; }
+  .task-list.two { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); }
+  body.focus-mode .page { padding-top: calc(24px + var(--safe-t)); }
+  .type-box { font-size: 34px; padding: 28px; }
+  .kc { height: 52px; font-size: 17px; border-radius: 10px; }
+  .kc small { font-size: 11px; }
+  .kc.wide, .kc.xwide, .kc.space { font-size: 12px; }
+  .kbd, .kbd-row { gap: 7px; }
+  .guide p, .guide li { font-size: 15px; }
+  table { font-size: 14px; }
+}
+/* Tablet mendatar: tinggi layar terbatas */
+@media (min-width: 900px) and (max-height: 850px) {
+  .kc { height: 44px; }
+  .type-box { font-size: 30px; line-height: 1.6; max-height: 28vh; padding: 14px 24px; }
+  .soal:not(.cur) .soal-text { font-size: 14px; line-height: 1.6; }
+  body.focus-mode #playTip { display: none; }
+  body.focus-mode .page { gap: 12px; padding-top: calc(14px + var(--safe-t)); padding-bottom: 12px; }
+}
+@media (max-width: 480px) {
+  .kbd, .kbd-row { gap: 3px; }
+  .kc { height: 32px; font-size: 11px; border-radius: 5px; }
+  .kc small { display: none; }
+  .kc.wide, .kc.xwide { font-size: 0; }
+  .task { flex-wrap: wrap; }
+  .task > .btn { width: 100%; }
+}
+</style>
+</head>
+<body class="with-nav">
+<div class="shell">
+  <header class="hero">
+    <div class="hero-top">
+      <span class="hero-chip">🏠 Keluarga Sejati</span>
+      <div class="hero-actions">
+        <span class="hero-chip"><span id="headerDate">—</span><span class="sync-dot" id="syncDot" title="Status sinkronisasi"></span></span>
+        <a class="hero-icon-btn" href="index.html" title="Kembali ke beranda" aria-label="Kembali ke beranda">🏠</a>
+      </div>
+    </div>
+    <div class="hero-body">
+      <div class="hero-main">
+        <div class="hero-avatar">⌨️</div>
+        <div class="hero-info">
+          <h1 class="hero-name">Belajar Mengetik</h1>
+          <div class="hero-sub">Langkah pertama sebelum coding</div>
+        </div>
+      </div>
+      <div class="hero-xp">
+        <div class="hero-xp-row"><span>✅ Soal &amp; tugas hari ini</span><span class="hero-xp-value" id="heroTask">—</span></div>
+        <div class="progress"><div class="progress-fill" id="heroFill"></div></div>
+        <div class="hero-xp-note" id="heroNote">—</div>
+      </div>
+    </div>
+  </header>
+
+  <main class="page">
+    <div class="card empty" id="lockScreen">
+      <span class="empty-emoji">🖥️</span>
+      <b>Belajar Mengetik hanya bisa dibuka di komputer (PC atau laptop).</b><br>
+      <a class="btn btn-primary" href="index.html" style="margin-top:16px">🏠 Kembali ke beranda</a>
+    </div>
+
+    <!-- TUGAS -->
+    <section class="view" id="view-tugas">
+      <div class="section-head"><h2 class="section-title" id="planTitle">Soal hari ini</h2><span class="section-meta" id="todayLabel"></span></div>
+      <div class="day-nav">
+        <button class="btn btn-sm btn-secondary" onclick="moveDay(-1)">‹ Hari sebelumnya</button>
+        <select class="select" id="daySelect" onchange="pickDay(+this.value)" aria-label="Pilih hari"></select>
+        <button class="btn btn-sm btn-secondary" onclick="moveDay(1)">Hari berikutnya ›</button>
+      </div>
+      <div class="task-list two" id="planList"></div>
+      <div class="section-head"><h2 class="section-title">Tugas dari Ayah/Bunda</h2></div>
+      <div class="task-list two" id="todayList"></div>
+      <div class="view" id="lateBox" style="animation:none" hidden>
+        <div class="section-head"><h2 class="section-title">Belum selesai sebelumnya</h2></div>
+        <div class="task-list two" id="lateList"></div>
+      </div>
+      <div class="info-card">💡 <span>Latihan mengetik memakai <b>keyboard komputer</b> (PC atau laptop). Setiap level berisi 5 soal. Satu soal lulus kalau ketepatannya 90% ke atas.</span></div>
+    </section>
+
+    <!-- LATIHAN -->
+    <section class="view" id="view-latihan" hidden>
+      <div id="stageList" class="view" style="animation:none"></div>
+    </section>
+
+    <!-- PANDUAN -->
+    <section class="view guide" id="view-panduan" hidden>
+      <div class="section-head"><h2 class="section-title">Panduan untuk Ayah/Bunda</h2></div>
+
+      <div class="card">
+        <h3>🎯 Tiga aturan emas</h3>
+        <ol>
+          <li><b>Tepat dulu, cepat belakangan.</b> Kecepatan datang sendiri kalau jarinya sudah benar.</li>
+          <li><b>Rutin setiap hari.</b> Sehari 5 soal (hari 1–5: 10 soal pendek). Kalau mulai lelah, bagi jadi 2 sesi.</li>
+          <li><b>Mata ke layar, bukan ke keyboard.</b> Ini yang paling susah dan paling penting.</li>
+        </ol>
+      </div>
+
+      <div class="card">
+        <h3>🪑 Sebelum mulai: cek posisi</h3>
+        <ul>
+          <li>Punggung tegak bersandar, kaki menapak (ganjal dengan kotak kalau menggantung).</li>
+          <li>Siku kira-kira setinggi meja, pergelangan tangan lurus, jari melengkung santai.</li>
+          <li>Layar di depan wajah, bagian atasnya kira-kira setinggi mata.</li>
+          <li>Telunjuk kiri di <b>F</b>, telunjuk kanan di <b>J</b> (cari tonjolan kecilnya), kedua jempol di spasi.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3>✋ Peta jari</h3>
+        <p style="margin-bottom:12px">Gambar tangan menunjukkan posisi awal. Setiap warna untuk satu jari. Setelah menekan tombol, jari selalu pulang ke baris tengah: <b>A S D F</b> (kiri) dan <b>J K L ;</b> (kanan).</p>
+        <div class="kbd" id="guideKbd" style="margin-bottom:64px"></div>
+        <div class="legend">
+          <span class="f-lp">Kelingking</span><span class="f-lr">Jari manis</span><span class="f-lm">Jari tengah</span>
+          <span class="f-li">Telunjuk kiri</span><span class="f-ri">Telunjuk kanan</span><span class="f-th">Jempol</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>🧠 Supaya tidak lupa</h3>
+        <p style="margin-bottom:8px">Setiap level berisi 5 soal dengan susunan ini (level pertama semuanya materi baru):</p>
+        <div class="table-wrap"><table>
+          <tr><th>Soal</th><th>Isi</th></tr>
+          <tr><td>1</td><td>🔁 Ulangan <b>semua</b> tombol yang sudah dipelajari</td></tr>
+          <tr><td>2</td><td>🎯 Tombol yang paling sering salah</td></tr>
+          <tr><td>3–4</td><td>⭐ Materi baru</td></tr>
+          <tr><td>5</td><td>🔀 Campuran lama dan baru (atau materi baru di level kata dan kalimat)</td></tr>
+        </table></div>
+        <ul style="margin-top:10px">
+          <li>Kalau sehari ada 10 soal, bagi dua: misalnya pagi dan sore.</li>
+          <li>Sesudah 21 hari, ulangi beberapa level tiap minggu supaya tidak hilang.</li>
+        </ul>
+        <p style="margin-top:10px">Dasarnya: latihan pendek yang tersebar lebih menempel daripada latihan panjang (<a href="https://doi.org/10.1080/00140137808931764" target="_blank" rel="noopener"><u>Baddeley &amp; Longman, 1978</u></a>, penelitian pada orang dewasa), dan kurikulum mengetik mengulang tombol lama sebelum yang baru (<a href="https://edutyping.com/curriculum/scope-and-sequence" target="_blank" rel="noopener"><u>EduTyping</u></a>). Penelitian khusus anak masih sedikit.</p>
+      </div>
+
+      <div class="section-head"><h2 class="section-title">6 tahap mengajar</h2><span class="section-meta">21 hari</span></div>
+
+      <details open>
+        <summary>1️⃣ Baris tengah — hari 1–3</summary>
+        <div>
+          <p>A S D F G H J K L ; adalah "rumah" semua jari.</p>
+          <h4>Cara mengajarnya</h4>
+          <ul>
+            <li>Kenalkan dulu tombol Spasi, Enter, Shift, dan Backspace.</li>
+            <li>Suruh dia tutup mata lalu mencari F dan J dengan meraba. Ulangi sampai langsung ketemu.</li>
+            <li>Ayah/Bunda contohkan dulu, baru dia mencoba.</li>
+          </ul>
+          <h4>Boleh naik kalau</h4>
+          <p>Semua level tahap ini lulus dan dia bisa menaruh jari di posisi awal tanpa melihat.</p>
+        </div>
+      </details>
+      <details>
+        <summary>2️⃣ Baris atas — hari 4–7</summary>
+        <div>
+          <p>Q W E R T Y U I O P. Jari naik, tekan, lalu <b>pulang</b> ke baris tengah. Telapak tangan tidak ikut pindah.</p>
+        </div>
+      </details>
+      <details>
+        <summary>3️⃣ Baris bawah — hari 8–12</summary>
+        <div>
+          <p>Z X C V B N M , . / — biasanya bagian paling sulit, jadi wajar kalau nilainya turun sebentar.</p>
+        </div>
+      </details>
+      <details>
+        <summary>4️⃣ Kata dan kalimat — hari 13–16</summary>
+        <div>
+          <p>Kata sehari-hari, huruf besar, kalimat bertanda baca, lalu cerita pendek.</p>
+          <h4>Aturan Shift</h4>
+          <p>Huruf di tangan kiri → Shift dengan kelingking <b>kanan</b>. Huruf di tangan kanan → Shift dengan kelingking <b>kiri</b>.</p>
+          <p>Di tahap ini tugas "ketik teks sendiri" seru sekali: tulis pesan sayang atau cerita tentang dia untuk diketik ulang.</p>
+        </div>
+      </details>
+      <details>
+        <summary>5️⃣ Angka — hari 17–18</summary>
+        <div>
+          <p>Jari naik dua baris, jadi boleh lebih pelan.</p>
+        </div>
+      </details>
+      <details>
+        <summary>6️⃣ Simbol dan baris kode — hari 19–21</summary>
+        <div>
+          <p>Bekal coding: <b>( ) { } [ ] &lt; &gt; = " ' ; :</b></p>
+          <p>Ceritakan gunanya, misalnya "tanda kutip dipakai untuk menulis kata di program".</p>
+        </div>
+      </details>
+
+      <div class="card">
+        <h3>⏱️ Contoh sesi harian</h3>
+        <div class="table-wrap"><table>
+          <tr><th>Urutan</th><th>Kegiatan</th></tr>
+          <tr><td>1</td><td>Cek posisi duduk, cari F dan J tanpa melihat</td></tr>
+          <tr><td>2</td><td>Kerjakan "Soal hari ini" di tab Tugas</td></tr>
+          <tr><td>3</td><td>Kerjakan tugas tambahan dari Ayah/Bunda, kalau ada</td></tr>
+        </table></div>
+      </div>
+
+      <div class="card">
+        <h3>📅 Jadwal 21 hari</h3>
+        <p style="margin-bottom:8px">Jadwal ini muncul sendiri di tab Tugas, jadi tidak perlu diisi manual. Kalau belum selesai, hari itu tetap tampil sampai tuntas.</p>
+        <div class="table-wrap"><table id="planTable"></table></div>
+      </div>
+
+      <div class="card">
+        <h3>🩺 Kalau ada masalah</h3>
+        <div class="table-wrap"><table>
+          <tr><th>Yang terjadi</th><th>Yang bisa dilakukan</th></tr>
+          <tr><td>Terus melihat keyboard</td><td>Tutup tangannya dengan kain tipis, atau puji setiap kali matanya tetap di layar.</td></tr>
+          <tr><td>Masih pakai 2 jari</td><td>Ulang level awal pelan-pelan. Jangan kejar kecepatan.</td></tr>
+          <tr><td>Cepat tapi banyak salah</td><td>Minta dia mengetik "seperti siput", targetkan ketepatan 95%.</td></tr>
+          <tr><td>Bosan</td><td>Persingkat sesi, ganti dengan teks tentang hal yang dia suka.</td></tr>
+          <tr><td>Tangan pegal</td><td>Berhenti, goyangkan tangan, cek tinggi kursi dan meja.</td></tr>
+        </table></div>
+      </div>
+
+      <div class="card">
+        <h3>📈 Patokan untuk kelas 4</h3>
+        <p style="margin-bottom:8px">Satu soal lulus kalau ketepatannya 90%. Angka di bawah hanya patokan, dan dengan jadwal sepadat ini wajar kalau belum tercapai.</p>
+        <div class="table-wrap"><table>
+          <tr><th>Waktu</th><th>Ketepatan</th><th>Kecepatan</th></tr>
+          <tr><td>Minggu 1</td><td>90% ke atas</td><td>Tidak usah ditargetkan</td></tr>
+          <tr><td>Minggu 2</td><td>92% ke atas</td><td>10–15 kata/menit</td></tr>
+          <tr><td>Minggu 3</td><td>95% ke atas</td><td>15–20 kata/menit</td></tr>
+        </table></div>
+      </div>
+
+      <div class="card">
+        <h3>🚀 Sesudah itu: coding</h3>
+        <ol>
+          <li><b>Scratch</b> — boleh mulai sekarang juga, tanpa menunggu lancar mengetik. Menyusun blok dengan mouse untuk belajar logika.</li>
+          <li><b>HTML dan CSS</b> — mulai minggu ke-4. Mulai dengan mengubah tulisan dan warna sebuah halaman.</li>
+          <li><b>Python</b> — kalau sudah suka, buat tebak angka atau kuis sederhana.</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ORANG TUA -->
+    <section class="view" id="view-ortu" hidden>
+      <div class="card">
+        <div class="card-head"><h3 class="card-title" id="formTitle">➕ Tambah tugas</h3></div>
+        <div class="field">
+          <span class="label">Jenis tugas</span>
+          <div class="seg-tabs" id="typeSeg">
+            <button class="seg-tab" data-type="level" onclick="setType('level')">Level latihan</button>
+            <button class="seg-tab" data-type="teks" onclick="setType('teks')">Teks sendiri</button>
+            <button class="seg-tab" data-type="bebas" onclick="setType('bebas')">Tugas lain</button>
+          </div>
+        </div>
+        <div class="field" id="fLesson">
+          <label class="label" for="inLesson">Pilih level</label>
+          <select class="select" id="inLesson"></select>
+        </div>
+        <div class="field" id="fText">
+          <label class="label" for="inText">Teks yang harus diketik (maksimal 500 huruf)</label>
+          <textarea class="textarea" id="inText" maxlength="500" autocapitalize="sentences" placeholder="Contoh: Aslan anak yang rajin. Ayah sayang Aslan."></textarea>
+        </div>
+        <div class="field">
+          <label class="label" for="inTitle" id="titleLabel">Judul</label>
+          <input class="input" id="inTitle" maxlength="80">
+        </div>
+        <div class="field">
+          <label class="label" for="inNote">Pesan untuk anak (boleh kosong)</label>
+          <input class="input" id="inNote" maxlength="120" placeholder="Contoh: Pelan-pelan saja, Ayah bangga!">
+        </div>
+        <div class="field">
+          <label class="label" for="inDate">Tanggal</label>
+          <input class="input" type="date" id="inDate">
+        </div>
+        <div class="field">
+          <label class="check"><input type="checkbox" id="inDaily"> Ulangi setiap hari mulai tanggal itu</label>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-ghost" id="btnCancel" onclick="resetForm()" hidden>Batal</button>
+          <button class="btn btn-primary" onclick="saveTask()">Simpan tugas</button>
+        </div>
+      </div>
+
+      <div class="section-head"><h2 class="section-title">Daftar tugas</h2></div>
+      <div class="task-list" id="manageList"></div>
+
+      <div class="card">
+        <div class="card-head"><h3 class="card-title">📊 Laporan 7 hari</h3></div>
+        <div class="table-wrap"><table id="report"></table></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h3 class="card-title">🔄 Mulai dari nol</h3></div>
+        <p class="card-sub" style="margin-bottom:12px">Menghapus semua nilai, level yang sudah lulus, laporan, dan centang tugas. Program kembali ke Hari 1. Daftar tugas tetap ada.</p>
+        <button class="btn btn-danger" onclick="resetProgress()">Reset ke nol</button>
+      </div>
+    </section>
+
+    <!-- MENGETIK -->
+    <section class="view" id="view-play" hidden>
+      <div class="play-bar">
+        <button class="icon-btn" onclick="quitPlay()" aria-label="Berhenti latihan">✕</button>
+        <div class="play-title"><b id="playTitle"></b><span id="playSub"></span></div>
+        <span class="stat-pill" id="playAcc">🎯 100%</span>
+        <span class="stat-pill" id="playLeft"></span>
+      </div>
+      <div class="progress"><div class="progress-fill" id="playFill" style="transition-duration:.15s"></div></div>
+      <div class="info-card" id="playTip"></div>
+      <div class="type-box" id="typeBox"></div>
+      <div class="finger-hint" id="fingerHint" aria-live="polite"></div>
+      <div class="kbd" id="playKbd"></div>
+    </section>
+
+    <!-- HASIL -->
+    <section class="view" id="view-hasil" hidden>
+      <div class="card result-card">
+        <div class="result-emoji" id="resEmoji"></div>
+        <div class="result-msg" id="resMsg"></div>
+        <div class="stats">
+          <div><b id="resAcc"></b><span>ketepatan</span></div>
+          <div><b id="resWpm"></b><span>kata/menit</span></div>
+          <div><b id="resTime"></b><span>waktu</span></div>
+        </div>
+        <p class="card-sub" id="resWeak" style="margin-bottom:16px"></p>
+        <div class="result-actions">
+          <button class="btn btn-lg btn-secondary" id="btnRetry" onclick="retry()">🔁 Ulangi</button>
+          <button class="btn btn-lg btn-primary" id="btnNext" onclick="leaveResult()">Selesai</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<nav class="bottom-nav" aria-label="Navigasi">
+  <a class="nav-item" href="index.html"><span class="nav-icon">🏠</span><span class="nav-label">Beranda</span></a>
+  <button class="nav-item" data-tab="tugas" onclick="go('tugas')"><span class="nav-icon">✅</span><span class="nav-label">Tugas</span></button>
+  <button class="nav-item" data-tab="latihan" onclick="go('latihan')"><span class="nav-icon">⌨️</span><span class="nav-label">Latihan</span></button>
+  <button class="nav-item" data-tab="panduan" onclick="go('panduan')"><span class="nav-icon">📘</span><span class="nav-label">Panduan</span></button>
+  <button class="nav-item" data-tab="ortu" onclick="go('ortu')"><span class="nav-icon">🔐</span><span class="nav-label">Orang Tua</span></button>
+</nav>
+
+<div class="overlay" id="pinOverlay">
+  <div class="modal pin-modal">
+    <div class="sheet-handle"></div>
+    <div class="pin-icon">🔐</div>
+    <h2 class="modal-title">Khusus Ayah/Bunda</h2>
+    <p class="modal-sub">Masukkan PIN untuk mengatur tugas.</p>
+    <div class="pin-display" id="pinDisplay"></div>
+    <div class="pin-hint" id="pinHint"></div>
+    <div class="pin-pad" id="pinPad"></div>
+    <button class="btn btn-ghost btn-block" onclick="closeOverlay('pinOverlay')">Batal</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const PASS = 90;              // ketepatan minimal untuk lulus satu soal
+const SOAL = 5;               // jumlah soal tiap level
+const PARENT_PIN = '9380';    // PIN Ayah/Bunda (sama dengan Panel Ortu)
+const LS_KEY = 'aslan_mengetik_v1';
+const $ = id => document.getElementById(id);
+
+/* ════════ LEVEL ════════ */
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = a => a[rnd(0, a.length - 1)];
+const shuffle = a => a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(x => x[1]);
+// Kelompok huruf acak; huruf baru lebih sering muncul.
+function drill(all, fresh, groups = 16) {
+  const out = [];
+  for (let i = 0; i < groups; i++) {
+    let g = '';
+    for (let j = rnd(2, 4); j > 0; j--) g += pick(Math.random() < .65 ? fresh : all);
+    out.push(g);
+  }
+  return out.join(' ');
+}
+const words = (list, n = 14) => shuffle(list.split(' ')).slice(0, n).join(' ');
+const lines = (list, n) => shuffle(list).slice(0, n).join(' ');
+
+const STAGES = [
+  { name: '1️⃣ Baris tengah', when: 'hari 1–3' },
+  { name: '2️⃣ Baris atas', when: 'hari 4–7' },
+  { name: '3️⃣ Baris bawah', when: 'hari 8–12' },
+  { name: '4️⃣ Kata dan kalimat', when: 'hari 13–16' },
+  { name: '5️⃣ Angka', when: 'hari 17–18' },
+  { name: '6️⃣ Simbol dan kode', when: 'hari 19–21' },
+];
+// gen(k) membuat teks untuk soal ke-k (0–4).
+const L = (id, stage, name, preview, tip, gen) => ({ id, stage, name, preview, tip, gen });
+const LESSONS = [
+  L('fj', 0, 'F dan J', 'f j', 'Telunjuk kiri di F, telunjuk kanan di J. Spasi pakai jempol.', () => drill('fj', 'fj')),
+  L('dk', 0, 'D dan K', 'd k', 'D dan K ditekan jari tengah.', () => drill('fjdk', 'dk')),
+  L('sl', 0, 'S dan L', 's l', 'S dan L ditekan jari manis.', () => drill('fjdksl', 'sl')),
+  L('a', 0, 'A dan ;', 'a ;', 'A dan ; ditekan kelingking.', () => drill('asdfjkl;', 'a;')),
+  L('gh', 0, 'G dan H', 'g h', 'Telunjuk geser ke dalam, lalu pulang ke F dan J.', () => drill('asdfghjkl', 'gh')),
+  L('tengah', 0, 'Kata baris tengah', 'saja gajah', 'Sekarang hurufnya jadi kata sungguhan.',
+    () => words('ada dada saja jaga kakak gajah salak salah kalah gagal lada lalat asah alas akal dahaga adalah jaka')),
+  L('ei', 1, 'E dan I', 'e i', 'Jari tengah naik, lalu pulang.', () => drill('asdfjklei', 'ei')),
+  L('ru', 1, 'R dan U', 'r u', 'Telunjuk naik, lalu pulang.', () => drill('asdfjkleiru', 'ru')),
+  L('ty', 1, 'T dan Y', 't y', 'Telunjuk naik menyerong ke dalam.', () => drill('asdfjkleiruty', 'ty')),
+  L('wo', 1, 'W dan O', 'w o', 'Jari manis naik.', () => drill('asdfjkleiwo', 'wo')),
+  L('qp', 1, 'Q dan P', 'q p', 'Kelingking naik. Memang agak susah, pelan saja.', () => drill('asdfjkleiqp', 'qp')),
+  L('atas', 1, 'Kata baris atas', 'kita suka', 'Ingat, setelah menekan jari pulang ke baris tengah.',
+    () => words('ayah kita suka satu tiga lupa sapu pagi sore hari tidur gigi padi ikut itu dia aku apa roti kopi topi kuda rusa ular siap pulau layar putih')),
+  L('vm', 2, 'V dan M', 'v m', 'Telunjuk turun.', () => drill('asdfjkleivm', 'vm')),
+  L('bn', 2, 'B dan N', 'b n', 'Telunjuk turun menyerong ke dalam.', () => drill('asdfjkleibn', 'bn')),
+  L('c', 2, 'C dan koma', 'c ,', 'Jari tengah turun.', () => drill('asdfjkleic,', 'c,')),
+  L('x', 2, 'X dan titik', 'x .', 'Jari manis turun.', () => drill('asdfjkleix.', 'x.')),
+  L('z', 2, 'Z dan garis miring', 'z /', 'Kelingking turun.', () => drill('asdfjkleiz/', 'z/')),
+  L('kata', 3, 'Kata sehari-hari', 'rumah buku', 'Lihat layar, bukan keyboard.',
+    () => words('rumah sekolah buku ibu ayah adik kakak teman makan minum belajar bermain membaca menulis komputer kucing burung ikan pohon bunga matahari bulan bintang langit hujan sepeda bola meja kursi pintu jendela rajin pintar senang zebra')),
+  L('besar', 3, 'Huruf besar (Shift)', 'Budi Siti', 'Pakai Shift di sisi yang berlawanan dengan hurufnya.',
+    () => words('Aslan Budi Siti Dewi Rina Ahmad Jakarta Bandung Surabaya Medan Bali Indonesia Senin Selasa Rabu Kamis Jumat Sabtu Minggu', 10)),
+  L('kalimat', 3, 'Kalimat', 'Aku suka.', 'Awali dengan huruf besar, akhiri dengan titik.',
+    () => lines(['Aku suka membaca buku.', 'Ibu memasak di dapur.', 'Kucing itu tidur di kursi.', 'Hari ini cuacanya cerah.', 'Ayah pergi naik sepeda.', 'Apa kabar, teman?', 'Aku anak yang rajin.', 'Kami bermain bola bersama.'], 3)),
+  L('cerita', 3, 'Cerita pendek', 'Pagi itu...', 'Jaga irama: ketik santai dan teratur.',
+    k => ['Pagi itu Dodi bangun lebih awal. Ia merapikan tempat tidur, lalu menyiram bunga. Ibu tersenyum melihatnya.',
+          'Di sekolah ada taman kecil. Setiap Jumat, kami membersihkannya bersama. Taman itu jadi indah sekali.',
+          'Komputer bisa membantu kita belajar. Kalau sabar dan rajin, kita juga bisa membuat program sendiri.',
+          'Sore ini hujan turun deras. Sinta membaca buku di dekat jendela. Kucingnya tidur di sampingnya.',
+          'Ayah mengajak Beni bersepeda ke pasar. Mereka membeli buah, sayur, dan ikan. Beni senang sekali.'][k % 5]),
+  L('angka1', 4, 'Angka 4 5 6 7', '4 5 6 7', 'Telunjuk naik dua baris.', () => drill('fj4567', '4567', 14)),
+  L('angka', 4, 'Semua angka', '1 2 3 0', 'Setiap angka punya jarinya sendiri, lihat warnanya.', () => drill('1234567890', '1234567890', 14)),
+  L('kutip', 5, 'Kurung dan kutip', '( ) " \'', 'Simbol di baris atas memakai Shift.',
+    () => shuffle(['()', '"a"', "'b'", '(1)', '("ya")', "('ok')", '(a, b)', '"halo"', "'kamu'", '()', '(2)', '"10"']).join(' ')),
+  L('simbol', 5, 'Simbol program', '{ } [ ] = ;', 'Kenali satu per satu, jangan terburu-buru.',
+    () => shuffle(['{}', '[]', '<>', 'a = 1;', 'x + y', '10 - 2', '3 * 4', '8 / 2', '{a}', '[0]', '<b>', 'n_1', 'a: 5']).join(' ')),
+  L('kode', 5, 'Baris kode pertama', 'print("Hai")', 'Ini sudah kode sungguhan! Salin persis, termasuk tandanya.',
+    () => lines(['<h1>Halo</h1>', 'print("Halo dunia")', 'let skor = 10;', '<p>Aku bisa coding</p>', 'nama = "Aslan"', 'if (a > 5) { b = 1; }', 'color: blue;'], 4)),
+];
+// Program 21 hari: hari 1–5 dua level (10 soal pendek), hari 6–21 satu level (5 soal).
+const PLAN = [...[0, 1, 2, 3, 4].map(d => LESSONS.slice(d * 2, d * 2 + 2)), ...LESSONS.slice(10).map(l => [l])];
+const byId = Object.fromEntries(LESSONS.map(l => [l.id, l]));
+
+/* ════════ SUPAYA TIDAK LUPA ════════
+   Tiap level = 5 soal: 1 ulangan semua tombol lama, 1 tombol yang sering salah,
+   2 materi baru, 1 campuran.                                                   */
+// Tombol yang baru dikenalkan di tiap level (level kata/kalimat tidak menambah tombol).
+const NEW_KEYS = { fj: 'fj', dk: 'dk', sl: 'sl', a: 'a;', gh: 'gh', ei: 'ei', ru: 'ru', ty: 'ty', wo: 'wo', qp: 'qp',
+  vm: 'vm', bn: 'bn', c: 'c,', x: 'x.', z: 'z/', angka1: '4567', angka: '123890', kutip: '()"\'', simbol: '{}[]<>=+-*:_' };
+const learnedBefore = id => LESSONS.slice(0, LESSONS.indexOf(byId[id])).map(l => NEW_KEYS[l.id] || '').join('');
+// Setiap tombol dijamin muncul: dikocok per putaran sampai cukup panjang.
+function cover(keys) {
+  let pool = '';
+  while (pool.length < 40) pool += shuffle([...keys]).join('');
+  const out = [];
+  for (let i = 0, n; i < pool.length; i += n) { n = rnd(2, 4); out.push(pool.slice(i, i + n)); }
+  return out.join(' ');
+}
+// Paling sering salah dalam 40 latihan terakhir.
+function weakKeys(allowed) {
+  const count = {};
+  Object.keys(store.history).sort().slice(-40).forEach(t => [...(store.history[t].miss || '').toLowerCase()].forEach(c => {
+    if (allowed.includes(c)) count[c] = (count[c] || 0) + 1;
+  }));
+  return Object.keys(count).sort((a, b) => count[b] - count[a]).slice(0, 4).join('');
+}
+function soalSet(l) {
+  const old = learnedBefore(l.id), baru = NEW_KEYS[l.id] || '';
+  return Array.from({ length: SOAL }, (_, k) => {
+    if (old && k === 0) return { tag: '🔁 Ulangan', text: cover(old) };
+    if (old && k === 1) {
+      const weak = weakKeys(old);
+      return { tag: weak ? '🎯 Sering salah' : '🔁 Ulangan', text: drill(old, weak || old.slice(-6)) };
+    }
+    if (old && baru && k === 4) return { tag: '🔀 Campuran', text: cover(old + baru) };
+    return { tag: '⭐ Materi baru', text: l.gen(k) };
+  });
+}
+
+/* ════════ DATA (localStorage + Firebase) ════════
+   tasks/<id>               : tugas dari orang tua (u = waktu ubah, deleted = dihapus)
+   done/<tanggal>_<idTugas> : status selesai
+   progress/<level>         : { best, wpm, plays }
+   history/<waktu>          : satu kali latihan                                   */
+const BOXES = ['tasks', 'done', 'progress', 'history'];
+const store = (() => {
+  let s = {};
+  try { s = JSON.parse(localStorage.getItem(LS_KEY)) || {}; } catch (e) {}
+  BOXES.forEach(b => { s[b] = s[b] || {}; });
+  return s;
+})();
+function saveLocal() {
+  const keys = Object.keys(store.history).sort();
+  keys.slice(0, Math.max(0, keys.length - 500)).forEach(k => delete store.history[k]);
+  try { localStorage.setItem(LS_KEY, JSON.stringify(store)); } catch (e) {}
+}
+function setSync(s) { $('syncDot').className = 'sync-dot' + (s === 'ok' ? '' : ' ' + s); }
+function push(up) {
+  saveLocal();
+  if (!MDB) return;
+  setSync('syncing');
+  MDB.update(up).then(() => setSync('ok')).catch(() => setSync('error'));
+}
+function mergeRecord(box, a, b) {
+  if (!a) return b;
+  if (!b) return a;
+  if (box === 'progress') return Object.fromEntries(['best', 'wpm', 'plays', 'n', 'at'].map(f => [f, Math.max(a[f] || 0, b[f] || 0)]));
+  return (b.u || 0) > (a.u || 0) ? b : a;   // yang paling baru menang
+}
+const same = (a, b) => !!a && !!b && Object.keys({ ...a, ...b }).every(k => a[k] === b[k]);
+// Reset: hasil latihan dihapus di sini dan di Firebase. resetAt membuat perangkat lain
+// ikut membuang data lamanya, bukan mengirimnya kembali.
+const RESULTS = ['done', 'progress', 'history'];
+const wipeRemote = () => ({ done: null, progress: null, history: null, resetAt: store.resetAt });
+function clearResults(at) {
+  RESULTS.forEach(b => { store[b] = {}; });
+  store.resetAt = at;
+}
+function resetProgress() {
+  if (!confirm('Reset ke nol?\n\nSemua nilai, level, dan laporan akan dihapus dan TIDAK BISA dikembalikan.')) return;
+  clearResults(Date.now());
+  push(wipeRemote());
+  render();
+  toast('🔄 Sudah kembali ke nol');
+}
+function listenRemote() {
+  if (!MDB) { setSync('error'); return; }
+  setSync('syncing');
+  MDB.on('value', snap => {
+    const remote = snap.val() || {}, up = {}, ra = remote.resetAt || 0;
+    if (ra > (store.resetAt || 0)) clearResults(ra);          // di-reset dari perangkat lain
+    else if ((store.resetAt || 0) > ra) {                     // di-reset di sini saat offline
+      RESULTS.forEach(b => { delete remote[b]; });
+      push(wipeRemote());
+    }
+    BOXES.forEach(box => {
+      const r = remote[box] || {};
+      new Set([...Object.keys(r), ...Object.keys(store[box])]).forEach(k => {
+        const m = mergeRecord(box, r[k], store[box][k]);
+        store[box][k] = m;
+        if (!same(m, r[k])) up[box + '/' + k] = m;
+      });
+    });
+    if (Object.keys(up).length) push(up); else { saveLocal(); setSync('ok'); }
+    render();
+  }, () => setSync('error'));
+}
+
+/* ════════ TANGGAL & TUGAS ════════ */
+const pad = n => String(n).padStart(2, '0');
+const dayKey = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const daysAgo = n => { const d = new Date(); d.setDate(d.getDate() - n); return dayKey(d); };
+const fmtDate = key => new Date(key + 'T12:00').toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short' });
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const liveTasks = () => Object.values(store.tasks).filter(t => t && !t.deleted).sort((a, b) => a.created - b.created);
+const doneKey = (t, day) => `${t.daily ? day : t.date}_${t.id}`;
+const doneRec = (t, day) => { const d = store.done[doneKey(t, day)]; return d && d.ok ? d : null; };
+const tasksFor = day => liveTasks().filter(t => t.daily ? t.date <= day : t.date === day);
+const lateTasks = () => liveTasks().filter(t => !t.daily && t.date < dayKey() && t.date >= daysAgo(7) && !doneRec(t));
+const taskIcon = t => ({ level: '⌨️', teks: '📝', bebas: '⭐' }[t.type] || '⭐');
+function taskTitle(t) {
+  if (t.title) return t.title;
+  if (t.type === 'level') return `Latihan: ${(byId[t.lesson] || {}).name || 'level'}`;
+  return 'Ketik teks dari Ayah/Bunda';
+}
+function setDone(t, ok, extra = {}) {
+  const k = doneKey(t, dayKey());
+  store.done[k] = { ok, u: Date.now(), title: taskTitle(t), acc: 0, wpm: 0, ...extra };
+  push({ ['done/' + k]: store.done[k] });
+}
+
+function taskCard(t, i, list) {
+  const d = doneRec(t, dayKey());
+  let meta = t.type === 'bebas' ? 'Centang kalau sudah dikerjakan' : d ? `Ketepatan ${d.acc}% · ${d.wpm} kata/menit` : t.type === 'level' ? `${SOAL} soal · ${dots(soalDone(t.lesson) % SOAL)} · target ketepatan ${PASS}%` : `Target ketepatan ${PASS}%`;
+  if (t.date < dayKey() && !t.daily) meta += ` · dari ${fmtDate(t.date)}`;
+  const btn = t.type === 'bebas'
+    ? `<button class="btn ${d ? 'btn-soft' : 'btn-primary'}" onclick="toggleTask('${esc(t.id)}')">${d ? '✓ Selesai' : 'Sudah'}</button>`
+    : `<button class="btn ${d ? 'btn-soft' : 'btn-primary'}" onclick="playTask('${esc(t.id)}')">${d ? '✓ Ulangi' : '▶ Mulai'}</button>`;
+  return `<div class="task${d ? ' done' : ''}">
+    <span class="task-icon">${d ? '✅' : taskIcon(t)}</span>
+    <div class="task-main"><div class="task-title">${esc(taskTitle(t))}</div><div class="task-meta">${meta}</div>
+      ${t.note ? `<div class="task-note">💬 ${esc(t.note)}</div>` : ''}</div>${btn}</div>`;
+}
+function toggleTask(id) {
+  const t = store.tasks[id];
+  if (!t) return;
+  const was = !!doneRec(t, dayKey());
+  setDone(t, !was);
+  if (!was) toast('🎉 Hebat, satu tugas selesai!');
+  render();
+}
+
+/* ════════ TAMPILAN ════════ */
+let tab = 'tugas', parentOk = false;
+const VIEWS = ['tugas', 'latihan', 'panduan', 'ortu', 'play', 'hasil'];
+function show(v) {
+  VIEWS.forEach(x => { $('view-' + x).hidden = x !== v; });
+  document.body.classList.toggle('focus-mode', v === 'play' || v === 'hasil');
+  document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === v));
+  window.scrollTo(0, 0);
+}
+function go(t) {
+  if (t === 'ortu' && !parentOk) { openPin(); return; }
+  if (t !== 'ortu') parentOk = false;     // kunci lagi begitu pindah tab
+  tab = t;
+  history.replaceState(null, '', '#' + t);
+  show(t);
+  render();
+  if (t === 'panduan') drawHands($('guideKbd'));
+  if (t === 'ortu') resetForm();
+}
+
+function render() {
+  const today = dayKey(), list = tasksFor(today), n = list.filter(t => doneRec(t, today)).length;
+  const d = planDay(), plan = d < 0 ? [] : PLAN[d];
+  const total = plan.length * SOAL + list.length, got = plan.reduce((a, l) => a + Math.min(soalDone(l.id), SOAL), 0) + n;
+  $('heroTask').textContent = total ? `${got} / ${total}` : 'tamat 🏆';
+  $('heroFill').style.width = total ? Math.round(got / total * 100) + '%' : '100%';
+  const passed = LESSONS.filter(l => isPassed(l.id)).length;
+  $('heroNote').textContent = `${passed} dari ${LESSONS.length} level sudah lulus`;
+  if (tab === 'tugas') renderTasks(list);
+  else if (tab === 'latihan') renderLessons();
+  else if (tab === 'ortu') { renderManage(); renderReport(); }
+}
+
+function renderTasks(list) {
+  $('todayLabel').textContent = fmtDate(dayKey());
+  renderPlan();
+  $('todayList').innerHTML = list.length ? list.map(taskCard).join('')
+    : '<div class="card empty" style="grid-column:1/-1">Belum ada tugas tambahan hari ini.</div>';
+  const late = lateTasks();
+  $('lateBox').hidden = !late.length;
+  $('lateList').innerHTML = late.map(taskCard).join('');
+}
+let viewDay = -1;    // -1 = ikuti giliran hari ini
+const shownDay = () => viewDay >= 0 ? viewDay : planDay();
+function pickDay(d) { viewDay = d; render(); }
+function moveDay(step) {
+  const now = shownDay() < 0 ? PLAN.length - 1 : shownDay();
+  pickDay(Math.min(PLAN.length - 1, Math.max(0, now + step)));
+}
+function renderPlan() {
+  const d = shownDay();
+  $('daySelect').innerHTML = PLAN.map((day, i) => `<option value="${i}"${i === d ? ' selected' : ''}>Hari ${i + 1}${day.every(l => isPassed(l.id)) ? ' ✓' : ''}</option>`).join('');
+  if (d < 0) {
+    $('planTitle').textContent = 'Program 21 hari';
+    $('planList').innerHTML = '<div class="card empty" style="grid-column:1/-1"><span class="empty-emoji">🏆</span><b>Program 21 hari selesai. Siap belajar coding!</b></div>';
+    return;
+  }
+  $('planTitle').textContent = `${d === planDay() ? 'Soal hari ini · ' : ''}Hari ${d + 1} dari ${PLAN.length}`;
+  let html = PLAN[d].map(l => {
+    const n = soalDone(l.id), ok = n >= SOAL;
+    return `<div class="task${ok ? ' done' : ''}"><span class="task-icon">${ok ? '✅' : '⌨️'}</span>
+      <div class="task-main"><div class="task-title">${esc(l.name)}</div><div class="task-meta">${dots(n)} ${n} dari ${SOAL} soal</div></div>
+      <button class="btn ${ok ? 'btn-soft' : 'btn-primary'}" onclick="playLesson('${l.id}')">${ok ? '✓ Ulangi' : `▶ Soal ${n + 1}`}</button></div>`;
+  }).join('');
+  if (PLAN[d].every(l => isPassed(l.id))) html += `<div class="card empty" style="grid-column:1/-1"><span class="empty-emoji">🎉</span><b>Soal Hari ${d + 1} selesai!</b>${d + 1 < PLAN.length ? `<br><button class="btn btn-primary" style="margin-top:12px" onclick="pickDay(${d + 1})">▶ Lanjut Hari ${d + 2}</button>` : ''}</div>`;
+  $('planList').innerHTML = html;
+}
+
+const soalDone = id => (store.progress[id] || {}).n || 0;
+const isPassed = id => soalDone(id) >= SOAL;
+const passedBeforeToday = id => isPassed(id) && dayKey(new Date(store.progress[id].at || 0)) < dayKey();
+// Hari program yang sedang berjalan; baru maju ke hari berikutnya keesokan harinya.
+const planDay = () => PLAN.findIndex(d => !d.every(l => passedBeforeToday(l.id)));
+const dots = n => '●'.repeat(n) + '○'.repeat(SOAL - n);
+const nextLesson = () => LESSONS.find(l => !isPassed(l.id)) || LESSONS[LESSONS.length - 1];
+const starsFor = acc => acc >= 100 ? '⭐⭐⭐' : acc >= 95 ? '⭐⭐' : acc >= PASS ? '⭐' : '';
+
+function renderLessons() {
+  const next = nextLesson().id;
+  $('stageList').innerHTML = STAGES.map((st, s) => `
+    <div class="stage-head"><h3 class="stage-title">${st.name}</h3><span class="stage-note">${st.when} · ${SOAL} soal per level</span></div>
+    <div class="level-grid">${LESSONS.map((l, i) => {
+      if (l.stage !== s) return '';
+      const p = store.progress[l.id];
+      const cls = l.id === next ? ' next' : '';
+      const badge = isPassed(l.id) ? starsFor(p.best) : l.id === next ? '▶ Main' : '';
+      return `<button class="level-card${cls}" onclick="playLesson('${l.id}')">
+        <span class="level-top"><span>Level ${i + 1}</span><span>${badge}</span></span>
+        <span class="level-name">${esc(l.name)}</span><span class="level-preview">${esc(l.preview)}</span>
+        <span class="level-foot">${dots(Math.min(soalDone(l.id), SOAL))}${p ? ` · ${p.best}%` : ''}</span></button>`;
+    }).join('')}</div>`).join('');
+}
+/* ════════ KEYBOARD DI LAYAR ════════ */
+const ROWS = [
+  [['`', '~'], ['1', '!'], ['2', '@'], ['3', '#'], ['4', '$'], ['5', '%'], ['6', '^'], ['7', '&'], ['8', '*'], ['9', '('], ['0', ')'], ['-', '_'], ['=', '+'], 'Hapus'],
+  ['Tab', ['q'], ['w'], ['e'], ['r'], ['t'], ['y'], ['u'], ['i'], ['o'], ['p'], ['[', '{'], [']', '}'], ['\\', '|']],
+  ['Caps', ['a'], ['s'], ['d'], ['f'], ['g'], ['h'], ['j'], ['k'], ['l'], [';', ':'], ["'", '"'], 'Enter'],
+  ['ShiftL', ['z'], ['x'], ['c'], ['v'], ['b'], ['n'], ['m'], [',', '<'], ['.', '>'], ['/', '?'], 'ShiftR'],
+  [' '],
+];
+const FINGER_KEYS = { lp: '`1qaz', lr: '2wsx', lm: '3edc', li: '45rtfgvb', ri: '67yuhjnm', rm: '8ik,', rr: '9ol.', rp: "0-=p[]\\;'/", th: ' ' };
+const FINGER_NAME = { lp: 'kelingking kiri', lr: 'jari manis kiri', lm: 'jari tengah kiri', li: 'telunjuk kiri', ri: 'telunjuk kanan', rm: 'jari tengah kanan', rr: 'jari manis kanan', rp: 'kelingking kanan', th: 'jempol' };
+const fingerOf = k => Object.keys(FINGER_KEYS).find(f => FINGER_KEYS[f].includes(k));
+const SHIFTED = {};
+ROWS.flat().forEach(k => { if (Array.isArray(k) && k[1]) SHIFTED[k[1]] = k[0]; });
+const baseKey = c => SHIFTED[c] || c.toLowerCase();
+const needsShift = c => !!SHIFTED[c] || c !== c.toLowerCase();
+
+function drawKeyboard(el) {
+  el.innerHTML = ROWS.map(row => `<div class="kbd-row">${row.map(k => {
+    if (k === 'ShiftL' || k === 'ShiftR') return `<div class="kc xwide f-${k === 'ShiftL' ? 'lp' : 'rp'}" data-k="${k}">Shift</div>`;
+    if (typeof k === 'string' && k !== ' ') return `<div class="kc wide f-no">${k}</div>`;
+    if (k === ' ') return `<div class="kc space f-th" data-k=" ">Spasi</div>`;
+    const [c, s] = k, bump = c === 'f' || c === 'j' ? ' bump' : '';
+    const label = /[a-z]/.test(c) ? `<span>${c.toUpperCase()}</span>` : `<small>${esc(s || '')}</small><span>${esc(c)}</span>`;
+    return `<div class="kc f-${fingerOf(c)}${bump}" data-k="${esc(c)}">${label}</div>`;
+  }).join('')}</div>`).join('');
+}
+const keyEl = k => [...$('playKbd').querySelectorAll('[data-k]')].find(e => e.dataset.k === k);
+
+/* ════════ GAMBAR TANGAN (tahap awal) ════════
+   Digambar di atas keyboard layar; posisinya mengikuti letak tombol.        */
+const HOME = { lp: 'a', lr: 's', lm: 'd', li: 'f', ri: 'j', rm: 'k', rr: 'l', rp: ';' };
+// press: { jari: tombol } untuk jari yang sedang harus menekan
+function drawHands(el, press = {}) {
+  const old = el.querySelector('svg');
+  if (old) old.remove();
+  if (!el.offsetWidth) return;                 // keyboard sedang tersembunyi
+  const keys = [...el.querySelectorAll('[data-k]')], key = k => keys.find(e => e.dataset.k === k);
+  const mid = k => { const e = key(k); return [e.offsetLeft + e.offsetWidth / 2, e.offsetTop + e.offsetHeight / 2]; };
+  const a = mid('a'), W = key('a').offsetWidth, H = mid('z')[1] - a[1], space = mid(' ');
+  const size = Math.min(W, H) * .6;
+  const rest = [], active = [];
+  const finger = (on, x1, y1, x2, y2, w = size) => (on ? active : rest).push(['line', `x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"`, w]);
+  [[['lp', 'lr', 'lm', 'li'], 1], [['ri', 'rm', 'rr', 'rp'], -1]].forEach(([ids, dir]) => {
+    const px = (mid(HOME[ids[0]])[0] + mid(HOME[ids[3]])[0]) / 2, py = a[1] + H * 2.7;
+    ids.forEach(f => {
+      const [x, y] = mid(press[f] || HOME[f]);
+      finger(press[f], px + (mid(HOME[f])[0] - px) * .6, py - H * .3, x, y + H * .3);   // ujung agak di bawah huruf
+    });
+    finger(press.th, px + dir * W * 1.1, py, space[0] - dir * W * .8, space[1] + H * .12, size * 1.1);
+    rest.push(['ellipse', `cx="${px}" cy="${py}" rx="${W * 1.4}" ry="${H * .68}"`, 0]);
+  });
+  // Lapisan garis tepi dulu, lalu isi, supaya jari dan telapak menyatu.
+  const layer = (list, edge, fill) =>
+    list.map(([tag, at, w]) => tag === 'line' ? `<line ${at} stroke="${edge}" stroke-width="${w + 4}"/>` : `<ellipse ${at} fill="${edge}" stroke="${edge}" stroke-width="4"/>`).join('') +
+    list.map(([tag, at, w]) => tag === 'line' ? `<line ${at} stroke="${fill}" stroke-width="${w}"/>` : `<ellipse ${at} fill="${fill}"/>`).join('');
+  el.insertAdjacentHTML('beforeend', `<svg aria-hidden="true" stroke-linecap="round">
+    <g opacity=".5">${layer(rest, '#B06F45', '#F5C6A0')}</g><g opacity=".78">${layer(active, '#8A5B00', '#F4AE16')}</g></svg>`);
+}
+// Gambar tangan hanya untuk tahap 1 (baris tengah); sesudahnya anak diharapkan sudah hafal.
+function showHands() {
+  const el = $('playKbd'), on = !!(run && run.lesson && byId[run.lesson].stage === 0);
+  el.style.marginBottom = '';
+  if (!on || run.done) return;
+  const c = run.text[run.i];
+  if (c === undefined) return;
+  const k = baseKey(c), f = fingerOf(k), press = { [f]: k };
+  if (needsShift(c)) { const side = f.startsWith('l') ? 'ShiftR' : 'ShiftL'; press[side === 'ShiftR' ? 'rp' : 'lp'] = side; }
+  const rows = el.querySelectorAll('.kbd-row');
+  el.style.marginBottom = `${(rows[1].offsetTop - rows[0].offsetTop) * 1.05}px`;   // ruang untuk telapak
+  drawHands(el, press);
+}
+window.addEventListener('resize', () => {
+  if (!$('view-play').hidden && run) showHands();
+  if (!$('view-panduan').hidden) drawHands($('guideKbd'));
+});
+
+/* ════════ MENGETIK ════════ */
+let run = null;
+// Samakan tanda baca "pintar" dari keyboard HP dengan tombol keyboard biasa.
+function cleanText(s) {
+  return s.replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"').replace(/[\u2013\u2014]/g, '-')
+    .replace(/\u2026/g, '...').replace(/\s+/g, ' ').replace(/[^\x20-\x7E]/g, '').replace(/ {2,}/g, ' ').trim();
+}
+function playLesson(id) {
+  const l = byId[id];
+  if (!l) return;
+  const k = soalDone(id) % SOAL;     // lanjut dari soal terakhir; yang sudah lulus mulai dari soal 1
+  start({ lesson: id, k, title: `${l.name} · ${SOAL} soal`, sub: STAGES[l.stage].name, tip: l.tip,
+    make: () => soalSet(l) });
+}
+function playTask(id) {
+  const t = store.tasks[id];
+  if (!t) return;
+  if (t.type === 'level') {
+    if (!byId[t.lesson]) { toast('Level tugas ini tidak ditemukan'); return; }
+    playLesson(t.lesson);
+  } else start({ task: id, lesson: '', title: taskTitle(t), sub: 'Teks dari Ayah/Bunda', tip: t.note || 'Ketik persis seperti contoh.', make: () => [t.text] });
+}
+// Satu sesi berisi beberapa soal (level: 5 soal, teks orang tua: 1).
+function start(cfg) {
+  const items = cfg.make().map(x => typeof x === 'string' ? { tag: '', text: x } : x);
+  if (!items.every(x => x.text)) { toast('Teksnya kosong'); return; }
+  run = { task: '', k: 0, ...cfg, set: items.map(x => x.text), tags: items.map(x => x.tag), results: [], miss: {}, done: false };
+  $('playTitle').textContent = cfg.title;
+  $('playSub').textContent = cfg.sub;
+  $('playTip').textContent = '💡 ' + cfg.tip;
+  drawKeyboard($('playKbd'));
+  show('play');
+  document.activeElement.blur();    // supaya Spasi/Enter tidak menekan tombol yang masih terfokus
+  loadSoal();
+}
+function loadSoal() {
+  const multi = run.set.length > 1;
+  Object.assign(run, { text: run.set[run.k], i: 0, errors: 0, slip: '', t0: 0 });
+  let n = 0;
+  const typing = run.text.match(/[^ ]+ ?| /g).map(w => `<span class="w">${[...w].map(c => `<i data-i="${n++}">${esc(c)}</i>`).join('')}</span>`).join('');
+  const box = $('typeBox');
+  box.classList.toggle('multi', multi);
+  box.classList.remove('bad');
+  box.innerHTML = !multi ? typing : run.set.map((t, k) => {
+    const cls = k < run.k ? ' ok' : k === run.k ? ' cur' : '';
+    return `<div class="soal${cls}"><span class="soal-no">${k < run.k ? '✓' : k + 1}</span><div class="soal-text"><span class="soal-tag">${run.tags[k]}</span>${k === run.k ? typing : esc(t)}</div></div>`;
+  }).join('');
+  box.scrollTop = 0;
+  step();
+}
+const accuracy = () => run.i + run.errors ? Math.floor(run.i * 100 / (run.i + run.errors)) : 100;
+function step() {
+  const box = $('typeBox'), cur = box.querySelector(`[data-i="${run.i}"]`);
+  box.querySelectorAll('i.cur').forEach(e => e.classList.remove('cur'));
+  $('playAcc').textContent = `🎯 ${accuracy()}%`;
+  $('playLeft').textContent = run.set.length > 1 ? `Soal ${run.k + 1}/${run.set.length}` : `${run.i} / ${run.text.length}`;
+  $('playFill').style.width = (run.k + run.i / run.text.length) / run.set.length * 100 + '%';
+  $('playKbd').querySelectorAll('.target').forEach(e => e.classList.remove('target'));
+  if (!cur) return;
+  cur.classList.add('cur');
+  cur.scrollIntoView({ block: 'nearest' });
+  const c = run.text[run.i], k = baseKey(c), f = fingerOf(k);
+  const key = keyEl(k);
+  if (key) key.classList.add('target');
+  let hint = c === ' ' ? 'Spasi — jempol' : `Tombol ${c} — ${FINGER_NAME[f]}`;
+  if (needsShift(c)) {
+    const side = f.startsWith('l') ? 'ShiftR' : 'ShiftL';
+    keyEl(side).classList.add('target');
+    hint = `Tahan Shift (${side === 'ShiftR' ? 'kanan' : 'kiri'}), lalu ${FINGER_NAME[f]} untuk ${c}`;
+  }
+  $('fingerHint').textContent = hint;
+  showHands();
+}
+function typeChar(c, caps) {
+  // Spasi yang terbawa dari akhir soal sebelumnya tidak dihitung salah
+  if (run.i === 0 && c === ' ' && run.text[0] !== ' ') return;
+  if (!run.t0) run.t0 = Date.now();
+  const want = run.text[run.i], el = $('typeBox').querySelector(`[data-i="${run.i}"]`);
+  if (c !== want) {
+    run.errors++;
+    run.miss[want] = (run.miss[want] || 0) + 1;
+    if (want !== ' ') run.slip += want;
+    el.classList.add('miss');
+    const box = $('typeBox');
+    box.classList.remove('bad'); void box.offsetWidth; box.classList.add('bad');
+    $('playAcc').textContent = `🎯 ${accuracy()}%`;
+    if (caps) $('fingerHint').textContent = '⚠️ Caps Lock menyala, matikan dulu';
+    return;
+  }
+  $('typeBox').classList.remove('bad');
+  if (!el.classList.contains('miss')) el.classList.add('ok');
+  run.i++;
+  if (run.i >= run.text.length) finishSoal(); else step();
+}
+function finishSoal() {
+  const sec = Math.max(1, Math.round((Date.now() - run.t0) / 1000));
+  const acc = accuracy(), wpm = Math.round(run.text.length / 5 / (sec / 60)), at = Date.now(), up = {};
+  const passed = acc >= PASS;
+  const rec = { lesson: run.lesson, title: run.title, acc, wpm, sec, u: at, miss: run.slip.slice(0, 30) };
+  store.history[at] = rec;
+  up['history/' + at] = rec;
+  if (run.lesson) {
+    const p = store.progress[run.lesson] || {};
+    const count = passed ? Math.max(p.n || 0, run.k + 1) : (p.n || 0);
+    store.progress[run.lesson] = { best: Math.max(p.best || 0, acc), wpm: passed ? Math.max(p.wpm || 0, wpm) : (p.wpm || 0), plays: (p.plays || 0) + 1,
+      n: count, at: p.at || (count >= SOAL ? at : 0) };
+    up['progress/' + run.lesson] = store.progress[run.lesson];
+  }
+  push(up);
+  render();
+  if (run.lesson && !passed) {       // ulangi soal yang sama
+    toast(`Soal ${run.k + 1}: ketepatan ${acc}%, perlu ${PASS}%. Ulangi, pelan saja 💪`);
+    loadSoal();
+    return;
+  }
+  run.results.push(rec);
+  if (run.k + 1 < run.set.length) {  // langsung ke soal berikutnya
+    toast(`✅ Soal ${run.k + 1} lulus (${acc}%)`);
+    run.k++;
+    loadSoal();
+    return;
+  }
+  finish(passed);
+}
+function finish(passed) {
+  const sum = f => run.results.reduce((a, r) => a + r[f], 0);
+  const sec = sum('sec'), acc = Math.floor(sum('acc') / run.results.length), wpm = Math.round(sum('wpm') / run.results.length);
+  // Tandai tugas hari ini yang cocok (juga kalau dimulai dari tab Latihan)
+  let ticked = 0;
+  if (passed) {
+    const matches = run.lesson
+      ? [...tasksFor(dayKey()), ...lateTasks()].filter(t => t.type === 'level' && t.lesson === run.lesson)
+      : [store.tasks[run.task]].filter(Boolean);
+    matches.forEach(t => { if (!doneRec(t, dayKey())) { setDone(t, true, { acc, wpm }); ticked++; } });
+  }
+  $('resEmoji').textContent = !passed ? '💪' : acc >= 100 ? '🏆' : '🎉';
+  $('resMsg').textContent = !passed ? `Hampir! Butuh ketepatan ${PASS}%. Coba lebih pelan.`
+    : run.lesson ? `Level selesai, ${SOAL} soal tuntas! ${starsFor(acc)}`
+    : ticked ? 'Lulus, tugasnya sudah tercentang!' : `Lulus! ${starsFor(acc)}`;
+  $('resAcc').textContent = acc + '%';
+  $('resWpm').textContent = wpm;
+  $('resTime').textContent = `${Math.floor(sec / 60)}:${pad(sec % 60)}`;
+  const weak = Object.entries(run.miss).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([c, n]) => `${c === ' ' ? 'spasi' : c} (${n}×)`);
+  $('resWeak').textContent = weak.length ? `Sering keliru: ${weak.join(', ')}` : 'Tidak ada salah ketik sama sekali!';
+  $('btnNext').className = 'btn btn-lg ' + (passed ? 'btn-primary' : 'btn-secondary');
+  $('btnRetry').className = 'btn btn-lg ' + (passed ? 'btn-secondary' : 'btn-primary');
+  run.done = true;
+  render();
+  show('hasil');
+}
+function retry() { if (run.lesson) playLesson(run.lesson); else start(run); }
+function leaveResult() { run = null; go(tab); }
+function quitPlay() {
+  if (run && run.i > 0 && !confirm('Berhenti latihan? Soal ini belum disimpan.')) return;
+  leaveResult();
+}
+
+document.addEventListener('keydown', e => {
+  if ($('pinOverlay').classList.contains('open')) {
+    if (/^\d$/.test(e.key)) pinPress(e.key);
+    else if (e.key === 'Backspace') { pin = pin.slice(0, -1); $('pinDisplay').textContent = '•'.repeat(pin.length); }
+    else if (e.key === 'Enter') { e.preventDefault(); pinOk(); }
+    else if (e.key === 'Escape') closeOverlay('pinOverlay');
+    return;
+  }
+  if (!run || run.done || $('view-play').hidden || e.ctrlKey || e.metaKey) return;
+  if (e.key === 'Escape') { quitPlay(); return; }
+  if (e.key === 'Tab') { e.preventDefault(); return; }
+  if (e.key === 'Dead') { $('fingerHint').textContent = '⚠️ Ubah tata letak keyboard komputer ke "English (US)"'; return; }
+  if (e.key.length !== 1) return;
+  e.preventDefault();
+  if (!e.repeat) typeChar(e.key, e.getModifierState('CapsLock'));
+});
+
+/* ════════ ORANG TUA ════════ */
+let pin = '';
+function openPin() { pin = ''; $('pinDisplay').textContent = ''; $('pinHint').textContent = ''; document.activeElement.blur(); $('pinOverlay').classList.add('open'); }
+function closeOverlay(id) { $(id).classList.remove('open'); }
+function pinPress(n) { if (pin.length < 4) { pin += n; $('pinDisplay').textContent = '•'.repeat(pin.length); $('pinDisplay').classList.remove('err'); $('pinHint').textContent = ''; } }
+function pinOk() {
+  if (pin !== PARENT_PIN) {
+    pin = '';
+    const d = $('pinDisplay');
+    d.textContent = ''; d.classList.remove('err'); void d.offsetWidth; d.classList.add('err');
+    $('pinHint').textContent = 'PIN salah, coba lagi';
+    return;
+  }
+  parentOk = true;
+  closeOverlay('pinOverlay');
+  go('ortu');
+}
+$('pinPad').innerHTML = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '⌫', '0', 'OK'].map(k =>
+  `<button class="pin-key${k === 'OK' ? ' pin-key-ok' : k === '⌫' ? ' pin-key-muted' : ''}" data-pin="${k}">${k}</button>`).join('');
+$('pinPad').addEventListener('click', e => {
+  const k = e.target.dataset.pin;
+  if (!k) return;
+  e.target.blur();
+  if (k === 'OK') pinOk();
+  else if (k === '⌫') { pin = pin.slice(0, -1); $('pinDisplay').textContent = '•'.repeat(pin.length); }
+  else pinPress(k);
+});
+
+let formType = 'level', editId = '';
+function setType(t) {
+  formType = t;
+  document.querySelectorAll('#typeSeg .seg-tab').forEach(b => b.classList.toggle('active', b.dataset.type === t));
+  $('fLesson').hidden = t !== 'level';
+  $('fText').hidden = t !== 'teks';
+  $('titleLabel').textContent = t === 'bebas' ? 'Isi tugas' : 'Judul (boleh kosong)';
+  $('inTitle').placeholder = t === 'bebas' ? 'Contoh: Buat 1 gerakan kucing di Scratch' : 'Contoh: Latihan pagi';
+}
+function resetForm() {
+  editId = '';
+  $('formTitle').textContent = '➕ Tambah tugas';
+  $('btnCancel').hidden = true;
+  $('inText').value = $('inTitle').value = $('inNote').value = '';
+  $('inLesson').value = nextLesson().id;
+  $('inDate').value = dayKey();
+  $('inDaily').checked = false;
+  setType('level');
+}
+function saveTask() {
+  const title = $('inTitle').value.trim(), text = cleanText($('inText').value), date = $('inDate').value;
+  if (formType === 'teks' && !text) { toast('Isi dulu teks yang harus diketik'); return; }
+  if (formType === 'bebas' && !title) { toast('Isi dulu tugasnya'); return; }
+  if (!date) { toast('Pilih tanggalnya'); return; }
+  const id = editId || 't' + Date.now().toString(36) + rnd(100, 999);
+  const t = {
+    id, type: formType, title, note: $('inNote').value.trim(), date, daily: $('inDaily').checked,
+    lesson: formType === 'level' ? $('inLesson').value : '', text: formType === 'teks' ? text : '',
+    created: editId ? store.tasks[id].created : Date.now(), u: Date.now(), deleted: false,
+  };
+  store.tasks[id] = t;
+  push({ ['tasks/' + id]: t });
+  toast(editId ? '✅ Tugas diperbarui' : '✅ Tugas ditambahkan');
+  resetForm();
+  render();
+}
+function editTask(id) {
+  const t = store.tasks[id];
+  if (!t) return;
+  resetForm();
+  editId = id;
+  $('formTitle').textContent = '✏️ Ubah tugas';
+  $('btnCancel').hidden = false;
+  setType(t.type);
+  $('inTitle').value = t.title || '';
+  $('inNote').value = t.note || '';
+  $('inText').value = t.text || '';
+  if (byId[t.lesson]) $('inLesson').value = t.lesson;
+  $('inDate').value = t.date;
+  $('inDaily').checked = !!t.daily;
+  $('formTitle').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+function deleteTask(id) {
+  const t = store.tasks[id];
+  if (!t || !confirm(`Hapus tugas "${taskTitle(t)}"?`)) return;
+  store.tasks[id] = { ...t, deleted: true, u: Date.now() };
+  push({ ['tasks/' + id]: store.tasks[id] });
+  if (editId === id) resetForm();
+  render();
+}
+function renderManage() {
+  // Tugas harian, tugas mendatang, dan tugas sekali dalam 7 hari terakhir
+  const list = liveTasks().filter(t => t.daily || t.date >= daysAgo(7)).sort((a, b) => b.date.localeCompare(a.date));
+  $('manageList').innerHTML = list.length ? list.map(t => {
+    const d = doneRec(t, dayKey());
+    const when = t.daily ? `Setiap hari sejak ${fmtDate(t.date)}` : fmtDate(t.date);
+    const status = d ? `✅ selesai${d.acc ? ` (${d.acc}%, ${d.wpm} kpm)` : ''}` : t.date > dayKey() ? '🗓️ nanti' : '⏳ belum';
+    return `<div class="task${d ? ' done' : ''}"><span class="task-icon">${taskIcon(t)}</span>
+      <div class="task-main"><div class="task-title">${esc(taskTitle(t))}</div><div class="task-meta">${when} · ${status}</div></div>
+      <div class="task-actions"><button class="icon-btn" onclick="editTask('${esc(t.id)}')" aria-label="Ubah">✏️</button>
+      <button class="icon-btn icon-btn-danger" onclick="deleteTask('${esc(t.id)}')" aria-label="Hapus">🗑️</button></div></div>`;
+  }).join('') : '<div class="card empty">Belum ada tugas. Tambahkan lewat formulir di atas.</div>';
+}
+function renderReport() {
+  const hist = Object.values(store.history), done = Object.values(store.done).filter(d => d.ok);
+  let html = '<tr><th>Hari</th><th>Tugas selesai</th><th>Menit latihan</th><th>Ketepatan</th><th>Kata/menit</th></tr>';
+  for (let n = 0; n < 7; n++) {
+    const day = daysAgo(n), h = hist.filter(x => dayKey(new Date(x.u)) === day);
+    const tasks = done.filter(x => dayKey(new Date(x.u)) === day).length;
+    const min = h.reduce((s, x) => s + x.sec, 0) / 60;
+    html += `<tr><td>${fmtDate(day)}</td><td>${tasks || '—'}</td><td>${h.length ? Math.max(1, Math.round(min)) : '—'}</td>
+      <td>${h.length ? Math.round(h.reduce((s, x) => s + x.acc, 0) / h.length) + '%' : '—'}</td>
+      <td>${h.length ? Math.max(...h.map(x => x.wpm)) : '—'}</td></tr>`;
+  }
+  $('report').innerHTML = html;
+}
+
+/* ════════ MULAI ════════ */
+let toastTimer = null;
+function toast(msg) {
+  const el = $('toast');
+  el.textContent = msg; el.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+}
+$('inLesson').innerHTML = STAGES.map((s, i) => `<optgroup label="${s.name}">${LESSONS.map((l, n) =>
+  l.stage === i ? `<option value="${l.id}">Level ${n + 1} — ${esc(l.name)}</option>` : '').join('')}</optgroup>`).join('');
+drawKeyboard($('guideKbd'));
+$('planTable').innerHTML = '<tr><th>Hari</th><th>Level</th><th>Soal</th></tr>' + PLAN.map((d, i) =>
+  `<tr><td>${i + 1}</td><td>${d.map(l => esc(l.name)).join(' + ')}</td><td>${d.length * SOAL}</td></tr>`).join('');
+const setHeaderDate = () => { $('headerDate').textContent = new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' }); };
+// Lewat tengah malam: tampilkan tugas hari yang baru.
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { setHeaderDate(); render(); } });
+setHeaderDate();
+const wanted = location.hash.slice(1);
+if (DESKTOP) {
+  go(['latihan', 'panduan'].includes(wanted) ? wanted : 'tugas');
+  listenRemote();
+}
+</script>
+</body>
+</html>

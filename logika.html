@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0C8A4B">
+<link rel="apple-touch-icon" href="icon.png">
+<title>Belajar Logika — Aslan's Daily Quest</title>
+<script>
+  // Hanya untuk komputer (sama seperti Mengetik dan Folder).
+  var DESKTOP = !matchMedia('(pointer: coarse)').matches
+    && !/Android|iPhone|iPad|iPod|Mobile|Tablet/i.test(navigator.userAgent)
+    && !(/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  if (!DESKTOP) document.documentElement.classList.add('locked');
+</script>
+<link rel="stylesheet" href="theme.css">
+<style>
+:root { --shell: 1400px; }
+#lockScreen { display: none; }
+[hidden] { display: none !important; }
+.reset-box { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-weight: 700; }
+.reset-box .input { width: 110px; }
+.example { padding: 14px 18px; border-radius: var(--r-md); background: var(--gold-soft); border: 2px solid var(--gold); font-size: 16px; font-weight: 600; }
+.example h2 { font-size: 13px; font-weight: 800; color: var(--gold-ink); margin-bottom: 4px; }
+.locked #lockScreen { display: block; }
+.locked .app { display: none; }
+.shell { max-width: 1400px; }
+.top { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.top h1 { flex: 1; font-family: var(--font-display); font-size: 26px; font-weight: 600; }
+.bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+.soal-row { display: flex; gap: 8px; }
+.dot { width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--line-strong); background: var(--surface); font-weight: 800; }
+.dot.ok { background: var(--brand-500); border-color: var(--brand-500); color: #fff; }
+.dot.cur { box-shadow: 0 0 0 4px rgba(244, 174, 22, .7); }
+.task { font-size: 16px; font-weight: 700; }
+
+.work { display: grid; grid-template-columns: 170px minmax(250px, 1fr) minmax(300px, 430px); gap: 12px; align-items: start; }
+.work.with-code { grid-template-columns: 240px 170px minmax(250px, 1fr) minmax(300px, 430px); }
+/* ── Kode (mengikuti susunan blok) ── */
+.panel.code-panel { background: #1E1E1E; border-color: #1E1E1E; color: #D4D4D4; }
+.panel.code-panel h2 { color: #9A9A9A; }
+#code { font-family: ui-monospace, 'DejaVu Sans Mono', Consolas, monospace; font-size: 14px; line-height: 1.8; min-height: 200px; overflow-x: auto; }
+.cl { white-space: pre; padding: 0 6px; border-radius: 4px; }
+.cl .kw { color: #C586C0; }
+.cl .fn { color: #DCDCAA; }
+.cl .num { color: #B5CEA8; }
+.cl.cm { color: #6A9955; }
+.cl.run { background: #094771; box-shadow: inset 3px 0 0 #F4AE16; }
+@media (max-width: 1250px) { .work, .work.with-code { grid-template-columns: 170px minmax(250px, 1fr) minmax(300px, 420px); } .code-panel { grid-column: 1 / -1; order: 9; } #code { min-height: 0; } }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow-sm); padding: 14px; }
+.panel h2 { font-size: 12px; font-weight: 800; letter-spacing: .6px; color: var(--ink-3); margin-bottom: 10px; }
+
+/* ── Blok ── */
+.block { border-radius: 10px; color: #fff; font-size: 14px; font-weight: 800; cursor: grab; user-select: none; -webkit-user-select: none; box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .2); }
+.head { display: flex; align-items: center; gap: 8px; padding: 9px 12px; }
+.head .x { margin-left: auto; width: 22px; height: 22px; border-radius: 50%; color: #fff; background: rgba(0, 0, 0, .2); font-size: 13px; }
+.b-F { background: #2E7BF2; }
+.b-L, .b-R { background: #0E9F9B; }
+.b-rep, .b-until { background: #F47B20; }
+.b-if { background: #7A5AF8; }
+.block select { font: inherit; font-weight: 800; color: #222; border: 0; border-radius: 6px; padding: 0 4px; }
+.kids { margin: 0 6px 8px 18px; padding: 6px; min-height: 46px; border-radius: 8px; background: rgba(255, 255, 255, .92); }
+.kids:empty::after { content: 'taruh blok di sini'; color: var(--ink-4); font-size: 12px; font-weight: 700; }
+.block.active { outline: 3px solid var(--gold); outline-offset: 2px; }
+.block.run { outline: 4px solid #111; outline-offset: 1px; }
+.palette .block { margin-bottom: 8px; }
+.list { display: flex; flex-direction: column; gap: 6px; }
+#program { min-height: 280px; padding: 8px; border: 2px dashed var(--line-strong); border-radius: var(--r-md); background: var(--surface-2); }
+#program:empty::after { content: 'Seret atau klik blok untuk menyusun perintah'; color: var(--ink-4); font-weight: 700; font-size: 13px; }
+.list.drop { background: var(--gold-soft); }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.count { margin-top: 8px; font-size: 12px; font-weight: 800; color: var(--ink-3); }
+.count.over { color: var(--coral-ink); }
+
+/* ── Papan ── */
+#board { width: 100%; display: block; border-radius: var(--r-md); }
+#robot { transition: transform .25s ease; }
+.star { transition: opacity .25s; }
+.msg { margin-top: 10px; min-height: 24px; text-align: center; font-weight: 800; }
+.msg.good { color: var(--brand-700); }
+.msg.bad { color: var(--coral-ink); }
+
+@media (max-width: 1000px) { .work, .work.with-code { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="shell">
+  <main class="page">
+    <div class="card empty" id="lockScreen">
+      <span class="empty-emoji">🖥️</span><b>Belajar Logika hanya bisa dibuka di komputer.</b><br>
+      <a class="btn btn-primary" href="index.html" style="margin-top:16px">🏠 Kembali ke beranda</a>
+    </div>
+
+    <div class="app view" style="display:contents">
+      <div class="app top">
+        <h1>🤖 Belajar Logika</h1>
+        <div class="seg-tabs" id="levels"></div>
+        <button class="btn btn-sm btn-danger" onclick="toggleReset()">🔄 Reset</button>
+        <a class="btn btn-sm btn-secondary" href="index.html">🏠 Beranda</a>
+      </div>
+      <form class="app card reset-box" id="resetBox" hidden onsubmit="resetAll(); return false">
+        <span>Hapus semua centang dan mulai dari nol? PIN Ayah/Bunda:</span>
+        <input class="input" type="password" inputmode="numeric" maxlength="4" id="pin" autocomplete="off">
+        <button class="btn btn-sm btn-danger">Reset ke nol</button>
+        <button class="btn btn-sm btn-ghost" type="button" onclick="toggleReset()">Batal</button>
+      </form>
+      <div class="app bar">
+        <div class="task" id="task"></div>
+        <div class="actions" style="margin:0;align-items:center">
+          <div class="soal-row" id="soalRow"></div>
+        </div>
+      </div>
+      <div class="app info-card">💡 <span id="tip"></span></div>
+      <div class="app example" id="example" hidden></div>
+      <div class="app work" id="work">
+        <div class="panel code-panel" id="codePanel" hidden><h2>KODE PYTHON</h2><div id="code"></div></div>
+        <div class="panel"><h2>BLOK PERINTAH</h2><div class="palette" id="palette"></div></div>
+        <div class="panel">
+          <h2>PROGRAMKU</h2>
+          <div class="list" id="program"></div>
+          <div class="count" id="count"></div>
+          <div class="actions">
+            <button class="btn btn-primary" id="runBtn" onclick="runProgram()">▶ Jalankan</button>
+            <button class="btn btn-secondary" id="codeBtn" onclick="toggleCode()">📜 Script</button>
+            <button class="btn btn-secondary" onclick="resetBoard()">↺ Ulang posisi</button>
+            <button class="btn btn-ghost" onclick="clearProgram()">🗑️ Kosongkan</button>
+            <button class="btn btn-soft" id="exampleBtn" onclick="showExample(no)" hidden>📖 Lihat contoh</button>
+          </div>
+        </div>
+        <div class="panel"><svg id="board" xmlns="http://www.w3.org/2000/svg"></svg><div class="msg" id="msg" aria-live="polite"></div></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const LS_KEY = 'aslan_logika_contoh', STEP_LIMIT = 200;
+let STEP_MS = 350;
+
+/* ════════ SOAL ════════
+   # tembok · * bintang · > < ^ v robot · max = jumlah blok paling banyak */
+const P = (text, map, max = 0) => ({ text, map, max });
+const E = '......';
+const LEVELS = [
+  { name: '1 · Berurutan', blocks: ['F', 'L', 'R'], tip: 'Robot menjalankan perintah satu per satu, dari atas ke bawah. Belok hanya memutar, tidak melangkah.', soal: [
+    P('Bawa robot mengambil bintang.', [E, E, '>..*..', E, E, E]),
+    P('Jalan, lalu belok ke arah bintang.', [E, '>.....', E, '...*..', E, E]),
+    P('Ambil kedua bintang.', [E, '..*...', E, E, '>.*...', E]),
+    P('Ada tembok! Cari jalan memutar.', [E, E, '>.#.*.', E, E, E]),
+    P('Ambil tiga bintang secara zigzag.', ['>.*...', E, '..*.*.', E, E, E]),
+  ] },
+  { name: '2 · Ulangi', blocks: ['F', 'L', 'R', 'rep'], tip: 'Kalau gerakannya berulang, pakai blok "Ulangi". Jumlah blok dibatasi, jadi harus cerdik.', soal: [
+    P('Maju jauh dengan sedikit blok.', [E, E, '>....*', E, E, E], 2),
+    P('Keliling kotak.', [E, '.>..*.', E, E, '.*..*.', E], 5),
+    P('Turuni tangga.', ['>.....', '.*....', '..*...', '...*..', '....*.', E], 5),
+    P('Ulangan di dalam ulangan.', ['>.*.*.', E, '....*.', E, '....*.', E], 4),
+    P('Tangga besar.', ['>.....', E, '..*.*.', E, '....*.', E], 7),
+  ] },
+  { name: '3 · Kalau…', blocks: ['F', 'L', 'R', 'rep', 'until', 'if'], tip: '"Kalau depan tembok" membuat robot memutuskan sendiri. Pinggir papan juga dihitung tembok.', soal: [
+    P('Buat robot belok sendiri saat mentok.', ['>..*.*', E, E, '.....*', E, '.....*'], 4),
+    P('Keliling papan.', ['>....*', E, '*.....', E, E, '*....*'], 4),
+    P('Sekarang beloknya ke arah lain.', ['*....*', E, E, E, E, '>....*'], 4),
+    P('Ikuti lorong bertembok.', ['>.*#..', E, E, '*.*...', '..#...', E], 4),
+    P('Tantangan: lorong spiral.', ['>....*', '#.....', '*..*#.', '.*.*..', '...#..', '*....*'], 4),
+  ] },
+  { name: '🎨 Bebas', blocks: ['F', 'L', 'R', 'rep', 'if'], tip: 'Tidak ada soal. Robot meninggalkan jejak: coba gambar kotak, tangga, atau huruf.', soal: [
+    P('Gambar apa saja sesukamu!', ['........', '........', '........', '...>....', '........', '........', '........', '........']),
+  ] },
+];
+// Contoh = jawaban soal itu sendiri (peta sama dengan soal). code: F L R · r3(..) ulangi 3× · u(..) sampai bintang habis · i(..) kalau tembok
+const ANS = [
+  [['FFF', 'Bintang ada 3 kotak di depan, jadi <b>Maju 3 kali</b>.'],
+   ['FFFRFF', 'Jalan dulu, lalu <b>Belok kanan</b> supaya menghadap ke bawah, baru Maju lagi sampai bintang.'],
+   ['FFLFFF', 'Ambil bintang pertama, lalu <b>Belok kiri</b> (menghadap ke atas) untuk bintang kedua.'],
+   ['LFRFFFFRF', 'Ada tembok di depan: <b>keluar jalur, lewati temboknya, lalu kembali</b> ke jalur menuju bintang.'],
+   ['FFRFFLFF', 'Jalur zigzag: jalan, belok, jalan, belok. Susun satu per satu dari atas ke bawah.']],
+  [['r5(F)', 'Pakai <b>Ulangi 5 kali</b> lalu satu Maju. Cukup 2 blok, bukan 5 blok Maju.'],
+   ['r4(FFFR)', '"Maju 3 kali, Belok kanan" diulang <b>4 kali</b> membentuk kotak. Blok beloknya ada <b>di dalam</b> Ulangi.'],
+   ['r4(FRFL)', 'Tangga turun: pola "Maju, Belok kanan, Maju, Belok kiri" diulang 4 kali. Cari polanya dulu, baru Ulangi.'],
+   ['r2(r4(F)R)', '<b>Ulangi di dalam Ulangi</b>: "Maju 4 kali" dikerjakan sampai habis, baru Belok kanan. Semua itu diulang 2 kali.'],
+   ['r2(FFRFFL)', 'Satu "langkah tangga" (Maju 2, Belok kanan, Maju 2, Belok kiri) diulang 2 kali.']],
+  [['u(i(R)F)', '<b>Kalau depan tembok</b>, belok kanan. Lalu Maju. Semua itu <b>diulang sampai bintang habis</b>.'],
+   ['u(i(R)F)', 'Sama dengan soal sebelumnya: pinggir papan dihitung tembok, jadi robot belok sendiri tiap mentok.'],
+   ['u(i(L)F)', 'Bedanya di sini <b>belok kiri</b>, karena bintangnya ada di sisi kiri.'],
+   ['u(i(R)F)', 'Tembok di dalam lorong juga membuat robot belok. Cara kerjanya sama dengan pinggir papan.'],
+   ['u(i(R)F)', 'Dua blok yang sama cukup untuk mengikuti seluruh jalur spiral.']],
+];
+LEVELS.forEach((l, li) => { if (ANS[li]) l.examples = ANS[li].map((a, i) => ({ map: l.soal[i].map, code: a[0], text: a[1] })); });
+const NAMES = { F: '⬆ Maju', L: '↶ Belok kiri', R: '↷ Belok kanan', rep: '🔁 Ulangi', until: '🔁 Ulangi sampai bintang habis', if: '❓ Kalau depan tembok' };
+const C_BLOCKS = ['rep', 'until', 'if'];
+const DIRS = [[1, 0], [0, 1], [-1, 0], [0, -1]];       // timur, selatan, barat, utara
+
+/* ════════ KEADAAN ════════ */
+let done = {};
+try { done = JSON.parse(localStorage.getItem(LS_KEY)) || {}; } catch (e) {}
+let lv = 0, no = 0, program = [], nextId = 1, active = null, running = null, world = null;
+const level = () => LEVELS[lv];
+let demo = null, mine = [];          // demo: nomor contoh yang sedang ditampilkan
+const soal = () => demo === null ? level().soal[no] : level().examples[demo];
+const isFree = () => lv === LEVELS.length - 1;
+
+/* ════════ PROGRAM (susunan blok) ════════ */
+const newBlock = t => ({ id: nextId++, t, n: 2, body: C_BLOCKS.includes(t) ? [] : null });
+const countBlocks = list => list.reduce((a, x) => a + 1 + (x.body ? countBlocks(x.body) : 0), 0);
+function find(id, list = program) {
+  for (let i = 0; i < list.length; i++) {
+    if (list[i].id === id) return { list, i, block: list[i] };
+    const inner = list[i].body && find(id, list[i].body);
+    if (inner) return inner;
+  }
+  return null;
+}
+const inside = (block, id) => !!block.body && (block.id === id || block.body.some(x => x.id === id || inside(x, id)));
+const listOf = owner => owner ? find(owner).block.body : program;
+function addBlock(t) {
+  if (running || demo !== null) return;
+  const b = newBlock(t), target = active && find(active) ? find(active).block.body : program;
+  target.push(b);
+  if (b.body) active = b.id;          // blok berikutnya masuk ke dalamnya
+  renderProgram();
+}
+function removeBlock(id) {
+  const f = find(id);
+  if (!f || running || demo !== null) return;
+  f.list.splice(f.i, 1);
+  if (active && !find(active)) active = null;
+  renderProgram();
+}
+function clearProgram() { if (running || demo !== null) return; program = []; active = null; renderProgram(); resetBoard(); }
+
+function blockHtml(b) {
+  const times = b.t === 'rep' ? `<select data-n="${b.id}" aria-label="Berapa kali">${[2, 3, 4, 5, 6, 7, 8].map(n => `<option${n === b.n ? ' selected' : ''}>${n}</option>`).join('')}</select> kali` : '';
+  return `<div class="block b-${b.t}${active === b.id ? ' active' : ''}" draggable="true" data-id="${b.id}">
+    <div class="head">${NAMES[b.t]} ${times}<button class="x" data-x="${b.id}" aria-label="Hapus blok">✕</button></div>
+    ${b.body ? `<div class="list kids" data-owner="${b.id}">${b.body.map(blockHtml).join('')}</div>` : ''}</div>`;
+}
+// Tulisan kode untuk tiap blok; id-nya dipakai untuk menyalakan baris yang dijalankan.
+function codeLines(list, depth = 0, loop = 0) {
+  const pad = '    '.repeat(depth), kw = w => `<span class="kw">${w}</span>`, fn = f => `<span class="fn">${f}</span>()`;
+  return list.map(b => {
+    const line = html => `<div class="cl" data-c="${b.id}">${pad}${html}</div>`;
+    if (!b.body) return line(fn({ F: 'maju', L: 'belok_kiri', R: 'belok_kanan' }[b.t]));
+    const v = 'ijklm'[loop] || 'n';
+    const head = b.t === 'rep' ? `${kw('for')} ${v} ${kw('in')} range(<span class="num">${b.n}</span>):`
+      : b.t === 'until' ? `${kw('while')} ${fn('ada_bintang')}:` : `${kw('if')} ${fn('depan_tembok')}:`;
+    return line(head) + (b.body.length ? codeLines(b.body, depth + 1, loop + (b.t === 'rep' ? 1 : 0))
+      : `<div class="cl cm">${pad}    # isi dengan blok</div>`);
+  }).join('');
+}
+function showCode() {
+  const on = !!done.script;
+  $('codePanel').hidden = !on;
+  $('work').classList.toggle('with-code', on);
+  $('codeBtn').textContent = on ? '📜 Tutup script' : '📜 Script';
+}
+function toggleCode() {
+  done.script = done.script ? 0 : 1;          // pilihan diingat
+  try { localStorage.setItem(LS_KEY, JSON.stringify(done)); } catch (e) {}
+  showCode();
+}
+function renderCode() {
+  $('code').innerHTML = program.length ? codeLines(program) : '<div class="cl cm"># susun blok,\n# kodenya muncul di sini</div>';
+}
+function renderProgram() {
+  renderCode();
+  $('program').innerHTML = program.map(blockHtml).join('');
+  if (demo !== null) $('program').querySelectorAll('select, .x').forEach(x => { x.disabled = true; });
+  const n = countBlocks(program), max = soal().max;
+  $('count').textContent = max ? `${n} dari paling banyak ${max} blok` : `${n} blok`;
+  $('count').classList.toggle('over', !!max && n > max);
+}
+
+/* ── Klik dan seret ── */
+$('program').addEventListener('click', e => {
+  if (e.target.dataset.x) { removeBlock(+e.target.dataset.x); return; }
+  if (e.target.tagName === 'SELECT' || running || demo !== null) return;
+  const list = e.target.closest('[data-owner]'), block = e.target.closest('[data-id]');
+  // klik blok pengulang = blok berikutnya masuk ke sana; klik di luar = kembali ke luar
+  const b = block && find(+block.dataset.id).block;
+  active = b && b.body ? b.id : list ? +list.dataset.owner : null;
+  renderProgram();
+});
+$('program').addEventListener('change', e => { if (e.target.dataset.n) { find(+e.target.dataset.n).block.n = +e.target.value; renderCode(); } });
+$('palette').addEventListener('click', e => { const b = e.target.closest('[data-new]'); if (b) addBlock(b.dataset.new); });
+let drag = null;
+document.addEventListener('dragstart', e => {
+  const el = e.target.closest && e.target.closest('[data-new], [data-id]');
+  if (!el || running || demo !== null) return;
+  drag = el.dataset.new ? { type: el.dataset.new } : { id: +el.dataset.id };
+  e.dataTransfer.setData('text/plain', 'blok');
+});
+const unmark = () => document.querySelectorAll('.drop').forEach(x => x.classList.remove('drop'));
+const zoneOf = e => e.target.closest && e.target.closest('#program, .kids');
+document.addEventListener('dragover', e => {
+  if (!drag) return;
+  unmark();
+  const zone = zoneOf(e);
+  if (zone) { e.preventDefault(); zone.classList.add('drop'); }
+  else if (e.target.closest('#palette')) e.preventDefault();
+});
+document.addEventListener('drop', e => {
+  if (!drag) return;
+  e.preventDefault();
+  unmark();
+  const zone = zoneOf(e);
+  if (!zone) { if (drag.id && e.target.closest('#palette')) removeBlock(drag.id); drag = null; return; }   // seret keluar = hapus
+  const owner = zone.dataset.owner ? +zone.dataset.owner : null;
+  const moving = drag.id ? find(drag.id).block : newBlock(drag.type);
+  if (owner && inside(moving, owner)) { drag = null; return; }       // tidak bisa masuk ke dirinya sendiri
+  const list = listOf(owner);
+  // sisipkan sebelum blok yang posisinya di bawah kursor
+  const after = [...zone.children].find(el => el.dataset.id && +el.dataset.id !== drag.id && e.clientY < el.getBoundingClientRect().top + el.getBoundingClientRect().height / 2);
+  if (drag.id) { const from = find(drag.id); from.list.splice(from.i, 1); }
+  const at = after ? list.findIndex(x => x.id === +after.dataset.id) : list.length;
+  list.splice(at, 0, moving);
+  drag = null;
+  renderProgram();
+});
+document.addEventListener('dragend', () => { drag = null; unmark(); });
+
+/* ════════ PAPAN ════════ */
+const S = 60;
+function resetBoard() {
+  stop();
+  const map = soal().map, walls = new Set(), stars = new Set();
+  let robot;
+  map.forEach((row, y) => [...row].forEach((c, x) => {
+    if (c === '#') walls.add(x + ',' + y);
+    else if (c === '*') stars.add(x + ',' + y);
+    else if ('>v<^'.includes(c)) robot = { x, y, d: '>v<^'.indexOf(c) };
+  }));
+  world = { size: map.length, walls, stars, ...robot, angle: robot.d * 90 };
+  const cells = map.map((row, y) => [...row].map((c, x) =>
+    `<rect x="${x * S + 2}" y="${y * S + 2}" width="${S - 4}" height="${S - 4}" rx="10" fill="${walls.has(x + ',' + y) ? '#8B6B55' : '#EDF1EB'}"/>` +
+    (walls.has(x + ',' + y) ? `<path d="M${x * S + 8} ${y * S + 22}h44M${x * S + 8} ${y * S + 40}h44M${x * S + 30} ${y * S + 8}v14M${x * S + 18} ${y * S + 22}v18M${x * S + 42} ${y * S + 22}v18" stroke="#6F523F" stroke-width="3" fill="none"/>` : '')).join('')).join('');
+  const starsHtml = [...stars].map(k => { const [x, y] = k.split(',').map(Number); return `<text class="star" data-star="${k}" x="${x * S + S / 2}" y="${y * S + S / 2 + 12}" font-size="34" text-anchor="middle">⭐</text>`; }).join('');
+  $('board').setAttribute('viewBox', `0 0 ${world.size * S} ${world.size * S}`);
+  // Robot digambar menghadap kanan
+  $('board').innerHTML = `${cells}<g id="trail" stroke="#16A35B" stroke-width="6" stroke-linecap="round" opacity=".55"></g>${starsHtml}
+    <g id="robot"><rect x="-19" y="-19" width="38" height="38" rx="11" fill="#2E7BF2" stroke="#13261C" stroke-width="2.5"/>
+      <line x1="-19" y1="0" x2="-27" y2="0" stroke="#13261C" stroke-width="3"/><circle cx="-28" cy="0" r="4" fill="#F4AE16"/>
+      <circle cx="9" cy="-8" r="6" fill="#fff"/><circle cx="9" cy="8" r="6" fill="#fff"/><circle cx="11" cy="-8" r="2.8" fill="#13261C"/><circle cx="11" cy="8" r="2.8" fill="#13261C"/>
+      <path d="M21 -7l9 7-9 7z" fill="#F4AE16"/></g>`;
+  place();
+  say('');
+}
+const place = () => { $('robot').style.transform = `translate(${world.x * S + S / 2}px, ${world.y * S + S / 2}px) rotate(${world.angle}deg)`; };
+function say(text, cls = '') { $('msg').textContent = text; $('msg').className = 'msg ' + cls; }
+const front = () => [world.x + DIRS[world.d][0], world.y + DIRS[world.d][1]];
+function blocked() {
+  const [x, y] = front();
+  return x < 0 || y < 0 || x >= world.size || y >= world.size || world.walls.has(x + ',' + y);
+}
+function act(t) {
+  if (t === 'F') {
+    if (blocked()) return false;
+    const [x, y] = front();
+    $('trail').insertAdjacentHTML('beforeend', `<line x1="${world.x * S + S / 2}" y1="${world.y * S + S / 2}" x2="${x * S + S / 2}" y2="${y * S + S / 2}"/>`);
+    world.x = x; world.y = y;
+    const k = x + ',' + y;
+    if (world.stars.delete(k)) document.querySelector(`[data-star="${k}"]`).style.opacity = 0;
+  } else {
+    world.d = (world.d + (t === 'R' ? 1 : 3)) % 4;
+    world.angle += t === 'R' ? 90 : -90;
+  }
+  place();
+  return true;
+}
+
+/* ════════ MENJALANKAN ════════ */
+// Menghasilkan blok yang sedang dikerjakan satu per satu.
+function* walk(list) {
+  for (const b of list) {
+    if (!b.body) yield b;
+    else if (b.t === 'if') { yield b; if (blocked()) yield* walk(b.body); }
+    else if (b.t === 'rep') for (let i = 0; i < b.n; i++) { yield b; yield* walk(b.body); }
+    else while (world.stars.size) { yield b; yield* walk(b.body); }
+  }
+}
+function stop() {
+  clearInterval(running);
+  running = null;
+  $('runBtn').disabled = false;
+  document.querySelectorAll('.run').forEach(x => x.classList.remove('run'));
+}
+function runProgram() {
+  if (running) return;
+  if (!program.length) { say('Susun blok dulu, ya', 'bad'); return; }
+  if (demo === null && !isFree()) {          // sudah mencoba: contoh boleh dilihat
+    done[`coba-${lv}-${no}`] = 1;
+    try { localStorage.setItem(LS_KEY, JSON.stringify(done)); } catch (e) {}
+    setExampleBtn();
+  }
+  const max = soal().max;
+  if (max && countBlocks(program) > max) { say(`Terlalu banyak blok. Paling banyak ${max}. Coba pakai "Ulangi".`, 'bad'); return; }
+  resetBoard();
+  active = null;
+  renderProgram();
+  const steps = walk(program);
+  let count = 0;
+  $('runBtn').disabled = true;
+  running = setInterval(() => {
+    document.querySelectorAll('.run').forEach(x => x.classList.remove('run'));
+    if (!isFree() && !world.stars.size) return win();
+    const { value, done: finished } = steps.next();
+    if (finished) return end(isFree() ? 'Selesai digambar! 🎨' : `Masih ada ${world.stars.size} bintang yang belum terambil. Perbaiki lagi, atau lihat 📖 contoh.`, isFree() ? 'good' : 'bad');
+    if (++count > STEP_LIMIT) return end('Programnya berputar terus. Cek lagi ulangannya.', 'bad');
+    const el = document.querySelector(`[data-id="${value.id}"]`);
+    if (el) el.classList.add('run');
+    const line = document.querySelector(`[data-c="${value.id}"]`);
+    if (line) line.classList.add('run');
+    if (!value.body && !act(value.t)) end('Aduh, robot menabrak! 💥', 'bad');
+  }, STEP_MS);
+}
+function end(text, cls) { stop(); say(text, cls); }
+function win() {
+  if (demo !== null) return end('Begitu caranya! Sekarang coba lagi ✏️', 'good');
+  done[`${lv}-${no}`] = 1;
+  try { localStorage.setItem(LS_KEY, JSON.stringify(done)); } catch (e) {}
+  end('🎉 Berhasil! Semua bintang terambil.', 'good');
+  renderHead();
+}
+
+/* ════════ TAMPILAN ════════ */
+// Tombol contoh selalu terlihat dan aktif di setiap soal
+function setExampleBtn() {
+  const b = $('exampleBtn');
+  b.hidden = isFree() || demo !== null;
+  b.disabled = false;
+  b.textContent = '📖 Lihat contoh';
+  b.title = '';
+}
+function renderHead() {
+  $('levels').innerHTML = LEVELS.map((l, i) => `<button class="seg-tab${i === lv ? ' active' : ''}" onclick="openSoal(${i}, 0)">${l.name}</button>`).join('');
+  $('soalRow').innerHTML = isFree() ? '' : level().soal.map((_, i) =>
+    `<button class="dot${done[`${lv}-${i}`] ? ' ok' : ''}${i === no ? ' cur' : ''}" onclick="openSoal(${lv}, ${i})" aria-label="Soal ${i + 1}">${done[`${lv}-${i}`] ? '✓' : i + 1}</button>`).join('');
+  $('task').textContent = (isFree() ? '' : `Soal ${no + 1}: `) + soal().text;
+  $('tip').textContent = level().tip;
+  setExampleBtn();
+  $('example').hidden = demo === null;
+  if (demo !== null) {
+    $('task').textContent = 'Contoh';
+    $('example').innerHTML = `<h2>📖 CONTOH JAWABAN SOAL ${no + 1}</h2>${soal().text}<div class="actions">
+      <button class="btn btn-sm btn-secondary" onclick="showExample(${demo})">↺ Putar lagi</button>
+      <button class="btn btn-sm btn-primary" onclick="myTurn()">✏️ Kembali mencoba</button></div>`;
+  }
+}
+// Ubah kode singkat menjadi susunan blok
+function parse(code) {
+  let i = 0;
+  const read = () => {
+    const out = [];
+    while (i < code.length) {
+      const ch = code[i++];
+      if (ch === ')') break;
+      if ('FLR'.includes(ch)) { out.push(newBlock(ch)); continue; }
+      const b = newBlock({ r: 'rep', u: 'until', i: 'if' }[ch]);
+      if (ch === 'r') b.n = +code[i++];
+      i++;                        // lewati "("
+      b.body = read();
+      out.push(b);
+    }
+    return out;
+  };
+  return read();
+}
+let demoTimer = null;
+function showExample(n) {
+  stop();
+  clearTimeout(demoTimer);
+  if (demo === null) mine = program;          // program anak disimpan dulu
+  demo = n;
+  active = null;
+  program = parse(soal().code);
+  renderHead();
+  renderProgram();
+  resetBoard();
+  demoTimer = setTimeout(runProgram, 900);
+}
+function myTurn() {
+  stop();
+  clearTimeout(demoTimer);
+  demo = null;
+  program = mine;
+  renderHead();
+  renderProgram();
+  resetBoard();
+}
+function openSoal(l, n) {
+  stop();
+  clearTimeout(demoTimer);
+  demo = null;
+  lv = l; no = n; program = []; active = null;
+  renderHead();
+  $('palette').innerHTML = level().blocks.map(t => `<div class="block b-${t}" draggable="true" data-new="${t}"><div class="head">${NAMES[t]}</div></div>`).join('');
+  renderProgram();
+  resetBoard();
+}
+/* ── Reset ── */
+function toggleReset() {
+  const box = $('resetBox');
+  box.hidden = !box.hidden;
+  $('pin').value = '';
+  $('pin').placeholder = 'PIN';
+  if (!box.hidden) $('pin').focus();
+}
+function resetAll() {
+  if ($('pin').value !== '9380') { $('pin').value = ''; $('pin').placeholder = 'PIN salah'; return; }
+  done = done.script ? { script: 1 } : {};          // pilihan tampilan script tetap
+  try { localStorage.setItem(LS_KEY, JSON.stringify(done)); } catch (e) {}
+  toggleReset();
+  openSoal(0, 0);
+  say('🔄 Sudah kembali ke nol', 'good');
+}
+
+showCode();
+openSoal(0, 0);
+</script>
+</body>
+</html>
