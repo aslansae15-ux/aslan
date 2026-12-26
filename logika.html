@@ -72,6 +72,24 @@
 .count { margin-top: 8px; font-size: 12px; font-weight: 800; color: var(--ink-3); }
 .count.over { color: var(--coral-ink); }
 
+/* ── Kartu materi ── */
+#levels { display: flex; flex-wrap: wrap; }
+.materi { padding: 12px 18px; border-radius: var(--r-md); background: var(--surface); border: 1px solid var(--line); }
+.materi summary { cursor: pointer; font-weight: 800; }
+#materiIsi { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; padding-top: 12px; }
+.mini { display: flex; flex-direction: column; gap: 4px; width: 190px; }
+.mini .block { cursor: default; font-size: 13px; }
+.mini .head { padding: 6px 10px; }
+.mini .kids { display: flex; flex-direction: column; gap: 4px; min-height: 0; }
+.vs { font-size: 14px; color: var(--ink-3); }
+.kata { flex: 1; min-width: 280px; font-size: 16px; font-weight: 600; line-height: 1.5; }
+.kata p + p { margin-top: 8px; }
+.now { padding: 1px 8px; border-radius: 99px; background: #fff; color: #222; font-size: 12px; white-space: nowrap; }
+.now:empty, .head .x:disabled { display: none; }
+.palette.mati { opacity: .35; pointer-events: none; }
+#board.tebak { cursor: pointer; }
+#nextBtn { display: block; margin: 8px auto 0; }
+
 /* ── Papan ── */
 #board { width: 100%; display: block; border-radius: var(--r-md); }
 #robot { transition: transform .25s ease; }
@@ -94,7 +112,6 @@
     <div class="app view" style="display:contents">
       <div class="app top">
         <h1>🤖 Belajar Logika</h1>
-        <div class="seg-tabs" id="levels"></div>
         <button class="btn btn-sm btn-danger" onclick="toggleReset()">🔄 Reset</button>
         <a class="btn btn-sm btn-secondary" href="index.html">🏠 Beranda</a>
       </div>
@@ -104,13 +121,14 @@
         <button class="btn btn-sm btn-danger">Reset ke nol</button>
         <button class="btn btn-sm btn-ghost" type="button" onclick="toggleReset()">Batal</button>
       </form>
+      <div class="app seg-tabs" id="levels"></div>
       <div class="app bar">
         <div class="task" id="task"></div>
         <div class="actions" style="margin:0;align-items:center">
           <div class="soal-row" id="soalRow"></div>
         </div>
       </div>
-      <div class="app info-card">💡 <span id="tip"></span></div>
+      <details class="app materi" id="materi" open><summary>💡 Materi ini tentang apa?</summary><div id="materiIsi"></div></details>
       <div class="app example" id="example" hidden></div>
       <div class="app work" id="work">
         <div class="panel code-panel" id="codePanel" hidden><h2>KODE PYTHON</h2><div id="code"></div></div>
@@ -123,11 +141,12 @@
             <button class="btn btn-primary" id="runBtn" onclick="runProgram()">▶ Jalankan</button>
             <button class="btn btn-secondary" id="codeBtn" onclick="toggleCode()">📜 Script</button>
             <button class="btn btn-secondary" onclick="resetBoard()">↺ Ulang posisi</button>
-            <button class="btn btn-ghost" onclick="clearProgram()">🗑️ Kosongkan</button>
+            <button class="btn btn-secondary" id="pelanBtn" onclick="togglePelan()">🐢 Pelan</button>
+            <button class="btn btn-ghost" id="clearBtn" onclick="clearProgram()">🗑️ Kosongkan</button>
             <button class="btn btn-soft" id="exampleBtn" onclick="showExample(no)" hidden>📖 Lihat contoh</button>
           </div>
         </div>
-        <div class="panel"><svg id="board" xmlns="http://www.w3.org/2000/svg"></svg><div class="msg" id="msg" aria-live="polite"></div></div>
+        <div class="panel"><svg id="board" xmlns="http://www.w3.org/2000/svg"></svg><div class="msg" id="msg" aria-live="polite"></div><button class="btn btn-primary" id="nextBtn" onclick="lanjut()" hidden>Lanjut ›</button></div>
       </div>
     </div>
   </main>
@@ -139,54 +158,186 @@ const LS_KEY = 'aslan_logika_contoh', STEP_LIMIT = 200;
 let STEP_MS = 350;
 
 /* ════════ SOAL ════════
-   # tembok · * bintang · > < ^ v robot · max = jumlah blok paling banyak */
-const P = (text, map, max = 0) => ({ text, map, max });
-const E = '......';
+   P(tugas, peta, max blok (0 = bebas), jawaban, penjelasan, pilihan)
+   Peta: # tembok · * bintang · > < ^ v robot
+   Jawaban = contoh soal itu sendiri: F maju, L kiri, R kanan · r3(..) ulangi 3× · u(..) sampai bintang habis · i(..) kalau tembok
+   Pilihan: mulai = program yang sudah terpasang (untuk diperbaiki) · tebak = klik kotak tempat robot berhenti · k = kunci centang soal lama */
+const P = (text, map, max, code, arti, o = {}) => ({ text, map, max, code, arti, ...o });
 const LEVELS = [
-  { name: '1 · Berurutan', blocks: ['F', 'L', 'R'], tip: 'Robot menjalankan perintah satu per satu, dari atas ke bawah. Belok hanya memutar, tidak melangkah.', soal: [
-    P('Bawa robot mengambil bintang.', [E, E, '>..*..', E, E, E]),
-    P('Jalan, lalu belok ke arah bintang.', [E, '>.....', E, '...*..', E, E]),
-    P('Ambil kedua bintang.', [E, '..*...', E, E, '>.*...', E]),
-    P('Ada tembok! Cari jalan memutar.', [E, E, '>.#.*.', E, E, E]),
-    P('Ambil tiga bintang secara zigzag.', ['>.*...', E, '..*.*.', E, E, E]),
+  { id: 'a', name: '1 · Berurutan', blocks: ['F', 'L', 'R'],
+    cerita: 'Seperti memakai sepatu: kaus kaki dulu, baru sepatu. Kalau urutannya terbalik, hasilnya salah.', kiri: 'FFR', kanan: '',
+    arti: 'Robot membaca dari atas ke bawah: maju, maju, lalu belok kanan. Belok hanya memutar badan, tidak melangkah.', soal: [
+    P('Bawa robot mengambil bintang.', ['......', '......', '>..*..', '......', '......', '......'], 0, 'FFF',
+      'Bintang ada 3 kotak di depan, jadi <b>Maju 3 kali</b>.', { k: '0-0' }),
+    P('Robot berhenti di kotak mana? Baca programnya, lalu klik kotak tebakanmu.', ['......', '.>....', '......', '......', '......', '......'], 0, 'FFRF',
+      'Maju 2 kotak ke kanan, <b>Belok kanan</b> jadi menghadap ke bawah, lalu Maju 1 kotak.', { tebak: 1 }),
+    P('Belok dulu, baru jalan.', ['......', '..>...', '......', '......', '..*...', '......'], 0, 'RFFF',
+      'Bintang ada di bawah, tetapi robot menghadap ke kanan. <b>Belok kanan</b> dulu, lalu Maju 3 kali.'),
+    P('Jalan, lalu belok ke arah bintang.', ['......', '>.....', '......', '...*..', '......', '......'], 0, 'FFFRFF',
+      'Jalan dulu, lalu <b>Belok kanan</b> supaya menghadap ke bawah, baru Maju lagi sampai bintang.', { k: '0-1' }),
+    P('Ambil kedua bintang.', ['......', '..*...', '......', '......', '>.*...', '......'], 0, 'FFLFFF',
+      'Ambil bintang pertama, lalu <b>Belok kiri</b> (menghadap ke atas) untuk bintang kedua.', { k: '0-2' }),
+    P('Bintangnya di belakang robot!', ['......', '......', '......', '.*..>.', '......', '......'], 0, 'RRFFF',
+      'Belok kanan <b>dua kali</b> membuat robot balik badan. Setelah itu tinggal Maju.'),
+    P('Perbaiki: satu blok beloknya salah.', ['......', '......', '>..*..', '......', '...*..', '......'], 0, 'FFFRFF',
+      'Bintang kedua ada di bawah, jadi robot harus <b>Belok kanan</b>, bukan kiri.', { mulai: 'FFFLFF' }),
+    P('Robot menghadap ke kiri. Hati-hati arah beloknya!', ['......', '..*..<', '......', '......', '..*...', '......'], 0, 'FFFLFFF',
+      'Bayangkan kamu jadi robotnya. Menghadap ke kiri lalu <b>Belok kiri</b> = menghadap ke bawah.'),
+    P('Ambil tiga bintang secara zigzag.', ['>.*...', '......', '..*.*.', '......', '......', '......'], 0, 'FFRFFLFF',
+      'Jalur zigzag: jalan, belok, jalan, belok. Susun satu per satu dari atas ke bawah.', { k: '0-4' }),
+    P('Ada tembok! Cari jalan memutar.', ['......', '......', '>.#.*.', '......', '......', '......'], 0, 'LFRFFFFRF',
+      'Ada tembok di depan: <b>keluar jalur, lewati temboknya, lalu kembali</b> ke jalur menuju bintang.', { k: '0-3' }),
   ] },
-  { name: '2 · Ulangi', blocks: ['F', 'L', 'R', 'rep'], tip: 'Kalau gerakannya berulang, pakai blok "Ulangi". Jumlah blok dibatasi, jadi harus cerdik.', soal: [
-    P('Maju jauh dengan sedikit blok.', [E, E, '>....*', E, E, E], 2),
-    P('Keliling kotak.', [E, '.>..*.', E, E, '.*..*.', E], 5),
-    P('Turuni tangga.', ['>.....', '.*....', '..*...', '...*..', '....*.', E], 5),
-    P('Ulangan di dalam ulangan.', ['>.*.*.', E, '....*.', E, '....*.', E], 4),
-    P('Tangga besar.', ['>.....', E, '..*.*.', E, '....*.', E], 7),
+  { id: 'b', name: '2 · Ulangi Maju', blocks: ['F', 'L', 'R', 'rep'],
+    cerita: 'Ibu bilang "gosok gigimu 5 kali", bukan "gosok, gosok, gosok, gosok, gosok". Itu namanya ulangi.', kiri: 'FFFF', kanan: 'r4(F)',
+    arti: 'Keduanya sama persis: robot maju 4 kotak. Angka di blok Ulangi = berapa kali isinya dikerjakan.', soal: [
+    P('Robot berhenti di kotak mana? Baca programnya, lalu klik kotak tebakanmu.', ['......', '......', '.>....', '......', '......', '......'], 0, 'r3(F)',
+      'Isinya Maju, diulang <b>3 kali</b>. Jadi robot maju 3 kotak.', { tebak: 1 }),
+    P('Robot berhenti terlalu cepat. Ganti angkanya saja.', ['......', '......', '>...*.', '......', '......', '......'], 2, 'r4(F)',
+      'Hitung kotak dari robot ke bintang: ada 4. Jadi angkanya <b>4</b>.', { mulai: 'r2(F)' }),
+    P('Maju jauh dengan sedikit blok.', ['......', '......', '>....*', '......', '......', '......'], 2, 'r5(F)',
+      'Pakai <b>Ulangi 5 kali</b> lalu satu Maju di dalamnya. Cukup 2 blok, bukan 5 blok Maju.', { k: '1-0' }),
+    P('Sekarang ke bawah.', ['...v..', '......', '......', '......', '...*..', '......'], 2, 'r4(F)',
+      'Robot sudah menghadap ke bawah. Bintang 4 kotak lagi, jadi <b>Ulangi 4 kali</b> Maju.'),
+    P('Belok sekali, lalu ulangi Maju.', ['......', '.>....', '......', '......', '......', '.*....'], 3, 'Rr4(F)',
+      'Belok cukup sekali, jadi taruh <b>di luar</b> Ulangi. Yang diulang hanya Maju.'),
+    P('Robot berhenti di kotak mana? Baca programnya, lalu klik kotak tebakanmu.', ['......', '.>....', '......', '......', '......', '......'], 0, 'r3(F)Rr2(F)',
+      'Ulangan pertama dihabiskan dulu: 3 kotak. Belok kanan. Baru ulangan kedua: 2 kotak ke bawah.', { tebak: 1 }),
+    P('Pakai dua Ulangi.', ['......', '>...*.', '......', '......', '....*.', '......'], 5, 'r4(F)Rr3(F)',
+      'Ulangi yang pertama untuk jalan ke kanan, <b>belok</b>, lalu Ulangi kedua untuk jalan ke bawah.'),
+    P('Perbaiki: robot belok ke arah yang salah.', ['......', '......', '.>..*.', '......', '......', '....*.'], 5, 'r3(F)Rr3(F)',
+      'Angka ulangannya sudah benar. Yang salah beloknya: ganti menjadi <b>Belok kanan</b>.', { mulai: 'r3(F)Lr3(F)' }),
+    P('Dua sisi papan.', ['.....*', '......', '......', '......', '......', '>....*'], 5, 'r5(F)Lr5(F)',
+      'Sama seperti tadi, tetapi bintang kedua ada di atas, jadi <b>Belok kiri</b>.'),
+    P('Tiga sisi: pakai tiga Ulangi.', ['>....*', '......', '......', '......', '..*..*', '......'], 8, 'r5(F)Rr4(F)Rr3(F)',
+      'Tiap sisi satu Ulangi. Hitung kotaknya satu-satu: <b>5, 4, lalu 3</b>.'),
   ] },
-  { name: '3 · Kalau…', blocks: ['F', 'L', 'R', 'rep', 'until', 'if'], tip: '"Kalau depan tembok" membuat robot memutuskan sendiri. Pinggir papan juga dihitung tembok.', soal: [
-    P('Buat robot belok sendiri saat mentok.', ['>..*.*', E, E, '.....*', E, '.....*'], 4),
-    P('Keliling papan.', ['>....*', E, '*.....', E, E, '*....*'], 4),
-    P('Sekarang beloknya ke arah lain.', ['*....*', E, E, E, E, '>....*'], 4),
-    P('Ikuti lorong bertembok.', ['>.*#..', E, E, '*.*...', '..#...', E], 4),
-    P('Tantangan: lorong spiral.', ['>....*', '#.....', '*..*#.', '.*.*..', '...#..', '*....*'], 4),
+  { id: 'c', name: '3 · Ulangi pola', blocks: ['F', 'L', 'R', 'rep'],
+    cerita: 'Tepuk, tepuk, hentak. Tepuk, tepuk, hentak. Itu satu pola yang diulang. Cari pola gerakan robot, lalu ulangi.', kiri: 'FRFR', kanan: 'r2(FR)',
+    arti: 'Pola "Maju, Belok kanan" muncul 2 kali. Semua blok di dalam Ulangi dikerjakan berurutan, lalu balik lagi ke atas.', soal: [
+    P('Robot berhenti di kotak mana? Baca programnya, lalu klik kotak tebakanmu.', ['......', '.>....', '......', '......', '......', '......'], 0, 'r2(FFR)',
+      'Putaran 1: maju 2, belok kanan. Putaran 2: maju 2 lagi (ke bawah), belok kanan. Robot berhenti di pojok.', { tebak: 1 }),
+    P('Satu anak tangga = 4 blok. Lengkapi isi Ulangi.', ['>*....', '.**...', '..**..', '...*..', '......', '......'], 5, 'r3(FRFL)',
+      'Satu anak tangga: Maju, Belok kanan, Maju, <b>Belok kiri</b>. Belok terakhir membuat robot siap untuk anak tangga berikutnya.', { mulai: 'r3(FRF)' }),
+    P('Turuni tangga.', ['>.....', '.*....', '..*...', '...*..', '....*.', '......'], 5, 'r4(FRFL)',
+      'Pola "Maju, Belok kanan, Maju, Belok kiri" diulang 4 kali. Cari polanya dulu, baru Ulangi.', { k: '1-2' }),
+    P('Sekarang naik tangga!', ['......', '....*.', '...**.', '..**..', '.**...', '>*....'], 5, 'r4(FLFR)',
+      'Kebalikan dari turun: Maju, <b>Belok kiri</b>, Maju, <b>Belok kanan</b>. Diulang 4 kali.'),
+    P('Kotaknya belum selesai. Ganti angkanya.', ['......', '.>.*..', '.*....', '.*.*..', '......', '......'], 4, 'r4(FFR)',
+      'Kotak punya 4 sisi, jadi "maju 2, belok" diulang <b>4 kali</b>.', { mulai: 'r2(FFR)' }),
+    P('Buat sendiri: kotak kecil ke arah kiri.', ['......', '......', '.*.*..', '.*....', '.>.*..', '......'], 4, 'r4(FFL)',
+      'Satu sisi = Maju, Maju, <b>Belok kiri</b>. Ada 4 sisi, jadi diulang 4 kali.'),
+    P('Keliling kotak.', ['......', '.>..*.', '......', '......', '.*..*.', '......'], 5, 'r4(FFFR)',
+      '"Maju 3 kali, Belok kanan" diulang <b>4 kali</b> membentuk kotak. Blok beloknya ada <b>di dalam</b> Ulangi.', { k: '1-1' }),
+    P('Perbaiki: blok beloknya ada di luar. Seret ke dalam!', ['......', '.>..*.', '......', '.*....', '.*..*.', '......'], 5, 'r4(FFFR)',
+      'Belok harus terjadi di <b>setiap sisi</b>, jadi tempatnya di dalam Ulangi, paling bawah.', { mulai: 'r4(FFF)R' }),
+    P('Tangga landai.', ['........', '>.*.....', '..*.*...', '....*.*.', '......*.', '........', '........', '........'], 6, 'r3(FFRFL)',
+      'Anak tangganya lebih panjang: <b>Maju 2 kali</b>, Belok kanan, Maju, Belok kiri. Diulang 3 kali.'),
+    P('Tangga besar.', ['>.....', '......', '..*.*.', '......', '....*.', '......'], 7, 'r2(FFRFFL)',
+      'Satu "langkah tangga" (Maju 2, Belok kanan, Maju 2, Belok kiri) diulang 2 kali.', { k: '1-4' }),
   ] },
-  { name: '🎨 Bebas', blocks: ['F', 'L', 'R', 'rep', 'if'], tip: 'Tidak ada soal. Robot meninggalkan jejak: coba gambar kotak, tangga, atau huruf.', soal: [
-    P('Gambar apa saja sesukamu!', ['........', '........', '........', '...>....', '........', '........', '........', '........']),
+  { id: 'd', name: '4 · Di dalam atau di luar', blocks: ['F', 'L', 'R', 'rep'],
+    cerita: 'Buka keran sekali, bilas 3 piring, tutup keran sekali. Yang diulang hanya membilas.', kiri: 'r3(FR)', kanan: 'r3(F)R',
+    arti: 'Kiri: Belok di DALAM, jadi robot belok 3 kali. Kanan: Belok di LUAR, jadi robot maju 3 kotak dulu, lalu belok sekali saja.', soal: [
+    P('Robot berhenti di kotak mana? Baca programnya, lalu klik kotak tebakanmu.', ['......', '......', '.>....', '......', '......', '......'], 0, 'r3(F)RF',
+      'Yang diulang hanya Maju (3 kotak). Belok dan Maju terakhir ada di luar, jadi <b>sekali saja</b>.', { tebak: 1 }),
+    P('Robot berhenti di kotak mana? Baca programnya, lalu klik kotak tebakanmu.', ['......', '.>....', '......', '......', '......', '......'], 0, 'r2(FR)F',
+      'Sekarang Belok ada <b>di dalam</b>: maju, belok, maju, belok. Lalu satu Maju di luar.', { tebak: 1 }),
+    P('Setelah ulangan selesai, belok dan maju sekali.', ['......', '......', '>...*.', '....*.', '......', '......'], 4, 'r4(F)RF',
+      'Ulangi 4 kali untuk jalan jauh. Belok dan Maju terakhir ditaruh <b>di bawah</b> Ulangi, bukan di dalamnya.'),
+    P('Dua gerakan dulu, baru mengulang.', ['.>*...', '......', '......', '......', '......', '..*...'], 4, 'FRr5(F)',
+      'Maju dan Belok kanan cukup sekali, jadi letaknya <b>di atas</b> Ulangi.'),
+    P('Perbaiki: Belok ikut terulang. Keluarkan dari Ulangi!', ['......', '>...*.', '......', '....*.', '......', '......'], 5, 'r4(F)RFF',
+      'Kalau Belok di dalam, robot berbelok di setiap langkah. Seret Belok ke luar, <b>di bawah</b> Ulangi.', { mulai: 'r4(FR)FF' }),
+    P('Turun tangga, lalu jalan lurus.', ['>*....', '.**...', '..**..', '...*.*', '......', '......'], 7, 'r3(FRFL)FF',
+      'Tangganya diulang 3 kali. Dua Maju terakhir ada <b>di luar</b> karena bukan bagian dari tangga.'),
+    P('Belok dulu, lalu turun tangga.', ['>.....', '**....', '.**...', '..**..', '...**.', '......'], 6, 'Rr4(FLFR)',
+      'Belok kanan sekali supaya menghadap ke bawah. Setelah itu tangganya dimulai dari Maju <b>ke bawah</b>.'),
+    P('Dua ulangan yang isinya berbeda.', ['......', '...>.*', '......', '*....*', '......', '......'], 6, 'r2(FFR)r5(F)',
+      'Ulangan pertama: "maju 2, belok" dua kali. Ulangan kedua: <b>Maju 5 kali</b>.'),
+  ] },
+  { id: 'e', name: '5 · Ulangi di dalam Ulangi', blocks: ['F', 'L', 'R', 'rep'],
+    cerita: 'Lari keliling lapangan 2 putaran. Di setiap putaran ada 4 sisi. Ulangan di dalam ulangan!', kiri: 'r3(F)Rr3(F)R', kanan: 'r2(r3(F)R)',
+    arti: 'Ulangi yang di dalam dihabiskan dulu (maju 3 kali), lalu belok. Setelah itu Ulangi yang luar memulainya lagi dari awal.', soal: [
+    P('Robot berhenti di kotak mana? Baca programnya, lalu klik kotak tebakanmu.', ['......', '.>....', '......', '......', '......', '......'], 0, 'r2(r3(F)R)',
+      'Putaran 1: maju 3, belok. Putaran 2: maju 3 lagi (ke bawah), belok.', { tebak: 1 }),
+    P('Ganti angka Ulangi yang DI LUAR.', ['......', '.>..*.', '.*....', '......', '.*..*.', '......'], 4, 'r4(r3(F)R)',
+      'Ulangi luar = banyaknya sisi. Kotak punya <b>4 sisi</b>.', { mulai: 'r2(r3(F)R)' }),
+    P('Ganti angka Ulangi yang DI DALAM.', ['>....*', '......', '......', '*.....', '......', '*....*'], 4, 'r4(r5(F)R)',
+      'Ulangi dalam = panjang satu sisi. Hitung kotaknya: <b>5 langkah</b>.', { mulai: 'r4(r3(F)R)' }),
+    P('Ulangan di dalam ulangan.', ['>.*.*.', '......', '....*.', '......', '....*.', '......'], 4, 'r2(r4(F)R)',
+      '<b>Ulangi di dalam Ulangi</b>: "Maju 4 kali" dikerjakan sampai habis, baru Belok kanan. Semua itu diulang 2 kali.', { k: '1-3' }),
+    P('Buat sendiri: kotak ke arah kiri.', ['*...*.', '*.....', '......', '......', '>...*.', '......'], 4, 'r4(r4(F)L)',
+      'Dalam: Maju 4 kali. Lalu <b>Belok kiri</b>. Luar: 4 sisi.'),
+    P('Perbaiki: Belok masuk terlalu dalam.', ['......', '.>..*.', '......', '.*....', '.*..*.', '......'], 4, 'r4(r3(F)R)',
+      'Belok harus terjadi <b>setelah</b> 3 langkah selesai. Keluarkan dari Ulangi dalam, tetapi tetap di Ulangi luar.', { mulai: 'r4(r3(FR))' }),
+    P('Tangga raksasa.', ['>..*....', '........', '........', '...*..*.', '........', '........', '......*.', '........'], 7, 'r2(r3(F)Rr3(F)L)',
+      'Satu anak tangga berisi <b>dua Ulangi kecil</b>: 3 ke kanan dan 3 ke bawah. Semuanya diulang 2 kali.'),
+    P('Hampir seperti keong.', ['>....*', '*.....', '......', '......', '......', '*....*'], 6, 'r3(r5(F)R)r4(F)',
+      'Tiga sisi panjangnya 5, jadi pakai Ulangi di dalam Ulangi. Sisi terakhir hanya 4, jadi <b>ulangan sendiri</b> di bawahnya.'),
+  ] },
+  { id: 'f', name: '6 · Ulangi sampai', blocks: ['F', 'L', 'R', 'rep', 'until'],
+    cerita: 'Makan sampai nasinya habis. Kamu tidak menghitung sendoknya, kamu melihat piringnya.', kiri: 'r5(F)', kanan: 'u(F)',
+    arti: 'Kiri: harus menghitung 5 kotak. Kanan: tidak perlu menghitung. Robot terus mengulang dan berhenti saat bintang habis.', soal: [
+    P('Tidak perlu menghitung!', ['......', '......', '>....*', '......', '......', '......'], 2, 'u(F)',
+      '<b>Ulangi sampai bintang habis</b>, isinya Maju. Robot berhenti sendiri di bintang.'),
+    P('Papan lebih besar, programnya tetap 2 blok.', ['........', '........', '........', '>..*...*', '........', '........', '........', '........'], 2, 'u(F)',
+      'Bintangnya dua, tetapi programnya sama. Robot baru berhenti kalau <b>semua</b> bintang habis.'),
+    P('Belok dulu, baru ulangi.', ['..>.....', '........', '........', '........', '........', '........', '........', '..*.....'], 3, 'Ru(F)',
+      'Belok cukup sekali, jadi letaknya <b>di atas</b> Ulangi sampai.'),
+    P('Jalan, belok, lalu ulangi.', ['........', '>.*.....', '........', '........', '........', '........', '........', '..*.....'], 5, 'FFRu(F)',
+      'Tiga gerakan pertama dikerjakan sekali. Sisanya lurus, jadi <b>Ulangi sampai bintang habis</b>.'),
+    P('Tangga panjang.', ['>*......', '.**.....', '..**....', '...**...', '....**..', '.....**.', '......**', '.......*'], 5, 'u(FRFL)',
+      'Polanya sama seperti tangga biasa. Bedanya, kamu <b>tidak perlu menghitung</b> anak tangganya.'),
+    P('Perbaiki: tangganya kurang satu blok.', ['.....*', '....**', '...**.', '..**..', '.**...', '>*....'], 5, 'u(FLFR)',
+      'Setelah naik, robot harus kembali menghadap ke kanan. Tambahkan <b>Belok kanan</b> di paling bawah.', { mulai: 'u(FLF)' }),
+    P('Keliling kotak kecil.', ['......', '......', '..>.*.', '..*...', '..*.*.', '......'], 4, 'u(FFR)',
+      '"Maju 2, belok kanan" terus diulang sampai semua bintang terambil.'),
+    P('Keliling papan besar.', ['>......*', '........', '........', '........', '........', '*.......', '........', '*......*'], 4, 'u(r7(F)R)',
+      'Di dalam "Ulangi sampai" ada <b>Ulangi 7 kali</b> Maju, lalu Belok kanan.'),
+  ] },
+  { id: 'g', name: '7 · Kalau tembok', blocks: ['F', 'L', 'R', 'rep', 'until', 'if'],
+    cerita: 'Kalau hujan, pakai payung. Kalau tidak hujan, payungnya tidak dipakai.', kiri: '', kanan: 'i(R)F',
+    arti: 'Robot melihat ke depan. Kalau ada tembok: belok kanan. Kalau tidak ada: isi "Kalau" dilewati. Pinggir papan juga dihitung tembok.', soal: [
+    P('Robot berhenti di kotak mana? Baca programnya, lalu klik kotak tebakanmu. Ada tembok!', ['......', '......', '.>..#.', '......', '......', '......'], 0, 'FFi(R)F',
+      'Setelah maju 2, di depan <b>ada tembok</b>. Jadi robot belok kanan, lalu maju ke bawah.', { tebak: 1 }),
+    P('Robot berhenti di kotak mana? Baca programnya, lalu klik kotak tebakanmu. Sekarang temboknya hilang.', ['......', '......', '.>....', '......', '......', '......'], 0, 'FFi(R)F',
+      'Programnya sama, tetapi <b>tidak ada tembok</b>. Isi "Kalau" dilewati, jadi robot terus lurus.', { tebak: 1 }),
+    P('Isi blok "Kalau" yang masih kosong.', ['.>...*', '......', '......', '......', '.....*', '......'], 4, 'u(i(R)F)',
+      'Saat mentok, robot harus ke bawah. Jadi isi "Kalau" adalah <b>Belok kanan</b>.', { mulai: 'u(i()F)' }),
+    P('Buat robot belok sendiri saat mentok.', ['>..*.*', '......', '......', '.....*', '......', '.....*'], 4, 'u(i(R)F)',
+      '<b>Kalau depan tembok</b>, belok kanan. Lalu Maju. Semua itu <b>diulang sampai bintang habis</b>.', { k: '2-0' }),
+    P('Keliling papan.', ['>....*', '......', '*.....', '......', '......', '*....*'], 4, 'u(i(R)F)',
+      'Sama dengan soal sebelumnya: pinggir papan dihitung tembok, jadi robot belok sendiri tiap mentok.', { k: '2-1' }),
+    P('Perbaiki: robot belok ke arah yang salah.', ['.....*', '......', '......', '......', '>....*', '.....#'], 4, 'u(i(L)F)',
+      'Bintangnya di atas. Jadi isi "Kalau" diganti menjadi <b>Belok kiri</b>.', { mulai: 'u(i(R)F)' }),
+    P('Sekarang beloknya ke arah lain.', ['*....*', '......', '......', '......', '......', '>....*'], 4, 'u(i(L)F)',
+      'Di sini <b>belok kiri</b>, karena bintangnya ada di sisi kiri robot.', { k: '2-2' }),
+    P('Ada tembok di tengah jalan.', ['>..*#.', '......', '......', '......', '......', '*..*..'], 4, 'u(i(R)F)',
+      'Tembok dan pinggir papan sama saja bagi robot: <b>mentok, lalu belok</b>.'),
+  ] },
+  { id: 'h', name: '8 · Tantangan', blocks: ['F', 'L', 'R', 'rep', 'until', 'if'],
+    cerita: 'Robot penyedot debu bekerja seperti ini: jalan terus, kalau menabrak dinding, belok.', kiri: '', kanan: 'u(i(R)F)',
+    arti: 'Tiga ide digabung: ulangi sampai habis, lihat ke depan, lalu maju. Robot bisa melewati lorong yang belum pernah dilihatnya.', soal: [
+    P('Ikuti lorong bertembok.', ['>.*#..', '......', '......', '*.*...', '..#...', '......'], 4, 'u(i(R)F)',
+      'Tembok di dalam lorong juga membuat robot belok. Cara kerjanya sama dengan pinggir papan.', { k: '2-3' }),
+    P('Lorong ke arah kiri.', ['......', '...#..', '#*.*..', '......', '......', '>*.*#.'], 4, 'u(i(L)F)',
+      'Setiap kali mentok, jalannya ada di sebelah <b>kiri</b>. Jadi isi "Kalau" adalah Belok kiri.'),
+    P('Masuk ke lorong dulu, baru ulangi.', ['..v...', '......', '..*..*', '......', '......', '..*..*'], 7, 'FFLu(i(R)F)',
+      'Tiga gerakan pertama dikerjakan sekali. Setelah menghadap lorong, baru <b>Ulangi sampai</b>.'),
+    P('Jalan buntu! Robot harus balik badan.', ['..#...', '*>.*#.', '...#..', '......', '......', '......'], 6, 'u(i(R)i(R)F)',
+      'Setelah belok kanan ternyata masih tembok. Jadi perlu <b>dua blok "Kalau"</b>: belok, lihat lagi, belok lagi.'),
+    P('Tantangan: lorong spiral.', ['>....*', '#.....', '*..*#.', '.*.*..', '...#..', '*....*'], 4, 'u(i(R)F)',
+      'Dua blok di dalam ulangan sudah cukup untuk mengikuti seluruh jalur spiral.', { k: '2-4' }),
+    P('Keong raksasa.', ['>......*', '#.......', '*....*#.', '..#.....', '.....*..', '.#......', '........', '*......*'], 4, 'u(i(R)F)',
+      'Papannya besar, tetapi programnya <b>tetap 4 blok</b>. Itulah hebatnya "Ulangi" dan "Kalau".'),
+  ] },
+  { id: 'z', name: '🎨 Bebas', blocks: ['F', 'L', 'R', 'rep', 'if'], cerita: 'Tidak ada soal di sini. Robot meninggalkan jejak hijau.', kiri: '', kanan: '', arti: 'Coba gambar kotak, tangga, atau huruf pertama namamu.', soal: [
+    P('Gambar apa saja sesukamu!', ['........', '........', '........', '...>....', '........', '........', '........', '........'], 0, '', ''),
   ] },
 ];
-// Contoh = jawaban soal itu sendiri (peta sama dengan soal). code: F L R · r3(..) ulangi 3× · u(..) sampai bintang habis · i(..) kalau tembok
-const ANS = [
-  [['FFF', 'Bintang ada 3 kotak di depan, jadi <b>Maju 3 kali</b>.'],
-   ['FFFRFF', 'Jalan dulu, lalu <b>Belok kanan</b> supaya menghadap ke bawah, baru Maju lagi sampai bintang.'],
-   ['FFLFFF', 'Ambil bintang pertama, lalu <b>Belok kiri</b> (menghadap ke atas) untuk bintang kedua.'],
-   ['LFRFFFFRF', 'Ada tembok di depan: <b>keluar jalur, lewati temboknya, lalu kembali</b> ke jalur menuju bintang.'],
-   ['FFRFFLFF', 'Jalur zigzag: jalan, belok, jalan, belok. Susun satu per satu dari atas ke bawah.']],
-  [['r5(F)', 'Pakai <b>Ulangi 5 kali</b> lalu satu Maju. Cukup 2 blok, bukan 5 blok Maju.'],
-   ['r4(FFFR)', '"Maju 3 kali, Belok kanan" diulang <b>4 kali</b> membentuk kotak. Blok beloknya ada <b>di dalam</b> Ulangi.'],
-   ['r4(FRFL)', 'Tangga turun: pola "Maju, Belok kanan, Maju, Belok kiri" diulang 4 kali. Cari polanya dulu, baru Ulangi.'],
-   ['r2(r4(F)R)', '<b>Ulangi di dalam Ulangi</b>: "Maju 4 kali" dikerjakan sampai habis, baru Belok kanan. Semua itu diulang 2 kali.'],
-   ['r2(FFRFFL)', 'Satu "langkah tangga" (Maju 2, Belok kanan, Maju 2, Belok kiri) diulang 2 kali.']],
-  [['u(i(R)F)', '<b>Kalau depan tembok</b>, belok kanan. Lalu Maju. Semua itu <b>diulang sampai bintang habis</b>.'],
-   ['u(i(R)F)', 'Sama dengan soal sebelumnya: pinggir papan dihitung tembok, jadi robot belok sendiri tiap mentok.'],
-   ['u(i(L)F)', 'Bedanya di sini <b>belok kiri</b>, karena bintangnya ada di sisi kiri.'],
-   ['u(i(R)F)', 'Tembok di dalam lorong juga membuat robot belok. Cara kerjanya sama dengan pinggir papan.'],
-   ['u(i(R)F)', 'Dua blok yang sama cukup untuk mengikuti seluruh jalur spiral.']],
-];
-LEVELS.forEach((l, li) => { if (ANS[li]) l.examples = ANS[li].map((a, i) => ({ map: l.soal[i].map, code: a[0], text: a[1] })); });
+// Centang disimpan per soal; soal lama memakai kunci lamanya supaya centangnya tidak hilang
+LEVELS.forEach(l => l.soal.forEach((s, i) => { s.k = s.k || l.id + i; }));
 const NAMES = { F: '⬆ Maju', L: '↶ Belok kiri', R: '↷ Belok kanan', rep: '🔁 Ulangi', until: '🔁 Ulangi sampai bintang habis', if: '❓ Kalau depan tembok' };
 const C_BLOCKS = ['rep', 'until', 'if'];
 const DIRS = [[1, 0], [0, 1], [-1, 0], [0, -1]];       // timur, selatan, barat, utara
@@ -196,8 +347,10 @@ let done = {};
 try { done = JSON.parse(localStorage.getItem(LS_KEY)) || {}; } catch (e) {}
 let lv = 0, no = 0, program = [], nextId = 1, active = null, running = null, world = null;
 const level = () => LEVELS[lv];
-let demo = null, mine = [];          // demo: nomor contoh yang sedang ditampilkan
-const soal = () => demo === null ? level().soal[no] : level().examples[demo];
+let demo = null, mine = [], tebakan = null;          // demo: nomor contoh yang sedang ditampilkan
+const soal = () => level().soal[no];
+const kunci = () => running || demo !== null || !!soal().tebak;          // susunan blok tidak boleh diubah
+const simpan = () => { try { localStorage.setItem(LS_KEY, JSON.stringify(done)); } catch (e) {} };
 const isFree = () => lv === LEVELS.length - 1;
 
 /* ════════ PROGRAM (susunan blok) ════════ */
@@ -214,7 +367,7 @@ function find(id, list = program) {
 const inside = (block, id) => !!block.body && (block.id === id || block.body.some(x => x.id === id || inside(x, id)));
 const listOf = owner => owner ? find(owner).block.body : program;
 function addBlock(t) {
-  if (running || demo !== null) return;
+  if (kunci()) return;
   const b = newBlock(t), target = active && find(active) ? find(active).block.body : program;
   target.push(b);
   if (b.body) active = b.id;          // blok berikutnya masuk ke dalamnya
@@ -222,17 +375,19 @@ function addBlock(t) {
 }
 function removeBlock(id) {
   const f = find(id);
-  if (!f || running || demo !== null) return;
+  if (!f || kunci()) return;
   f.list.splice(f.i, 1);
   if (active && !find(active)) active = null;
   renderProgram();
 }
-function clearProgram() { if (running || demo !== null) return; program = []; active = null; renderProgram(); resetBoard(); }
+// Kosongkan; soal "perbaiki" kembali ke program awalnya
+function clearProgram() { if (kunci()) return; program = parse(soal().mulai || ''); active = null; renderProgram(); resetBoard(); }
 
 function blockHtml(b) {
   const times = b.t === 'rep' ? `<select data-n="${b.id}" aria-label="Berapa kali">${[2, 3, 4, 5, 6, 7, 8].map(n => `<option${n === b.n ? ' selected' : ''}>${n}</option>`).join('')}</select> kali` : '';
+  const now = b.body ? `<span class="now" data-now="${b.id}"></span>` : '';
   return `<div class="block b-${b.t}${active === b.id ? ' active' : ''}" draggable="true" data-id="${b.id}">
-    <div class="head">${NAMES[b.t]} ${times}<button class="x" data-x="${b.id}" aria-label="Hapus blok">✕</button></div>
+    <div class="head">${NAMES[b.t]} ${times}${now}<button class="x" data-x="${b.id}" aria-label="Hapus blok">✕</button></div>
     ${b.body ? `<div class="list kids" data-owner="${b.id}">${b.body.map(blockHtml).join('')}</div>` : ''}</div>`;
 }
 // Tulisan kode untuk tiap blok; id-nya dipakai untuk menyalakan baris yang dijalankan.
@@ -256,16 +411,18 @@ function showCode() {
 }
 function toggleCode() {
   done.script = done.script ? 0 : 1;          // pilihan diingat
-  try { localStorage.setItem(LS_KEY, JSON.stringify(done)); } catch (e) {}
+  simpan();
   showCode();
 }
+function togglePelan() { done.pelan = done.pelan ? 0 : 1; simpan(); showPelan(); }
+function showPelan() { $('pelanBtn').textContent = done.pelan ? '🐇 Cepat' : '🐢 Pelan'; }
 function renderCode() {
   $('code').innerHTML = program.length ? codeLines(program) : '<div class="cl cm"># susun blok,\n# kodenya muncul di sini</div>';
 }
 function renderProgram() {
   renderCode();
   $('program').innerHTML = program.map(blockHtml).join('');
-  if (demo !== null) $('program').querySelectorAll('select, .x').forEach(x => { x.disabled = true; });
+  if (demo !== null || soal().tebak) $('program').querySelectorAll('select, .x').forEach(x => { x.disabled = true; });
   const n = countBlocks(program), max = soal().max;
   $('count').textContent = max ? `${n} dari paling banyak ${max} blok` : `${n} blok`;
   $('count').classList.toggle('over', !!max && n > max);
@@ -274,7 +431,7 @@ function renderProgram() {
 /* ── Klik dan seret ── */
 $('program').addEventListener('click', e => {
   if (e.target.dataset.x) { removeBlock(+e.target.dataset.x); return; }
-  if (e.target.tagName === 'SELECT' || running || demo !== null) return;
+  if (e.target.tagName === 'SELECT' || kunci()) return;
   const list = e.target.closest('[data-owner]'), block = e.target.closest('[data-id]');
   // klik blok pengulang = blok berikutnya masuk ke sana; klik di luar = kembali ke luar
   const b = block && find(+block.dataset.id).block;
@@ -286,7 +443,7 @@ $('palette').addEventListener('click', e => { const b = e.target.closest('[data-
 let drag = null;
 document.addEventListener('dragstart', e => {
   const el = e.target.closest && e.target.closest('[data-new], [data-id]');
-  if (!el || running || demo !== null) return;
+  if (!el || kunci()) return;
   drag = el.dataset.new ? { type: el.dataset.new } : { id: +el.dataset.id };
   e.dataTransfer.setData('text/plain', 'blok');
 });
@@ -337,14 +494,28 @@ function resetBoard() {
   const starsHtml = [...stars].map(k => { const [x, y] = k.split(',').map(Number); return `<text class="star" data-star="${k}" x="${x * S + S / 2}" y="${y * S + S / 2 + 12}" font-size="34" text-anchor="middle">⭐</text>`; }).join('');
   $('board').setAttribute('viewBox', `0 0 ${world.size * S} ${world.size * S}`);
   // Robot digambar menghadap kanan
-  $('board').innerHTML = `${cells}<g id="trail" stroke="#16A35B" stroke-width="6" stroke-linecap="round" opacity=".55"></g>${starsHtml}
+  $('board').innerHTML = `${cells}<g id="tebak"></g><g id="trail" stroke="#16A35B" stroke-width="6" stroke-linecap="round" opacity=".55"></g>${starsHtml}
     <g id="robot"><rect x="-19" y="-19" width="38" height="38" rx="11" fill="#2E7BF2" stroke="#13261C" stroke-width="2.5"/>
       <line x1="-19" y1="0" x2="-27" y2="0" stroke="#13261C" stroke-width="3"/><circle cx="-28" cy="0" r="4" fill="#F4AE16"/>
       <circle cx="9" cy="-8" r="6" fill="#fff"/><circle cx="9" cy="8" r="6" fill="#fff"/><circle cx="11" cy="-8" r="2.8" fill="#13261C"/><circle cx="11" cy="8" r="2.8" fill="#13261C"/>
       <path d="M21 -7l9 7-9 7z" fill="#F4AE16"/></g>`;
+  $('board').classList.toggle('tebak', !!soal().tebak && demo === null);
+  document.querySelectorAll('.now').forEach(x => { x.textContent = ''; });
+  gambarTebakan();
   place();
   say('');
 }
+// Soal tebak: klik kotak, lalu robot membuktikannya
+function gambarTebakan() {
+  $('tebak').innerHTML = tebakan && demo === null ? `<rect x="${tebakan[0] * S + 5}" y="${tebakan[1] * S + 5}" width="${S - 10}" height="${S - 10}" rx="8" fill="#FFF3D0" stroke="#F4AE16" stroke-width="5"/>` : '';
+}
+$('board').addEventListener('click', e => {
+  if (!soal().tebak || running || demo !== null) return;
+  const b = $('board').getBoundingClientRect(), n = soal().map.length;
+  tebakan = [e.clientX - b.left, e.clientY - b.top].map((v, i) => Math.max(0, Math.min(n - 1, Math.floor(v / (i ? b.height : b.width) * n))));
+  resetBoard();
+  say('Tekan ▶ Jalankan untuk membuktikan tebakanmu.');
+});
 const place = () => { $('robot').style.transform = `translate(${world.x * S + S / 2}px, ${world.y * S + S / 2}px) rotate(${world.angle}deg)`; };
 function say(text, cls = '') { $('msg').textContent = text; $('msg').className = 'msg ' + cls; }
 const front = () => [world.x + DIRS[world.d][0], world.y + DIRS[world.d][1]];
@@ -373,9 +544,9 @@ function act(t) {
 function* walk(list) {
   for (const b of list) {
     if (!b.body) yield b;
-    else if (b.t === 'if') { yield b; if (blocked()) yield* walk(b.body); }
-    else if (b.t === 'rep') for (let i = 0; i < b.n; i++) { yield b; yield* walk(b.body); }
-    else while (world.stars.size) { yield b; yield* walk(b.body); }
+    else if (b.t === 'if') { const ya = blocked(); b.now = ya ? 'ya!' : 'tidak'; yield b; if (ya) yield* walk(b.body); }
+    else if (b.t === 'rep') for (let i = 0; i < b.n; i++) { b.now = `ke-${i + 1}`; yield b; yield* walk(b.body); }
+    else while (world.stars.size) { b.now = `sisa ${world.stars.size} ⭐`; yield b; yield* walk(b.body); }
   }
 }
 function stop() {
@@ -387,11 +558,8 @@ function stop() {
 function runProgram() {
   if (running) return;
   if (!program.length) { say('Susun blok dulu, ya', 'bad'); return; }
-  if (demo === null && !isFree()) {          // sudah mencoba: contoh boleh dilihat
-    done[`coba-${lv}-${no}`] = 1;
-    try { localStorage.setItem(LS_KEY, JSON.stringify(done)); } catch (e) {}
-    setExampleBtn();
-  }
+  const tebak = !!soal().tebak;
+  if (tebak && demo === null && !tebakan) { say('Klik dulu kotak tebakanmu di papan.', 'bad'); return; }
   const max = soal().max;
   if (max && countBlocks(program) > max) { say(`Terlalu banyak blok. Paling banyak ${max}. Coba pakai "Ulangi".`, 'bad'); return; }
   resetBoard();
@@ -402,23 +570,31 @@ function runProgram() {
   $('runBtn').disabled = true;
   running = setInterval(() => {
     document.querySelectorAll('.run').forEach(x => x.classList.remove('run'));
-    if (!isFree() && !world.stars.size) return win();
+    if (!isFree() && !tebak && !world.stars.size) return win();
     const { value, done: finished } = steps.next();
+    if (finished && tebak) return cekTebakan();
     if (finished) return end(isFree() ? 'Selesai digambar! 🎨' : `Masih ada ${world.stars.size} bintang yang belum terambil. Perbaiki lagi, atau lihat 📖 contoh.`, isFree() ? 'good' : 'bad');
     if (++count > STEP_LIMIT) return end('Programnya berputar terus. Cek lagi ulangannya.', 'bad');
     const el = document.querySelector(`[data-id="${value.id}"]`);
     if (el) el.classList.add('run');
+    const now = value.body && document.querySelector(`[data-now="${value.id}"]`);
+    if (now) now.textContent = value.now;
     const line = document.querySelector(`[data-c="${value.id}"]`);
     if (line) line.classList.add('run');
     if (!value.body && !act(value.t)) end('Aduh, robot menabrak! 💥', 'bad');
-  }, STEP_MS);
+  }, done.pelan ? STEP_MS * 2.6 : STEP_MS);
+}
+function cekTebakan() {
+  if (demo !== null) return end('Robot berhenti di sini. Sekarang giliranmu ✏️', 'good');
+  if (tebakan[0] === world.x && tebakan[1] === world.y) return win();
+  end('Belum tepat. Lihat angka di blok Ulangi dan arah beloknya, lalu tebak lagi.', 'bad');
 }
 function end(text, cls) { stop(); say(text, cls); }
 function win() {
   if (demo !== null) return end('Begitu caranya! Sekarang coba lagi ✏️', 'good');
-  done[`${lv}-${no}`] = 1;
-  try { localStorage.setItem(LS_KEY, JSON.stringify(done)); } catch (e) {}
-  end('🎉 Berhasil! Semua bintang terambil.', 'good');
+  done[soal().k] = 1;
+  simpan();
+  end(soal().tebak ? '🎉 Tebakanmu tepat!' : '🎉 Berhasil! Semua bintang terambil.', 'good');
   renderHead();
 }
 
@@ -432,20 +608,36 @@ function setExampleBtn() {
   b.title = '';
 }
 function renderHead() {
-  $('levels').innerHTML = LEVELS.map((l, i) => `<button class="seg-tab${i === lv ? ' active' : ''}" onclick="openSoal(${i}, 0)">${l.name}</button>`).join('');
-  $('soalRow').innerHTML = isFree() ? '' : level().soal.map((_, i) =>
-    `<button class="dot${done[`${lv}-${i}`] ? ' ok' : ''}${i === no ? ' cur' : ''}" onclick="openSoal(${lv}, ${i})" aria-label="Soal ${i + 1}">${done[`${lv}-${i}`] ? '✓' : i + 1}</button>`).join('');
+  $('levels').innerHTML = LEVELS.map((l, i) => `<button class="seg-tab${i === lv ? ' active' : ''}" onclick="bukaMateri(${i})">${l.name}${i < LEVELS.length - 1 && l.soal.every(s => done[s.k]) ? ' ✓' : ''}</button>`).join('');
+  $('soalRow').innerHTML = isFree() ? '' : level().soal.map((s, i) =>
+    `<button class="dot${done[s.k] ? ' ok' : ''}${i === no ? ' cur' : ''}" onclick="openSoal(${lv}, ${i})" aria-label="Soal ${i + 1}">${done[s.k] ? '✓' : i + 1}</button>`).join('');
   $('task').textContent = (isFree() ? '' : `Soal ${no + 1}: `) + soal().text;
-  $('tip').textContent = level().tip;
+  $('nextBtn').hidden = demo !== null || isFree() || !done[soal().k] || !lanjutKe();
+  $('clearBtn').textContent = soal().mulai ? '↩ Program awal' : '🗑️ Kosongkan';
+  $('clearBtn').hidden = !!soal().tebak;
   setExampleBtn();
   $('example').hidden = demo === null;
   if (demo !== null) {
     $('task').textContent = 'Contoh';
-    $('example').innerHTML = `<h2>📖 CONTOH JAWABAN SOAL ${no + 1}</h2>${soal().text}<div class="actions">
+    $('example').innerHTML = `<h2>📖 CONTOH JAWABAN SOAL ${no + 1}</h2>${soal().arti}<div class="actions">
       <button class="btn btn-sm btn-secondary" onclick="showExample(${demo})">↺ Putar lagi</button>
       <button class="btn btn-sm btn-primary" onclick="myTurn()">✏️ Kembali mencoba</button></div>`;
   }
 }
+// Kartu materi: cerita sehari-hari + perbandingan blok
+const mini = list => list.map(b => `<div class="block b-${b.t}"><div class="head">${NAMES[b.t]}${b.t === 'rep' ? ` ${b.n} kali` : ''}</div>${b.body ? `<div class="kids">${mini(b.body)}</div>` : ''}</div>`).join('');
+function renderMateri() {
+  const l = level(), kolom = c => c ? `<div class="mini">${mini(parse(c))}</div>` : '';
+  $('materiIsi').innerHTML = `${kolom(l.kiri)}${l.kiri && l.kanan ? `<b class="vs">${l.id === 'd' ? 'beda dengan' : '= sama dengan'}</b>` : ''}${kolom(l.kanan)}<div class="kata"><p>🏡 ${l.cerita}</p><p>🤖 ${l.arti}</p></div>`;
+}
+// Soal berikutnya yang belum dicentang; kalau materi ini habis, lanjut ke materi berikutnya
+function lanjutKe() {
+  const S = level().soal;
+  for (let i = 1; i < S.length; i++) { const n = (no + i) % S.length; if (!done[S[n].k]) return [lv, n]; }
+  return lv < LEVELS.length - 1 ? [lv + 1, 0] : null;
+}
+function bukaMateri(i) { openSoal(i, Math.max(0, LEVELS[i].soal.findIndex(s => !done[s.k]))); $('materi').open = true; }
+function lanjut() { const [l, n] = lanjutKe(); if (l !== lv) bukaMateri(l); else openSoal(l, n); }
 // Ubah kode singkat menjadi susunan blok
 function parse(code) {
   let i = 0;
@@ -491,8 +683,13 @@ function openSoal(l, n) {
   stop();
   clearTimeout(demoTimer);
   demo = null;
-  lv = l; no = n; program = []; active = null;
+  lv = l; no = n; active = null; tebakan = null;
+  program = parse(soal().tebak ? soal().code : soal().mulai || '');
   renderHead();
+  renderMateri();
+  if (n) $('materi').open = false;          // kartu materi terbuka di awal, lalu menutup supaya papan lega
+
+  $('palette').classList.toggle('mati', !!soal().tebak);
   $('palette').innerHTML = level().blocks.map(t => `<div class="block b-${t}" draggable="true" data-new="${t}"><div class="head">${NAMES[t]}</div></div>`).join('');
   renderProgram();
   resetBoard();
@@ -507,15 +704,17 @@ function toggleReset() {
 }
 function resetAll() {
   if ($('pin').value !== '9380') { $('pin').value = ''; $('pin').placeholder = 'PIN salah'; return; }
-  done = done.script ? { script: 1 } : {};          // pilihan tampilan script tetap
-  try { localStorage.setItem(LS_KEY, JSON.stringify(done)); } catch (e) {}
+  done = { script: done.script, pelan: done.pelan };          // pilihan tampilan tetap
+  simpan();
   toggleReset();
-  openSoal(0, 0);
+  bukaMateri(0);
   say('🔄 Sudah kembali ke nol', 'good');
 }
 
 showCode();
-openSoal(0, 0);
+showPelan();
+// Buka materi pertama yang belum selesai
+bukaMateri(Math.max(0, LEVELS.findIndex(l => l.id !== 'z' && l.soal.some(s => !done[s.k]))));
 </script>
 </body>
 </html>

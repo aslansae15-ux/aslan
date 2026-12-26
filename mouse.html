@@ -922,6 +922,21 @@ const SOAL = HARI.map((D, k) => {
   const lalu = biasa.filter(x => x < h), kemarin = lalu.at(-1), lama = lalu[(h * 5) % lalu.length] === kemarin ? lalu[0] : lalu[(h * 5) % lalu.length];
   return [soalJadi(kemarin, 2 + h % 5, '🔁 Ulangan'), soalJadi(lama, 1 + h % 4, '🔁 Ulangan'), ...baru];
 });
+// Mulai hari 20, dua soal terakhir selalu latihan scroll: dari yang dekat sampai yang panjang
+const GULIR = [
+  [['Kolam dangkal', 'Gulir turun, klik jangkarnya.', jauhkan('laut', '⚓', 1, 1500)], ['Lift pendek', 'Berhenti di 1 lantai.', lift(8, 1)]],
+  [['Terjun payung', 'Gulir ke ATAS, klik parasutnya.', jauhkan('langit', '🪂', 1, 1700, true)], ['Lift kantor', 'Berhenti di 2 lantai.', lift(10, 2)]],
+  [['Gali koin', 'Gulir turun, klik 2 koin.', jauhkan('gua', '🪙', 2, 2400)], ['Kelinci di menara', 'Temukan 2 kelinci.', menara(8, '🐰', 2, '👩 👨 🪴 📺 🛋️')]],
+  [['Kunci tenggelam', 'Temukan 3 kunci tua.', jauhkan('laut', '🗝️', 3, 3200)], ['Lift sekolah', 'Berhenti di 3 lantai.', lift(15, 3)]],
+  [['Kejar kupu-kupu', 'Gulir ke ATAS, klik 3 kupu-kupu.', jauhkan('langit', '🦋', 3, 3600, true)], ['Pesan jus', 'Gulir kotak putihnya, klik yang diminta.', kotakDalam(['🍹 Jus', '🥭', '🍎 Apel,🍊 Jeruk,🍓 Stroberi,🍉 Semangka,🥭 Mangga,🍇 Anggur'])]],
+  [['Guci kuno', 'Gali dan temukan 4 guci.', jauhkan('gua', '🏺', 4, 4400)], ['Penjaga gedung', 'Temukan 3 polisi.', menara(12, '👮', 3, '👩 👨 👵 🧒 🪴')]],
+  [['Lift rumah sakit', 'Berhenti di 4 lantai.', lift(24, 4)], ['Dua daftar', 'Gulir halaman, lalu gulir kotaknya.', kotakDalam(['🐾 Hewan', '🐧', '🐘 Gajah,🐼 Panda,🦁 Singa,🐸 Katak,🐧 Pinguin,🦊 Rubah'], ['🍽️ Makanan', '🍦', '🍚 Nasi,🍜 Mi,🍲 Sup,🍗 Ayam,🍰 Kue,🍦 Es'])]],
+  [['Laut dalam', 'Temukan 5 lobster.', jauhkan('laut', '🦞', 5, 5600)], ['Topi yang hilang', 'Benda lain mirip. Temukan 4 topi.', menara(16, '🎩', 4, '👒 🧢 👑 🎓')]],
+  [['Ke luar angkasa', 'Gulir ke ATAS, klik 5 astronaut.', jauhkan('langit', '🧑‍🚀', 5, 6200, true)], ['Lift menara', 'Berhenti di 5 lantai.', lift(36, 5)]],
+  [['Gua terdalam', 'Temukan 5 mahkota.', jauhkan('gua', '👑', 5, 6800)], ['Kucing hitam', 'Menara tinggi: temukan 5 kucing hitam.', menara(22, '🐈‍⬛', 5, '🐕 🐩 🐇 🦝')]],
+  [['Penyelam juara', 'Laut terpanjang: temukan 6 anjing laut.', jauhkan('laut', '🦭', 6, 8000)], ['Juara lift', 'Gedung 60 lantai, berhenti 6 kali.', lift(60, 6)]],
+];
+GULIR.forEach((g, i) => g.forEach(([t, tugas, main]) => SOAL[19 + i].push({ t, tugas, main, need: tugas.startsWith('Berhenti') || t === 'Juara lift' ? 'w' : 'l w', jari: T_RODA, tip: 'Putar roda pelan. Sudah dekat? Satu klik roda saja.', tag: '🖱️ Latihan scroll' })));
 
 /* ════════ CONTOH: panah kuning mengerjakan soal yang sama ════════ */
 const HENTI = {};
@@ -1005,7 +1020,8 @@ function win() {
 const lulus = (h) => SOAL[h - 1].every((_, i) => data[`${h}-${i}`]);
 // Soal berikutnya yang belum dicentang di hari ini; kalau habis, pindah ke hari berikutnya
 function lanjutKe() {
-  for (let i = 1; i < 10; i++) { const n = (no + i) % 10; if (!data[`${hr}-${n}`]) return [hr, n]; }
+  const N = SOAL[hr - 1].length;
+  for (let i = 1; i < N; i++) { const n = (no + i) % N; if (!data[`${hr}-${n}`]) return [hr, n]; }
   if (hr === 30) return null;
   const n = SOAL[hr].findIndex((_, i) => !data[`${hr + 1}-${i}`]); return [hr + 1, Math.max(0, n)];
 }
