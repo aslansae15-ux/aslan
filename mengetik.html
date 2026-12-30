@@ -202,6 +202,83 @@ th { font-weight: 800; color: var(--ink-3); font-size: 12px; }
   .task { flex-wrap: wrap; }
   .task > .btn { width: 100%; }
 }
+
+/* ── Word ── */
+.w-grid { display: grid; grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); gap: 16px; align-items: start; }
+body.kerja-mode .shell { max-width: 1320px; }
+.w-kiri { display: flex; flex-direction: column; gap: 12px; padding: 18px; }
+.w-kiri h3 { font-family: var(--font-display); font-size: 20px; font-weight: 600; line-height: 1.25; }
+.w-kiri p, .w-kiri li { font-size: 15px; line-height: 1.5; color: var(--ink-2); }
+.w-kiri ol, .w-kiri ul { padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
+.w-label { font-size: 13px; font-weight: 800; color: var(--ink-3); }
+.w-perintah { font-size: 17px !important; font-weight: 700; color: var(--ink) !important; }
+.w-target { padding: 10px 14px; border-radius: var(--r-sm); background: var(--surface-2); border: 1px solid var(--line); font-size: 16px; font-weight: 600; line-height: 1.6; white-space: pre-wrap; user-select: none; -webkit-user-select: none; }
+.w-ceklis { list-style: none; padding: 0 !important; }
+.w-ceklis li { display: flex; gap: 8px; font-weight: 700; }
+.w-ceklis li::before { content: '○'; color: var(--ink-4); }
+.w-ceklis li.ok { color: var(--brand-700); }
+.w-ceklis li.ok::before { content: '✓'; color: var(--brand-600); }
+.w-aksi { display: flex; flex-wrap: wrap; gap: 8px; position: sticky; bottom: 0; padding: 8px 0 4px; background: var(--surface); }
+.w-aksi .btn-primary { flex: 1 1 100%; }
+.w-aksi .btn { flex-grow: 1; }
+.w-kabar { padding: 10px 14px; border-radius: var(--r-sm); font-size: 15px; font-weight: 700; line-height: 1.45; background: var(--gold-soft); color: var(--gold-ink); }
+.w-kabar.ok { background: var(--brand-50); color: var(--brand-800); }
+.w-soalbar { display: flex; gap: 6px; }
+.w-soalbar button { min-width: 34px; height: 34px; padding: 0 8px; border-radius: 10px; border: 1.5px solid var(--line-strong); background: var(--surface); font-weight: 800; font-size: 14px; color: var(--ink-2); }
+.w-soalbar button.ok { background: var(--brand-100); border-color: var(--brand-200); color: var(--brand-800); }
+.w-soalbar button.kini { background: var(--gold); border-color: var(--gold); color: var(--ink); }
+.w-kenal { display: flex; gap: 12px; align-items: center; }
+.w-kenal .w-ikon { flex-shrink: 0; }
+.w-kenal b { font-size: 15px; } .w-kenal kbd { margin-left: 6px; }
+.w-kenal span.g { display: block; font-size: 14px; line-height: 1.4; color: var(--ink-2); }
+.w-kiri kbd { padding: 1px 7px; border: 1px solid var(--line-strong); border-bottom-width: 2px; border-radius: 6px; background: var(--surface); font: 700 12px var(--font-ui); white-space: nowrap; }
+.w-ikon { width: 46px; height: 40px; display: grid; place-items: center; border-radius: 10px; background: var(--surface-3); border: 1px solid var(--line-strong); font-size: 18px; font-weight: 700; color: var(--ink); }
+.w-ikon.kbd-ikon { border-bottom-width: 4px; background: var(--surface); }
+.w-demo { border: 1px solid var(--line); border-radius: var(--r-sm); overflow: hidden; }
+.w-demo .kertas { min-height: 96px; padding: 12px 16px; border: 0; box-shadow: none; zoom: 1.15; overflow: hidden; }
+.w-demo-kaki { display: flex; align-items: center; gap: 10px; min-height: 54px; padding: 6px 12px; background: var(--surface-2); border-top: 1px solid var(--line); font-size: 14px; font-weight: 700; }
+.w-demo-kaki .w-ikon { width: 40px; height: 36px; font-size: 16px; background: var(--gold); border-color: var(--gold); }
+.w-kanan { border-radius: var(--r-lg); background: var(--surface-3); border: 1.5px solid var(--line-strong); overflow: hidden; }
+.w-alat { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-height: 74px; padding: 6px 10px; background: var(--surface); border-bottom: 1.5px solid var(--line-strong); }
+.w-alat .klp { display: flex; gap: 2px; padding-right: 6px; margin-right: 2px; border-right: 1px solid var(--line); }
+.w-alat .klp:last-of-type { border-right: 0; }
+.w-tbl { min-width: 60px; height: 60px; padding: 4px 6px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; border-radius: 10px; border: 1.5px solid transparent; background: none; color: var(--ink); }
+.w-tbl .i { height: 28px; display: grid; place-items: center; font-size: 20px; font-weight: 600; }
+.w-tbl .n { font-size: 12px; font-weight: 700; color: var(--ink-2); }
+.w-tbl:hover { background: var(--surface-3); }
+.w-tbl.nyala { background: var(--brand-100); border-color: var(--brand-400); }
+.w-tbl.baru { border-color: var(--gold); background: var(--gold-soft); }
+.w-tbl.baru.nyala { background: var(--brand-100); }
+.w-tbl:disabled { opacity: .4; }
+.w-alat-kosong { padding: 0 8px; font-size: 14px; font-weight: 700; color: var(--ink-2); }
+.w-warna { display: flex; gap: 6px; padding: 8px 12px; background: var(--surface); border-bottom: 1.5px solid var(--line-strong); }
+.w-warna button { display: flex; align-items: center; gap: 6px; padding: 6px 12px 6px 8px; border-radius: var(--r-full); border: 1.5px solid var(--line-strong); background: var(--surface); font-size: 14px; font-weight: 700; color: var(--ink); }
+.w-warna i { width: 18px; height: 18px; border-radius: 50%; }
+.w-a { text-decoration-color: #d42a1e; text-decoration-thickness: 4px; text-underline-offset: 3px; }
+.w-rata, .w-daftar { display: flex; flex-direction: column; gap: 4px; width: 22px; }
+.w-rata.t { align-items: center; }
+.w-rata i { height: 3px; width: 22px; background: currentColor; border-radius: 2px; }
+.w-rata i:nth-child(2) { width: 12px; }
+.w-daftar i { height: 3px; margin-left: 8px; background: currentColor; border-radius: 2px; position: relative; }
+.w-daftar i::before { content: ''; position: absolute; left: -8px; top: -.5px; width: 4px; height: 4px; border-radius: 50%; background: currentColor; }
+.w-meja { padding: 20px; max-height: calc(100vh - 190px); overflow-y: auto; }
+.w-meja > .kertas { max-width: 760px; margin: 0 auto; }
+/* Ukuran asli dibiarkan (font size 2/3/5/6), kertasnya yang diperbesar. */
+.kertas { zoom: 1.4; min-height: 330px; padding: 28px 34px; background: #fff; color: #13261c; border: 1px solid var(--line); box-shadow: var(--shadow-md); font-family: 'Liberation Sans', Arial, Helvetica, sans-serif; font-size: 16px; font-weight: 400; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; text-align: left; caret-color: #0c8a4b; }
+.kertas:focus { outline: 2px solid var(--brand-400); outline-offset: 0; }
+.kertas p, .kertas li { margin: 0; font-size: 16px; line-height: 1.5; color: inherit; font-weight: 400; }
+.kertas ul { margin: 0; padding-left: 24px; display: block; list-style: disc; }
+.kertas b, .kertas strong { font-weight: 700; }
+.kertas ::selection { background: #9cc3ff; }
+.kertas .blok { background: #9cc3ff; }
+.kertas .kursor { display: inline-block; width: 0; border-left: 2px solid #0c8a4b; height: 1.15em; vertical-align: text-bottom; animation: kedip 1s steps(2) infinite; }
+@keyframes kedip { 50% { opacity: 0; } }
+.w-pita { padding: 10px 14px; background: var(--gold); color: var(--ink); font-size: 15px; font-weight: 800; text-align: center; }
+.w-karya { display: flex; align-items: center; gap: 8px; }
+.w-karya button:first-child { flex: 1; text-align: left; font-weight: 700; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface-2); overflow-wrap: anywhere; }
+@media (max-width: 1340px) { .w-tbl { min-width: 50px; padding: 4px 3px; } .w-tbl .n { font-size: 11px; } .w-alat { padding: 6px; } .w-alat .klp { gap: 0; padding-right: 3px; margin-right: 0; } .w-grid { grid-template-columns: 330px minmax(0, 1fr); } }
+@media (max-width: 1000px) { .w-grid { grid-template-columns: 1fr; } }
+@media (max-height: 800px) { .w-kiri { padding: 14px; gap: 9px; } .w-kiri p, .w-kiri li { font-size: 14px; } .w-target { font-size: 15px; padding: 8px 12px; } .w-meja { padding: 12px; max-height: calc(100vh - 160px); } }
 </style>
 </head>
 <body class="with-nav">
@@ -252,7 +329,7 @@ th { font-weight: 800; color: var(--ink-3); font-size: 12px; }
         <div class="section-head"><h2 class="section-title">Belum selesai sebelumnya</h2></div>
         <div class="task-list two" id="lateList"></div>
       </div>
-      <div class="info-card">💡 <span>Latihan mengetik memakai <b>keyboard komputer</b> (PC atau laptop). Setiap level berisi 5 soal. Satu soal lulus kalau ketepatannya 90% ke atas.</span></div>
+      <div class="info-card">💡 <span>Latihan mengetik memakai <b>keyboard komputer</b> (PC atau laptop). Setiap level berisi 5 soal. Satu soal lulus kalau ketepatannya 90% ke atas. Mulai Hari 6 ada juga <b>sesi Word</b>.</span></div>
     </section>
 
     <!-- LATIHAN -->
@@ -361,13 +438,31 @@ th { font-weight: 800; color: var(--ink-3); font-size: 12px; }
         </div>
       </details>
 
+      <details>
+        <summary>📄 Word — hari 6–21</summary>
+        <div>
+          <p>Setelah soal mengetik, lanjut satu sesi Word. Tulisannya hanya memakai huruf yang sudah dipelajari, jadi jari berlatih sekaligus mengenal tombolnya.</p>
+          <h4>Cara menemaninya</h4>
+          <ul>
+            <li>Tanya dulu: "Menurutmu tombol ini untuk apa?" Baru buka penjelasannya.</li>
+            <li>Biarkan dia mencoba di kertas sebelum mengerjakan soal. Salah pencet tidak apa-apa.</li>
+            <li>Setelah sesi selesai, minta dia mengulang hal yang sama di LibreOffice Writer.</li>
+            <li>Kalau dia cepat selesai, beri tantangan di Kertas Bebas: undangan, daftar belanja, atau poster kamar.</li>
+            <li>Kalau ketepatan mengetiknya turun di bawah 90%, ulangi level hurufnya dulu.</li>
+          </ul>
+          <h4>Tanda sudah paham</h4>
+          <p>Dia bisa menjelaskan kegunaan tombol dengan kata-katanya sendiri, dan memakai Urungkan sendiri saat salah.</p>
+        </div>
+      </details>
+
       <div class="card">
         <h3>⏱️ Contoh sesi harian</h3>
         <div class="table-wrap"><table>
           <tr><th>Urutan</th><th>Kegiatan</th></tr>
           <tr><td>1</td><td>Cek posisi duduk, cari F dan J tanpa melihat</td></tr>
           <tr><td>2</td><td>Kerjakan "Soal hari ini" di tab Tugas</td></tr>
-          <tr><td>3</td><td>Kerjakan tugas tambahan dari Ayah/Bunda, kalau ada</td></tr>
+          <tr><td>3</td><td>Mulai Hari 6: kerjakan sesi Word di hari yang sama</td></tr>
+          <tr><td>4</td><td>Kerjakan tugas tambahan dari Ayah/Bunda, kalau ada</td></tr>
         </table></div>
       </div>
 
@@ -481,6 +576,33 @@ th { font-weight: 800; color: var(--ink-3); font-size: 12px; }
       <div class="kbd" id="playKbd"></div>
     </section>
 
+    <!-- WORD: daftar sesi -->
+    <section class="view" id="view-word" hidden>
+      <div class="section-head"><h2 class="section-title">Belajar Word</h2><span class="section-meta">1 sesi per hari, mulai Hari 6</span></div>
+      <div class="info-card">💡 <span>Setiap sesi mengenalkan tombol baru, lalu 5 soal. Tulisannya memakai <b>huruf yang sudah dipelajari</b> sampai hari itu.</span></div>
+      <div class="task-list two" id="wordBebas"></div>
+      <div class="level-grid" id="wordList"></div>
+    </section>
+
+    <!-- WORD: kertas -->
+    <section class="view" id="view-kerja" hidden>
+      <div class="play-bar">
+        <button class="icon-btn" onclick="tutupWord()" aria-label="Keluar dari Word">✕</button>
+        <div class="play-title"><b id="wJudul"></b><span id="wSub"></span></div>
+        <div class="w-soalbar" id="wSoalbar"></div>
+      </div>
+      <div class="w-grid">
+        <div class="card w-kiri" id="wKiri"></div>
+        <div class="w-kanan">
+          <div class="w-alat" id="wAlat" role="toolbar" aria-label="Tombol Word"></div>
+          <div class="w-warna" id="wWarna" hidden></div>
+          <div class="w-pita" id="wPita" hidden></div>
+          <div class="w-meja"><div class="kertas" id="wKertas" contenteditable="true" spellcheck="false" autocorrect="off" role="textbox" aria-multiline="true" aria-label="Kertas"></div>
+            <div class="kertas" id="wContoh" hidden></div></div>
+        </div>
+      </div>
+    </section>
+
     <!-- HASIL -->
     <section class="view" id="view-hasil" hidden>
       <div class="card result-card">
@@ -505,6 +627,7 @@ th { font-weight: 800; color: var(--ink-3); font-size: 12px; }
   <a class="nav-item" href="index.html"><span class="nav-icon">🏠</span><span class="nav-label">Beranda</span></a>
   <button class="nav-item" data-tab="tugas" onclick="go('tugas')"><span class="nav-icon">✅</span><span class="nav-label">Tugas</span></button>
   <button class="nav-item" data-tab="latihan" onclick="go('latihan')"><span class="nav-icon">⌨️</span><span class="nav-label">Latihan</span></button>
+  <button class="nav-item" data-tab="word" onclick="go('word')"><span class="nav-icon">📄</span><span class="nav-label">Word</span></button>
   <button class="nav-item" data-tab="panduan" onclick="go('panduan')"><span class="nav-icon">📘</span><span class="nav-label">Panduan</span></button>
   <button class="nav-item" data-tab="ortu" onclick="go('ortu')"><span class="nav-icon">🔐</span><span class="nav-label">Orang Tua</span></button>
 </nav>
@@ -519,6 +642,19 @@ th { font-weight: 800; color: var(--ink-3); font-size: 12px; }
     <div class="pin-hint" id="pinHint"></div>
     <div class="pin-pad" id="pinPad"></div>
     <button class="btn btn-ghost btn-block" onclick="closeOverlay('pinOverlay')">Batal</button>
+  </div>
+</div>
+
+<div class="overlay" id="simpanOverlay">
+  <div class="modal">
+    <div class="sheet-handle"></div>
+    <h2 class="modal-title">💾 Simpan</h2>
+    <p class="modal-sub">Beri nama yang jelas supaya mudah dicari lagi.</p>
+    <input class="input" id="inNama" maxlength="40" autocomplete="off" spellcheck="false" aria-label="Nama berkas" placeholder="Nama berkas">
+    <div class="form-actions">
+      <button class="btn btn-ghost" onclick="batalSimpan()">Batal</button>
+      <button class="btn btn-primary" onclick="simpanOk()">Simpan</button>
+    </div>
   </div>
 </div>
 
@@ -599,9 +735,248 @@ const LESSONS = [
   L('kode', 5, 'Baris kode pertama', 'print("Hai")', 'Ini sudah kode sungguhan! Salin persis, termasuk tandanya.',
     () => lines(['<h1>Halo</h1>', 'print("Halo dunia")', 'let skor = 10;', '<p>Aku bisa coding</p>', 'nama = "Aslan"', 'if (a > 5) { b = 1; }', 'color: blue;'], 4)),
 ];
-// Program 21 hari: hari 1–5 dua level (10 soal pendek), hari 6–21 satu level (5 soal).
-const PLAN = [...[0, 1, 2, 3, 4].map(d => LESSONS.slice(d * 2, d * 2 + 2)), ...LESSONS.slice(10).map(l => [l])];
-const byId = Object.fromEntries(LESSONS.map(l => [l.id, l]));
+/* ════════ WORD: ISI SESI ════════
+   Satu sesi per hari, Hari 6–21. Tulisan hanya memakai huruf yang sudah dipelajari sampai hari itu.
+   Cara menulis kertas: satu baris = satu string. "^" di depan = rata tengah, "•" di depan = daftar,
+   ‹b:kata› = tebal, ‹s5:…› ‹s6:…› = lebih besar 1 dan 2 kali, ‹merah:…› = warna, digabung dengan "+".
+   a = isi awal, j = harus jadi, c = perintah, l = langkah contoh (kalau kosong dibuat otomatis),
+   pakai = tombol yang wajib dicoba, simpan = nama berkas, aturan = karya bebas.                    */
+const WARNA = { hitam: '#13261c', merah: '#d42a1e', oranye: '#d96400', hijau: '#0c8a4b', biru: '#1a56d6', ungu: '#7a35c9' };
+const TOMBOL = {
+  enter:   { i: '↵', n: 'Enter', kbd: 1, g: 'Pindah ke baris baru.' },
+  hapus:   { i: '⌫', n: 'Backspace', kbd: 1, g: 'Menghapus satu huruf di kiri kursor.' },
+  panah:   { i: '←→', n: 'Panah', kbd: 1, g: 'Menggeser kursor tanpa mengubah tulisan.' },
+  shift:   { i: '⇧', n: 'Shift', kbd: 1, g: 'Ditahan sambil menekan huruf supaya jadi huruf besar.' },
+  urung:   { i: '↶', n: 'Urungkan', p: 'Ctrl + Z', g: 'Membatalkan yang baru saja dilakukan. Salah pun tidak apa-apa.' },
+  ulangi:  { i: '↷', n: 'Ulangi', p: 'Ctrl + Y', g: 'Mengembalikan yang tadi dibatalkan.' },
+  kecil:   { i: 'A−', n: 'Kecilkan', p: 'Ctrl + [', g: 'Membuat tulisan lebih kecil.' },
+  besar:   { i: 'A+', n: 'Besarkan', p: 'Ctrl + ]', g: 'Membuat tulisan lebih besar.' },
+  tebal:   { i: '<b>B</b>', n: 'Tebal', p: 'Ctrl + B', g: 'Membuat tulisan tebal supaya menonjol.' },
+  warna:   { i: '<u class="w-a">A</u>', n: 'Warna', g: 'Mengganti warna tulisan.' },
+  kiri:    { i: '<span class="w-rata"><i></i><i></i><i></i></span>', n: 'Kiri', p: 'Ctrl + L', g: 'Tulisan menempel di sisi kiri kertas.' },
+  tengah:  { i: '<span class="w-rata t"><i></i><i></i><i></i></span>', n: 'Tengah', p: 'Ctrl + E', g: 'Tulisan berada di tengah kertas.' },
+  daftar:  { i: '<span class="w-daftar"><i></i><i></i><i></i></span>', n: 'Daftar', g: 'Memberi titik di depan setiap baris.' },
+  salin:   { i: '📋', n: 'Salin', p: 'Ctrl + C', g: 'Mengingat tulisan yang diblok. Tulisannya tetap di tempat.' },
+  tempel:  { i: '📌', n: 'Tempel', p: 'Ctrl + V', g: 'Mengeluarkan tulisan yang tadi disalin, di tempat kursor.' },
+  simpan:  { i: '💾', n: 'Simpan', p: 'Ctrl + S', g: 'Menyimpan pekerjaan dengan nama supaya bisa dibuka lagi.' },
+};
+const BARIS_TOMBOL = [['urung', 'ulangi'], ['kecil', 'besar', 'tebal', 'warna'], ['kiri', 'tengah', 'daftar'], ['salin', 'tempel'], ['simpan']];
+
+const WORD = [
+  { id: 'w_enter', hari: 6, name: 'Enter dan Backspace', baru: ['enter', 'hapus', 'panah'],
+    kapan: 'Garis kecil yang berkedip namanya kursor. Huruf yang kamu ketik selalu muncul di tempat kursor.',
+    cara: ['Klik di tulisan untuk memindahkan kursor.', 'Tekan Enter untuk memotong baris.', 'Tekan Backspace untuk menghapus huruf di kiri kursor.'],
+    demo: [['kuda lari |sapi tidur', 'Klik di depan kata sapi'], ['kuda lari\n|sapi tidur', 'Tekan Enter', 'enter'], ['kuda lar|\nsapi tidur', 'Backspace menghapus ke kiri', 'hapus']],
+    coba: ['kuda lari sapi tidur'],
+    asli: 'Buka LibreOffice Writer dari menu. Ketik dua baris dengan Enter, lalu hapus satu kata dengan Backspace.',
+    soal: [
+      { c: 'Ketik dua baris ini. Pindah baris dengan Enter.', j: ['kita suka roti', 'roti itu gurih'] },
+      { c: 'Dua kalimat ini menempel. Pisahkan jadi dua baris.', a: ['kuda lari sapi tidur'], j: ['kuda lari', 'sapi tidur'], l: ['Klik tepat di depan huruf s pada kata sapi.', 'Tekan Enter sekali.'] },
+      { c: 'Ada huruf yang berlebih. Hapus dengan Backspace.', a: ['aku sukka kopii'], j: ['aku suka kopi'], l: ['Klik di belakang huruf k yang dobel pada sukka, tekan Backspace sekali.', 'Klik di ujung baris, tekan Backspace sekali.'] },
+      { c: 'Satu kata hilang di tengah. Sisipkan tanpa mengetik ulang semuanya.', a: ['ayah roti'], j: ['ayah suka roti'], l: ['Klik tepat di depan huruf r pada kata roti.', 'Ketik suka, lalu spasi.'] },
+      { c: 'Tahukah kamu? Enam huruf kiri atas keyboard dipakai jadi nama susunannya.', j: ['apa itu qwerty', 'qwerty itu deret huruf', 'jari kita siap'] },
+    ] },
+  { id: 'w_tebal', hari: 7, name: 'Tebal', baru: ['tebal'],
+    kapan: 'Untuk judul dan kata penting. Kalau semuanya tebal, tidak ada lagi yang menonjol.',
+    cara: ['Blok dulu katanya: klik dua kali sampai biru.', 'Tekan B Tebal.', 'Mau satu baris? Klik tiga kali.', 'Tekan B sekali lagi kalau ingin tebalnya hilang.'],
+    demo: [['kita suka roti', 'Arahkan mouse ke kata roti'], ['kita suka ‹x:roti›', 'Klik dua kali: kata jadi biru'], ['kita suka ‹b+x:roti›', 'Tekan B Tebal', 'tebal'], ['kita suka ‹b:roti›', 'Klik di tempat lain. Selesai']],
+    coba: ['kita suka roti', 'ayah suka kopi'],
+    asli: 'Di LibreOffice Writer, cari tombol B di atas kertas. Gunanya sama.',
+    soal: [
+      { c: 'Tebalkan kata roti.', a: ['kita suka roti'], j: ['kita suka ‹b:roti›'] },
+      { c: 'Ketik dulu, baru tebalkan kata putih.', j: ['sapi ‹b:putih› itu lari'] },
+      { c: 'Aduh, semuanya tebal. Sisakan hanya kata kopi yang tebal.', a: ['‹b:ayah suka kopi pahit›'], j: ['ayah suka ‹b:kopi› pahit'], l: ['Klik tiga kali di baris itu sampai semua biru, lalu tekan B Tebal. Semua tebalnya hilang.', 'Klik dua kali kata kopi, lalu tekan B Tebal.'] },
+      { c: 'Buat judul. Baris paling atas saja yang tebal.', j: ['‹b:alat sekolah›', 'tas', 'kertas', 'pita'] },
+      { c: 'Tebalkan keterangan waktu di awal setiap baris.', j: ['‹b:pagi› aku lari', '‹b:sore› aku tidur', '‹b:tiap hari› aku rapi'] },
+    ] },
+  { id: 'w_urung', hari: 8, name: 'Urungkan dan Ulangi', baru: ['urung', 'ulangi'],
+    kapan: 'Dipakai setiap kali salah pencet. Karena ada Urungkan, kamu bebas mencoba apa saja.',
+    cara: ['Salah? Tekan ↶ Urungkan. Bisa ditekan berkali-kali.', 'Ternyata tadi sudah benar? Tekan ↷ Ulangi.'],
+    demo: [['mama masak ‹x:mie›', 'Kata mie terblok'], ['mama masak |', 'Terhapus!', 'hapus'], ['mama masak ‹x:mie›', 'Urungkan: kembali lagi', 'urung'], ['mama masak |', 'Ulangi: terhapus lagi', 'ulangi']],
+    coba: ['mama masak mie', 'mie itu gurih'],
+    asli: 'Di LibreOffice Writer, ketik satu kata, tekan Ctrl + Z, lalu Ctrl + Y.',
+    soal: [
+      { c: 'Hapus satu kata, lalu kembalikan dengan Urungkan. Jangan diketik ulang.', a: ['mama masak mie'], j: ['mama masak mie'], pakai: ['hapus', 'urung'], l: ['Klik dua kali kata mie, lalu tekan Backspace.', 'Tekan ↶ Urungkan sampai kata mie muncul lagi.'] },
+      { c: 'Ketik, tebalkan kata ramai, lalu batalkan tebalnya dengan Urungkan.', j: ['malam itu ramai'], pakai: ['tebal', 'urung'], l: ['Ketik tulisannya.', 'Klik dua kali kata ramai, tekan B Tebal.', 'Tekan ↶ Urungkan sekali.'] },
+      { c: 'Tebalkan kata video, tekan Urungkan, lalu Ulangi supaya tebal lagi.', a: ['mama suka video itu'], j: ['mama suka ‹b:video› itu'], pakai: ['urung', 'ulangi'], l: ['Klik dua kali kata video, tekan B Tebal.', 'Tekan ↶ Urungkan. Tebalnya hilang.', 'Tekan ↷ Ulangi. Tebalnya kembali.'] },
+      { c: 'Ulangan tombol Tebal: tebalkan kata merah saja.', j: ['vas ‹b:merah›', 'meja lama', 'lampu ‹b:merah›'] },
+      { c: 'Tebalkan kata museum dan mumi.', j: ['aku memotret di ‹b:museum›', 'aku melihat ‹b:mumi›', 'videoku sudah siap'] },
+    ] },
+  { id: 'w_ukuran', hari: 9, name: 'Ukuran huruf', baru: ['besar', 'kecil'],
+    kapan: 'Judul dibuat besar supaya terbaca dari jauh. Isinya cukup ukuran biasa.',
+    cara: ['Blok dulu tulisannya.', 'Tekan A+ untuk membesarkan. Tekan lagi kalau kurang besar.', 'Tekan A− kalau terlalu besar.'],
+    demo: [['kebun binatang', 'Tulisan ukuran biasa'], ['‹x:kebun binatang›', 'Klik tiga kali: satu baris biru'], ['‹s5+x:kebun binatang›', 'Tekan A+ sekali', 'besar'], ['‹s6:kebun binatang›', 'Tekan A+ sekali lagi', 'besar']],
+    coba: ['kebun binatang', 'aku melihat unta'],
+    asli: 'Di LibreOffice Writer, ukuran huruf berupa angka, misalnya 12. Blok tulisan, lalu pilih angka 24.',
+    soal: [
+      { c: 'Besarkan judulnya 1 kali.', a: ['kebun binatang', 'aku melihat unta'], j: ['‹s5:kebun binatang›', 'aku melihat unta'] },
+      { c: 'Ketik, lalu besarkan kata besar 1 kali dan kecilkan kata mini 1 kali.', j: ['balon ‹s5:besar›', 'balon ‹s2:mini›'] },
+      { c: 'Judul ini terlalu besar. Kembalikan ke ukuran biasa.', a: ['‹s6:nama nama buah›', 'nanas', 'jambu'], j: ['nama nama buah', 'nanas', 'jambu'] },
+      { c: 'Buat halaman buku harian. Besarkan judulnya 2 kali.', j: ['‹s6:buku harian›', 'hari ini aku bangun pagi', 'aku minum susu'] },
+      { c: 'Gabungkan dua tombol: judul tebal dan besar 2 kali.', j: ['‹b+s6:pintu kamar›', 'ketuk dulu sebelum masuk'] },
+    ] },
+  { id: 'w_warna', hari: 10, name: 'Warna huruf', baru: ['warna'],
+    kapan: 'Warna membantu orang menemukan kata penting. Pilih sedikit saja supaya tetap mudah dibaca.',
+    cara: ['Blok dulu katanya.', 'Tekan A Warna, lalu pilih warnanya.', 'Mau kembali seperti semula? Pilih hitam.'],
+    demo: [['apel ‹x:merah›', 'Blok kata merah'], ['apel ‹x:merah›', 'Tekan A Warna', 'warna'], ['apel ‹merah:merah›', 'Pilih merah. Selesai', 'warna']],
+    coba: ['apel merah, daun hijau'],
+    asli: 'Di LibreOffice Writer, tombol warna bergambar huruf A dengan garis berwarna di bawahnya. Panah kecilnya membuka pilihan warna.',
+    soal: [
+      { c: 'Beri warna merah pada kata merah.', a: ['aku punya apel merah'], j: ['aku punya apel ‹merah:merah›'] },
+      { c: 'Ketik, lalu warnai kata hijau dan biru sesuai namanya.', j: ['daun ‹hijau:hijau›, laut ‹biru:biru›'] },
+      { c: 'Terlalu ramai. Kembalikan semua jadi hitam, kecuali kata awas.', a: ['‹merah:awas›, ‹ungu:lantai› ‹oranye:licin›'], j: ['‹merah:awas›, lantai licin'] },
+      { c: 'Warnai satu baris penuh. Ingat, klik tiga kali untuk memblok satu baris.', j: ['‹merah:cabai merah›', '‹hijau:daun pandan›', '‹biru:langit cerah›'] },
+      { c: 'Judulnya oranye dan besar 1 kali.', j: ['‹oranye+s5:kucing kecil›', 'bulunya lembut, matanya ‹biru:biru›'] },
+    ] },
+  { id: 'w_rata', hari: 11, name: 'Tengah dan Kiri', baru: ['tengah', 'kiri'],
+    kapan: 'Judul dan undangan biasanya di tengah. Cerita dan surat di kiri supaya enak dibaca.',
+    cara: ['Klik di baris yang mau dipindah. Tidak perlu diblok.', 'Tekan Tengah atau Kiri.', 'Yang pindah selalu satu baris penuh, bukan satu kata.'],
+    demo: [['selamat |datang', 'Klik di barisnya'], ['^selamat |datang', 'Tekan Tengah', 'tengah'], ['selamat |datang', 'Tekan Kiri: kembali', 'kiri']],
+    coba: ['selamat datang', 'silakan masuk.'],
+    asli: 'Di LibreOffice Writer, ikonnya sama: garis-garis di tengah dan garis-garis di kiri.',
+    soal: [
+      { c: 'Pindahkan judul ke tengah.', a: ['taman kota', 'taman ini indah.'], j: ['^taman kota', 'taman ini indah.'] },
+      { c: 'Buat tulisan selamat datang: di tengah dan besar 2 kali.', j: ['^‹s6:selamat datang›'] },
+      { c: 'Cerita ini salah tempat. Judul tetap di tengah, isinya pindah ke kiri.', a: ['^kelinci', '^kelinci melompat.', '^ia makan wortel.'], j: ['^kelinci', 'kelinci melompat.', 'ia makan wortel.'] },
+      { c: 'Xilofon adalah alat musik pukul. Buat judulnya di tengah dan tebal.', j: ['^‹b:xilofon›', 'alat musik ini dipukul.', 'bunyinya nyaring.'] },
+      { c: 'Buat poster kecil. Semua baris di tengah.', j: ['^‹b+s6+merah:hari ini libur›', '^ayo bermain di taman.'] },
+    ] },
+  { id: 'w_karya1', hari: 12, name: 'Karya 1: papan dan kartu', baru: [],
+    kapan: 'Hari ini tidak ada tombol baru. Gabungkan semua yang sudah kamu bisa.',
+    cara: ['Ketik semua tulisan dulu sampai selesai.', 'Setelah itu baru dihias: tengah, besar, tebal, warna.', 'Salah pencet? Tekan ↶ Urungkan.'],
+    demo: [['menu lezat\nnasi/mie', 'Ketik semuanya dulu'], ['^menu lezat\nnasi/mie', 'Judul ke tengah', 'tengah'], ['^‹s6:menu lezat›\nnasi/mie', 'Besarkan', 'besar'], ['^‹b+s6:menu lezat›\nnasi/mie', 'Tebalkan', 'tebal']],
+    coba: ['menu lezat', 'nasi/mie'],
+    asli: 'Pilih satu karya hari ini dan buat lagi di LibreOffice Writer.',
+    soal: [
+      { c: 'Buat daftar menu warung. Tanda / artinya atau.', j: ['^‹b+s6:menu lezat›', 'nasi/mie', 'teh/susu'] },
+      { c: 'Buat papan untuk pintu kamarmu.', j: ['^‹b+s6+biru:kamar saya›', '^ketuk dulu, ya.'] },
+      { c: 'Poster ini berantakan. Perbaiki tulisan dan hiasannya.', a: ['kebun zebraa', '^‹b:zebra makn rumput.›'], j: ['^‹b:kebun zebra›', 'zebra makan rumput.'], l: ['Hapus huruf a yang berlebih di zebraa. Tambahkan a di makn supaya jadi makan.', 'Klik baris pertama, tekan Tengah. Klik tiga kali, tekan B Tebal.', 'Klik tiga kali baris kedua, tekan B Tebal supaya hilang, lalu tekan Kiri.'] },
+      { c: 'Buat kartu terima kasih untuk Ibu.', j: ['^‹s6+merah:terima kasih, ibu›', '^masakan ibu lezat.', '^‹b:aku sayang ibu.›'] },
+      { c: 'Buat undangan bermain untuk temanmu.', j: ['^‹b+s6+ungu:undangan›', 'ayo main di rumahku.', 'datang ‹b:pagi/sore›, ya.', 'jangan lupa bawa bola.'] },
+    ] },
+  { id: 'w_daftar', hari: 13, name: 'Daftar bertitik', baru: ['daftar'],
+    kapan: 'Untuk menulis banyak barang atau langkah. Lebih mudah dibaca daripada satu kalimat panjang.',
+    cara: ['Blok semua baris yang mau diberi titik.', 'Tekan Daftar.', 'Di dalam daftar, Enter membuat titik baru sendiri.', 'Tekan Daftar sekali lagi untuk menghilangkan titiknya.'],
+    demo: [['buku\npensil\nbotol', 'Tiga baris biasa'], ['‹x:buku›\n‹x:pensil›\n‹x:botol›', 'Blok ketiganya'], ['•buku\n•pensil\n•botol', 'Tekan Daftar', 'daftar']],
+    coba: ['buku', 'pensil', 'botol minum'],
+    asli: 'Di LibreOffice Writer, tombolnya bergambar tiga titik dengan garis di sampingnya.',
+    soal: [
+      { c: 'Ubah tiga baris ini menjadi daftar.', a: ['buku', 'pensil', 'botol minum'], j: ['•buku', '•pensil', '•botol minum'] },
+      { c: 'Judulnya biasa, isinya daftar.', j: ['isi tas sekolah', '•buku tulis', '•kotak pensil', '•bekal makan'] },
+      { c: 'Judul ini ikut jadi daftar. Hilangkan titik di judulnya saja.', a: ['•hewan peliharaan', '•kucing', '•ikan', '•kelinci'], j: ['hewan peliharaan', '•kucing', '•ikan', '•kelinci'] },
+      { c: 'Tulis langkahnya berurutan. Judulnya tebal.', j: ['‹b:cara menyiram bunga›', '•ambil ember', '•isi dengan air', '•siram pelan pelan'] },
+      { c: 'Gabungkan daftar dengan warna.', j: ['^‹b+s5:warna buah›', '•apel ‹merah:merah›', '•jeruk ‹oranye:oranye›', '•anggur ‹ungu:ungu›'] },
+    ] },
+  { id: 'w_salin', hari: 14, name: 'Salin dan Tempel', baru: ['salin', 'tempel', 'shift'],
+    kapan: 'Dipakai kalau tulisannya sama atau mirip. Komputer yang mengulang, bukan kamu. Hari ini kamu juga mulai memakai huruf besar.',
+    cara: ['Blok tulisannya, lalu tekan Salin.', 'Klik di tempat tujuan.', 'Tekan Tempel. Boleh berkali-kali tanpa menyalin lagi.'],
+    demo: [['‹x:Kota› Bandung\n|', 'Blok kata Kota'], ['‹x:Kota› Bandung\n|', 'Tekan Salin. Belum ada yang berubah', 'salin'], ['Kota Bandung\nKota|', 'Klik baris kedua, tekan Tempel', 'tempel']],
+    coba: ['Kota Bandung'],
+    asli: 'Di LibreOffice Writer, coba langsung Ctrl + C lalu Ctrl + V. Hampir semua aplikasi memakai tombol yang sama.',
+    soal: [
+      { c: 'Buat jadi tiga baris yang sama. Cukup salin dan tempel.', a: ['Selamat Pagi'], j: ['Selamat Pagi', 'Selamat Pagi', 'Selamat Pagi'], pakai: ['salin', 'tempel'], l: ['Klik dua kali Selamat, tahan Shift, lalu tekan End sampai semua biru. Tekan Salin.', 'Klik di ujung baris, tekan Enter, lalu Tempel.', 'Tekan Enter, lalu Tempel sekali lagi.'] },
+      { c: 'Ketik baris pertama saja. Baris berikutnya disalin, lalu ganti namanya.', j: ['Halo Budi, apa kabar.', 'Halo Siti, apa kabar.'], pakai: ['salin', 'tempel'], l: ['Ketik baris pertama. Blok semuanya, tekan Salin.', 'Klik di ujung baris, tekan Enter, lalu Tempel.', 'Klik dua kali kata Budi di baris kedua, ketik Siti.'] },
+      { c: 'Salin kata Kota supaya tidak perlu mengetiknya tiga kali.', a: ['Kota Bandung'], j: ['Kota Bandung', 'Kota Medan', 'Kota Surabaya'], pakai: ['salin', 'tempel'], l: ['Klik dua kali kata Kota, tekan Salin.', 'Klik di ujung baris, tekan Enter, Tempel, lalu ketik nama kotanya.', 'Ulangi sekali lagi untuk Surabaya.'] },
+      { c: 'Buat yel. Baris ketiga sama dengan baris pertama.', j: ['^‹b:Ayo Aslan Maju›', '^Rajin Dan Berani', '^‹b:Ayo Aslan Maju›'], pakai: ['tempel'], l: ['Ketik baris pertama dan kedua.', 'Blok baris pertama, tekan Salin. Klik di ujung baris kedua, tekan Enter, lalu Tempel.', 'Blok semua baris, tekan Tengah. Tebalkan baris pertama dan ketiga.'] },
+      { c: 'Hari ini belum urut. Betulkan urutannya.', a: ['•Senin', '•Rabu', '•Selasa', '•Kamis'], j: ['•Senin', '•Selasa', '•Rabu', '•Kamis'], l: ['Klik dua kali kata Rabu, ketik Selasa.', 'Klik dua kali kata Selasa di bawahnya, ketik Rabu.'] },
+    ] },
+  { id: 'w_simpan', hari: 15, name: 'Simpan', baru: ['simpan'],
+    kapan: 'Tulisan yang belum disimpan bisa hilang kalau komputer mati. Simpan sering-sering, bukan cuma di akhir.',
+    cara: ['Tekan Simpan.', 'Tulis nama yang jelas, misalnya Hobiku. Jangan asdf.', 'Tekan Enter.', 'Kalau tulisannya berubah lagi, simpan lagi.'],
+    demo: [['Aku suka membaca.|', 'Tulisan sudah jadi'], ['Aku suka membaca.', 'Tekan Simpan, tulis namanya', 'simpan'], ['Aku suka membaca.\nKucingku tidur.|', 'Berubah lagi? Simpan lagi', 'simpan']],
+    coba: ['Aku suka membaca.'],
+    asli: 'Di LibreOffice Writer, tekan Ctrl + S. Pilih folder Dokumen, tulis namanya, lalu Simpan.',
+    soal: [
+      { c: 'Ketik, lalu simpan dengan nama Hobiku.', j: ['Aku suka membaca buku.'], simpan: 'Hobiku' },
+      { c: 'Kalimat harus diawali huruf besar dan diakhiri titik. Perbaiki, lalu simpan.', a: ['kucing itu tidur'], j: ['Kucing itu tidur.'], simpan: 'Kucing', l: ['Klik di belakang huruf k, tekan Backspace, lalu ketik K dengan Shift.', 'Klik di ujung baris, ketik titik.', 'Tekan Simpan, tulis Kucing, lalu tekan Enter.'] },
+      { c: 'Kalimat tanya diakhiri tanda tanya: tahan Shift, lalu tekan tombol garis miring.', j: ['Apa kabar, teman?', 'Kabarku baik.'], simpan: 'Kabar' },
+      { c: 'Tebalkan kata cerah dan simpan.', j: ['Hari ini ‹b:cerah›.', 'Aku bermain sepeda.'], simpan: 'Cuaca' },
+      { c: 'Tulis surat pendek untuk Ibu, lalu simpan.', j: ['‹s5:Untuk Ibu›', 'Terima kasih sudah menemani aku belajar.', 'Aku sayang Ibu.'], simpan: 'Surat Ibu' },
+    ] },
+  { id: 'w_karya2', hari: 16, name: 'Karya 2: cerita dan surat', baru: [],
+    kapan: 'Tidak ada tombol baru. Sekarang tulisannya lebih panjang, jadi rapikan sebelum disimpan.',
+    cara: ['Ketik ceritanya dulu.', 'Baca ulang. Cari huruf yang salah.', 'Hias judulnya, lalu simpan.'],
+    demo: [['Hujan\nSore ini hujan.', 'Ketik dulu'], ['^‹b+s5:Hujan›\nSore ini hujan.', 'Hias judulnya', 'tebal'], ['^‹b+s5:Hujan›\nSore ini hujan.', 'Simpan', 'simpan']],
+    coba: ['Hujan', 'Sore ini hujan.'],
+    asli: 'Buat cerita tiga kalimat di LibreOffice Writer dan simpan di folder Dokumen.',
+    soal: [
+      { c: 'Ketik cerita ini. Judulnya tebal dan di tengah.', j: ['^‹b:Hujan Sore›', 'Sore ini hujan turun deras.', 'Aku membaca buku di dekat jendela.'] },
+      { c: 'Ada empat kesalahan di cerita ini. Temukan dan perbaiki.', a: ['Kucingku bernama milo.', 'ia suka tidurr di sofa', 'Bulunya halus.'], j: ['Kucingku bernama Milo.', 'Ia suka tidur di sofa.', 'Bulunya halus.'], l: ['Baris 1: milo jadi Milo.', 'Baris 2: ia jadi Ia, tidurr jadi tidur, dan tambahkan titik di ujungnya.'] },
+      { c: 'Tulis surat untuk Kakek dan Nenek.', j: ['Kakek dan Nenek tersayang,', 'Apa kabar? Aku sehat.', 'Aku sudah bisa mengetik di komputer.', '‹b:Aslan›'], simpan: 'Surat Kakek' },
+      { c: 'Buat aturan kelas yang mudah dibaca.', j: ['^‹b+s6+biru:Aturan Kelas›', '•Datang tepat waktu.', '•Buang sampah di tempatnya.', '•Saling membantu.'] },
+      { c: 'Karyamu sendiri! Tulis cerita tentang apa saja.', aturan: { baris: 4, tebal: 1, tengah: 1, simpan: 1 }, contoh: ['^‹b+s5:Sepeda Baru›', 'Kemarin aku mendapat sepeda.', 'Warnanya biru.', 'Aku senang sekali.'] },
+    ] },
+  { id: 'w_angka1', hari: 17, name: 'Jadwal dengan angka', baru: [],
+    kapan: 'Hari ini angka 4 5 6 7 masuk ke tulisanmu. Tombolnya masih sama.',
+    cara: ['Untuk angka, telunjuk naik dua baris, lalu pulang.', 'Baris yang mirip? Salin dan tempel, lalu ganti angkanya.'],
+    demo: [['Senin jam 7|', 'Ketik satu baris'], ['Senin jam 7\nSenin jam 7|', 'Salin dan tempel', 'tempel'], ['Senin jam 7\n‹x:Selasa› jam 7', 'Ganti harinya saja']],
+    coba: ['Senin jam 7'],
+    asli: 'Buat jadwal belajarmu di LibreOffice Writer dengan salin dan tempel.',
+    soal: [
+      { c: 'Tebalkan jamnya.', j: ['Aku bangun ‹b:jam 5›.', 'Aku berangkat ‹b:jam 6›.', 'Aku belajar ‹b:jam 7›.'] },
+      { c: 'Buat daftar belanja.', j: ['‹b:Belanja Ibu›', '•4 telur', '•5 apel', '•6 pisang', '•7 jeruk'] },
+      { c: 'Ketik satu baris, sisanya salin dan tempel.', j: ['Senin masuk jam 7.', 'Selasa masuk jam 7.', 'Rabu masuk jam 7.'], pakai: ['salin', 'tempel'], l: ['Ketik baris pertama, blok semuanya, tekan Salin.', 'Klik di ujung baris, tekan Enter, lalu Tempel. Ulangi sekali lagi.', 'Klik dua kali kata Senin di baris 2 dan 3, ganti harinya.'] },
+      { c: 'Ada angka yang tidak masuk akal. Kucing kakinya 4, seminggu ada 7 hari.', a: ['Kucingku punya 5 kaki.', 'Seminggu ada 6 hari.'], j: ['Kucingku punya 4 kaki.', 'Seminggu ada 7 hari.'], l: ['Klik di belakang angka 5, tekan Backspace, ketik 4.', 'Klik di belakang angka 6, tekan Backspace, ketik 7.'] },
+      { c: 'Buat pengumuman yang terbaca dari jauh.', j: ['^‹b+s6+merah:Lomba Lari›', '^Sabtu jam 7', '^Lintasan ‹b:75 meter›'], simpan: 'Lomba Lari' },
+    ] },
+  { id: 'w_angka2', hari: 18, name: 'Undangan dan resep', baru: [],
+    kapan: 'Semua angka sudah boleh dipakai. Buat dokumen yang benar-benar bisa dicetak.',
+    cara: ['Tanggal, jam, dan jumlah harus tepat. Periksa dua kali.', 'Tebalkan bagian yang tidak boleh terlewat.'],
+    demo: [['Jam 10 pagi', 'Ketik'], ['‹x:Jam 10› pagi', 'Blok bagian penting'], ['‹b:Jam 10› pagi', 'Tebalkan', 'tebal']],
+    coba: ['Jam 10 pagi'],
+    asli: 'Di LibreOffice Writer, buat undangan. Kalau ada printer, minta Ayah atau Bunda mencetaknya.',
+    soal: [
+      { c: 'Buat undangan ulang tahun.', j: ['^‹b+s6+ungu:Undangan›', '^Sabtu, 12 Juni 2027', '^‹b:Jam 10 pagi›', '^Di rumah Aslan'], simpan: 'Undangan' },
+      { c: 'Tulis resep kue dadar.', j: ['‹b+s5:Kue Dadar›', '•2 telur', '•3 sendok gula', '•100 gram tepung', '•250 mili susu'] },
+      { c: 'Buat papan skor. Warnai nama timnya.', j: ['^‹b+s6:Skor›', '^‹merah:Merah› 10', '^‹biru:Biru› 8'] },
+      { c: 'Hitung totalnya lebih dulu, lalu tebalkan: 3000 tambah 5000.', a: ['Es teh 3000', 'Roti 5000', 'Total'], j: ['Es teh 3000', 'Roti 5000', '‹b:Total 8000›'], l: ['Klik di ujung baris Total, ketik spasi lalu 8000.', 'Klik tiga kali baris itu, tekan B Tebal.'] },
+      { c: 'Buat jadwal harianmu sendiri. Pakai daftar dan jam sungguhan.', aturan: { daftar: 4, angka: 1, tebal: 1, simpan: 1 }, contoh: ['‹b+s5:Jadwalku›', '•Jam 5 bangun', '•Jam 7 sekolah', '•Jam 16 bermain', '•Jam 20 tidur'] },
+    ] },
+  { id: 'w_kutip', hari: 19, name: 'Percakapan', baru: [],
+    kapan: 'Tanda kutip mengapit ucapan orang. Tanda kurung memberi keterangan tambahan.',
+    cara: ['Kutip dan kurung selalu berpasangan: ada pembuka, ada penutup.', 'Semuanya memakai Shift, kecuali kutip satu.'],
+    demo: [['Halo|', 'Ucapan tanpa kutip'], ['"Halo"|', 'Diapit kutip'], ['"Halo" ‹b:(pelan)›', 'Kurung memberi keterangan', 'tebal']],
+    coba: ['"Halo" (pelan)'],
+    asli: 'Tulis percakapan dua orang di LibreOffice Writer. Kutipnya akan melengkung sendiri, itu wajar.',
+    soal: [
+      { c: 'Tulis percakapan ini.', j: ['Ibu bertanya, "Sudah makan?"', '"Sudah, Bu," jawabku.'] },
+      { c: 'Buat label nama untuk buku.', j: ['^‹b+s6:Aslan›', '^(kelas 4)', '^Buku "Catatan Komputer"'] },
+      { c: 'Pasangan kutip dan kurungnya hilang. Lengkapi.', a: ['Ayah berkata, "Ayo berangkat.', 'Kami naik kereta (pagi.'], j: ['Ayah berkata, "Ayo berangkat."', 'Kami naik kereta (pagi).'], l: ['Klik di ujung baris 1, ketik kutip dua.', 'Klik di depan titik pada baris 2, ketik kurung tutup.'] },
+      { c: 'Warnai ucapan setiap orang dengan warna berbeda.', j: ['Rina bertanya, ‹biru:"Main apa?"›', 'Budi menjawab, ‹hijau:"Main bola."›'] },
+      { c: 'Tulis percakapanmu dengan teman. Pakai tanda kutip.', aturan: { baris: 3, kutip: 1, warna: 1, simpan: 1 }, contoh: ['‹b:Di Taman›', 'Aku bertanya, ‹biru:"Kamu mau es krim?"›', '‹hijau:"Mau,"› jawab Dodi.'] },
+    ] },
+  { id: 'w_simbol', hari: 20, name: 'Simbol dan hitungan', baru: [],
+    kapan: 'Simbol di sini sama dengan yang dipakai saat membuat program.',
+    cara: ['Ketik pelan. Simbol lebih penting tepat daripada cepat.', 'Pola yang berulang cukup diketik sekali, lalu salin.'],
+    demo: [['<>|', 'Ketik satu pola'], ['<><><>|', 'Tempel dua kali', 'tempel'], ['^‹hijau:<><><>›', 'Hias', 'warna']],
+    coba: ['10 + 5 = 15'],
+    asli: 'Buat lembar soal hitungan untuk Ayah atau Bunda di LibreOffice Writer.',
+    soal: [
+      { c: 'Tebalkan hasil hitungannya.', j: ['10 + 5 = ‹b:15›', '10 - 5 = ‹b:5›', '10 * 5 = ‹b:50›'] },
+      { c: 'Buat daftar tugas. Huruf x berarti sudah selesai.', j: ['‹b:Tugas Hari Ini›', '[x] Mandi', '[x] Belajar', '[ ] Bermain'] },
+      { c: 'Buat bingkai kartu. Garisnya disalin supaya sama panjang.', j: ['^‹hijau:<><><><>›', '^‹b+s5:Selamat›', '^‹hijau:<><><><>›'], pakai: ['salin', 'tempel'], l: ['Ketik baris pertama dan kedua.', 'Blok baris pertama, tekan Salin. Klik di ujung baris kedua, tekan Enter, lalu Tempel.', 'Blok semua, tekan Tengah. Warnai baris 1 dan 3, lalu tebalkan dan besarkan baris 2.'] },
+      { c: 'Hitungan ini belum selesai. Isi hasilnya.', a: ['7 + 6 = ', '9 * 3 = ', '20 / 4 = '], j: ['7 + 6 = 13', '9 * 3 = 27', '20 / 4 = 5'], l: ['Klik di ujung setiap baris, ketik hasilnya: 13, 27, lalu 5.'] },
+      { c: 'Buat catatan rumus luas.', j: ['^‹b:Luas Persegi Panjang›', 'luas = panjang * lebar', '5 * 4 = ‹merah:20›'], simpan: 'Rumus Luas' },
+    ] },
+  { id: 'w_lulus', hari: 21, name: 'Karya akhir', baru: [],
+    kapan: 'Sesi terakhir. Semua tombol yang kamu pelajari dipakai di sini.',
+    cara: ['Kerjakan tanpa melihat contoh dulu.', 'Simpan setiap karya. Semuanya ada di Karyaku.'],
+    demo: [['^Sertifikat', 'Tengah', 'tengah'], ['^‹b+s6:Sertifikat›', 'Tebal dan besar', 'besar'], ['^‹b+s6+merah:Sertifikat›', 'Warna', 'warna']],
+    coba: ['Sertifikat'],
+    asli: 'Buat sertifikat atau cerita di LibreOffice Writer, simpan, lalu tunjukkan ke Ayah dan Bunda.',
+    soal: [
+      { c: 'Buat catatan kode Python. Kodenya berwarna biru.', j: ['‹b:Kode Python›', '‹biru:print("Halo")›', 'Kode itu menampilkan kata Halo.'] },
+      { c: 'Tulis dua baris kode ini dengan tepat.', j: ['‹biru:nama = "Aslan"›', '‹biru:print(nama)›'] },
+      { c: 'Buat catatan tombol pintas supaya tidak lupa.', j: ['^‹b+s5:Tombol Pintas›', '•Ctrl + B = tebal', '•Ctrl + Z = urungkan', '•Ctrl + C = salin', '•Ctrl + V = tempel', '•Ctrl + S = simpan'], simpan: 'Tombol Pintas' },
+      { c: 'Buat sertifikat untuk dirimu sendiri.', j: ['^‹b+s6+merah:Sertifikat›', '^Diberikan kepada', '^‹b+s5:Aslan›', '^Lulus 16 sesi Word'], simpan: 'Sertifikat' },
+      { c: 'Karya bebas terakhir. Tunjukkan semua yang kamu bisa.', aturan: { baris: 5, tebal: 1, besar: 1, warna: 1, tengah: 1, daftar: 2, simpan: 1 }, contoh: ['^‹b+s6+hijau:Hewan Hebat›', 'Aku suka hewan yang cepat.', '•Cheetah lari 100 km per jam.', '•Kuda lari 70 km per jam.', 'Mana hewan favoritmu?'] },
+    ] },
+];
+
+// Program 21 hari: hari 1–5 dua level, hari 6–21 satu level dan satu sesi Word (selalu 10 soal).
+const PLAN = [...[0, 1, 2, 3, 4].map(d => LESSONS.slice(d * 2, d * 2 + 2)), ...LESSONS.slice(10).map((l, i) => [l, WORD[i]])];
+const byId = Object.fromEntries([...LESSONS, ...WORD].map(l => [l.id, l]));
+const judulLevel = l => l.hari ? `Word: ${l.name}` : l.name;
 
 /* ════════ SUPAYA TIDAK LUPA ════════
    Tiap level = 5 soal: 1 ulangan semua tombol lama, 1 tombol yang sering salah,
@@ -722,7 +1097,7 @@ const lateTasks = () => liveTasks().filter(t => !t.daily && t.date < dayKey() &&
 const taskIcon = t => ({ level: '⌨️', teks: '📝', bebas: '⭐' }[t.type] || '⭐');
 function taskTitle(t) {
   if (t.title) return t.title;
-  if (t.type === 'level') return `Latihan: ${(byId[t.lesson] || {}).name || 'level'}`;
+  if (t.type === 'level') return `Latihan: ${byId[t.lesson] ? judulLevel(byId[t.lesson]) : 'level'}`;
   return 'Ketik teks dari Ayah/Bunda';
 }
 function setDone(t, ok, extra = {}) {
@@ -733,7 +1108,7 @@ function setDone(t, ok, extra = {}) {
 
 function taskCard(t, i, list) {
   const d = doneRec(t, dayKey());
-  let meta = t.type === 'bebas' ? 'Centang kalau sudah dikerjakan' : d ? `Ketepatan ${d.acc}% · ${d.wpm} kata/menit` : t.type === 'level' ? `${SOAL} soal · ${dots(soalDone(t.lesson) % SOAL)} · target ketepatan ${PASS}%` : `Target ketepatan ${PASS}%`;
+  let meta = t.type === 'bebas' ? 'Centang kalau sudah dikerjakan' : d ? `Ketepatan ${d.acc}%${d.wpm ? ` · ${d.wpm} kata/menit` : ''}` : t.type === 'level' ? `${SOAL} soal · ${dots(soalDone(t.lesson) % SOAL)} · target ketepatan ${PASS}%` : `Target ketepatan ${PASS}%`;
   if (t.date < dayKey() && !t.daily) meta += ` · dari ${fmtDate(t.date)}`;
   const btn = t.type === 'bebas'
     ? `<button class="btn ${d ? 'btn-soft' : 'btn-primary'}" onclick="toggleTask('${esc(t.id)}')">${d ? '✓ Selesai' : 'Sudah'}</button>`
@@ -754,10 +1129,11 @@ function toggleTask(id) {
 
 /* ════════ TAMPILAN ════════ */
 let tab = 'tugas', parentOk = false;
-const VIEWS = ['tugas', 'latihan', 'panduan', 'ortu', 'play', 'hasil'];
+const VIEWS = ['tugas', 'latihan', 'word', 'kerja', 'panduan', 'ortu', 'play', 'hasil'];
 function show(v) {
   VIEWS.forEach(x => { $('view-' + x).hidden = x !== v; });
-  document.body.classList.toggle('focus-mode', v === 'play' || v === 'hasil');
+  document.body.classList.toggle('focus-mode', v === 'play' || v === 'hasil' || v === 'kerja');
+  document.body.classList.toggle('kerja-mode', v === 'kerja');
   document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === v));
   window.scrollTo(0, 0);
 }
@@ -778,10 +1154,11 @@ function render() {
   const total = plan.length * SOAL + list.length, got = plan.reduce((a, l) => a + Math.min(soalDone(l.id), SOAL), 0) + n;
   $('heroTask').textContent = total ? `${got} / ${total}` : 'tamat 🏆';
   $('heroFill').style.width = total ? Math.round(got / total * 100) + '%' : '100%';
-  const passed = LESSONS.filter(l => isPassed(l.id)).length;
-  $('heroNote').textContent = `${passed} dari ${LESSONS.length} level sudah lulus`;
+  const semua = [...LESSONS, ...WORD], passed = semua.filter(l => isPassed(l.id)).length;
+  $('heroNote').textContent = `${passed} dari ${semua.length} level sudah lulus`;
   if (tab === 'tugas') renderTasks(list);
   else if (tab === 'latihan') renderLessons();
+  else if (tab === 'word') renderWord();
   else if (tab === 'ortu') { renderManage(); renderReport(); }
 }
 
@@ -812,8 +1189,8 @@ function renderPlan() {
   $('planTitle').textContent = `${d === planDay() ? 'Soal hari ini · ' : ''}Hari ${d + 1} dari ${PLAN.length}`;
   let html = PLAN[d].map(l => {
     const n = soalDone(l.id), ok = n >= SOAL;
-    return `<div class="task${ok ? ' done' : ''}"><span class="task-icon">${ok ? '✅' : '⌨️'}</span>
-      <div class="task-main"><div class="task-title">${esc(l.name)}</div><div class="task-meta">${dots(n)} ${n} dari ${SOAL} soal</div></div>
+    return `<div class="task${ok ? ' done' : ''}"><span class="task-icon">${ok ? '✅' : l.hari ? '📄' : '⌨️'}</span>
+      <div class="task-main"><div class="task-title">${esc(judulLevel(l))}</div><div class="task-meta">${dots(n)} ${n} dari ${SOAL} soal</div></div>
       <button class="btn ${ok ? 'btn-soft' : 'btn-primary'}" onclick="playLesson('${l.id}')">${ok ? '✓ Ulangi' : `▶ Soal ${n + 1}`}</button></div>`;
   }).join('');
   if (PLAN[d].every(l => isPassed(l.id))) html += `<div class="card empty" style="grid-column:1/-1"><span class="empty-emoji">🎉</span><b>Soal Hari ${d + 1} selesai!</b>${d + 1 < PLAN.length ? `<br><button class="btn btn-primary" style="margin-top:12px" onclick="pickDay(${d + 1})">▶ Lanjut Hari ${d + 2}</button>` : ''}</div>`;
@@ -930,6 +1307,7 @@ function cleanText(s) {
 function playLesson(id) {
   const l = byId[id];
   if (!l) return;
+  if (l.hari) { bukaWord(id); return; }
   const k = soalDone(id) % SOAL;     // lanjut dari soal terakhir; yang sudah lulus mulai dari soal 1
   start({ lesson: id, k, title: `${l.name} · ${SOAL} soal`, sub: STAGES[l.stage].name, tip: l.tip,
     make: () => soalSet(l) });
@@ -1044,17 +1422,18 @@ function finishSoal() {
   }
   finish(passed);
 }
+// Mencentang tugas orang tua yang cocok dengan level (atau satu tugas teks). Hasil: jumlah yang baru tercentang.
+function centangTugas(lesson, nilai, tugas) {
+  const cocok = lesson ? [...tasksFor(dayKey()), ...lateTasks()].filter(t => t.type === 'level' && t.lesson === lesson) : [tugas].filter(Boolean);
+  const baru = cocok.filter(t => !doneRec(t, dayKey()));
+  baru.forEach(t => setDone(t, true, nilai));
+  return baru.length;
+}
 function finish(passed) {
   const sum = f => run.results.reduce((a, r) => a + r[f], 0);
   const sec = sum('sec'), acc = Math.floor(sum('acc') / run.results.length), wpm = Math.round(sum('wpm') / run.results.length);
   // Tandai tugas hari ini yang cocok (juga kalau dimulai dari tab Latihan)
-  let ticked = 0;
-  if (passed) {
-    const matches = run.lesson
-      ? [...tasksFor(dayKey()), ...lateTasks()].filter(t => t.type === 'level' && t.lesson === run.lesson)
-      : [store.tasks[run.task]].filter(Boolean);
-    matches.forEach(t => { if (!doneRec(t, dayKey())) { setDone(t, true, { acc, wpm }); ticked++; } });
-  }
+  const ticked = passed ? centangTugas(run.lesson, { acc, wpm }, store.tasks[run.task]) : 0;
   $('resEmoji').textContent = !passed ? '💪' : acc >= 100 ? '🏆' : '🎉';
   $('resMsg').textContent = !passed ? `Hampir! Butuh ketepatan ${PASS}%. Coba lebih pelan.`
     : run.lesson ? `Level selesai, ${SOAL} soal tuntas! ${starsFor(acc)}`
@@ -1120,6 +1499,588 @@ $('pinPad').addEventListener('click', e => {
   if (k === 'OK') pinOk();
   else if (k === '⌫') { pin = pin.slice(0, -1); $('pinDisplay').textContent = '•'.repeat(pin.length); }
   else pinPress(k);
+});
+
+/* ════════ WORD: MODEL KERTAS ════════
+   Kertas dibaca menjadi daftar baris { t, st, c, li }: teks, gaya tiap huruf, tengah, daftar.
+   Soal, contoh, dan hasil anak semuanya memakai bentuk yang sama supaya mudah dibandingkan. */
+const UKURAN = [2, 3, 5, 6];                 // kecil, biasa, besar, sangat besar
+const polos = () => ({ b: false, s: 3, w: 'hitam' });
+function bacaBaris(baris) {
+  const c = baris[0] === '^', li = baris[0] === '•', out = { t: '', st: [], c, li };
+  const isi = c || li ? baris.slice(1) : baris;
+  const tambah = (teks, g) => { for (const h of teks) { out.t += h; out.st.push(g); } };
+  let i = 0;
+  for (const m of isi.matchAll(/‹([^:›]+):([^›]*)›/g)) {
+    tambah(isi.slice(i, m.index), polos());
+    const g = polos();
+    m[1].split('+').forEach(x => { if (x === 'b') g.b = true; else if (x === 'x') g.x = true; else if (/^s\d$/.test(x)) g.s = +x[1]; else g.w = x; });
+    tambah(m[2], g);
+    i = m.index + m[0].length;
+  }
+  tambah(isi.slice(i), polos());
+  return out;
+}
+const bacaIsi = daftar => (daftar || []).map(bacaBaris);
+const samaGaya = (a, b) => a.b === b.b && a.s === b.s && a.w === b.w && !a.x === !b.x;
+// Potongan huruf berurutan yang gayanya sama.
+function potong(baris) {
+  const out = [];
+  [...baris.t].forEach((h, i) => {
+    const g = baris.st[i], akhir = out[out.length - 1];
+    if (akhir && samaGaya(akhir.g, g)) akhir.t += h; else out.push({ t: h, g });
+  });
+  return out;
+}
+function gambarIsi(model) {
+  let html = '', ul = false;
+  model.forEach(p => {
+    const isi = potong(p).map(({ t, g }) => {
+      let x = esc(t).replace('|', '<span class="kursor"></span>');
+      if (g.b) x = `<b>${x}</b>`;
+      if (g.w !== 'hitam') x = `<font color="${WARNA[g.w]}">${x}</font>`;
+      if (g.s !== 3) x = `<font size="${g.s}">${x}</font>`;
+      return g.x ? `<span class="blok">${x}</span>` : x;
+    }).join('') || '<br>';
+    if (p.li !== ul) { html += p.li ? '<ul>' : '</ul>'; ul = p.li; }
+    const rata = p.c ? ' style="text-align:center"' : '';
+    html += p.li ? `<li${rata}>${isi}</li>` : `<p${rata}>${isi}</p>`;
+  });
+  return (html || '<p><br></p>') + (ul ? '</ul>' : '');
+}
+const BLOK = /^(P|DIV|LI|UL|OL|H[1-6]|BLOCKQUOTE)$/;
+const namaWarna = rgb => {
+  const n = (rgb.match(/\d+/g) || []).slice(0, 3).map(x => (+x).toString(16).padStart(2, '0')).join('');
+  return Object.keys(WARNA).find(k => WARNA[k] === '#' + n) || 'hitam';
+};
+function bacaKertas(akar) {
+  const out = [];
+  let kini = null;
+  const mulai = blok => { if (!kini) kini = { t: '', st: [], c: getComputedStyle(blok).textAlign.includes('center'), li: !!blok.closest('li') }; };
+  const tutup = () => { if (kini) out.push(kini); kini = null; };
+  const jalan = (n, blok) => n.childNodes.forEach(a => {
+    if (a.nodeType === 3) {
+      const teks = a.data.replace(/[\u200b\ufeff\n]/g, '').replace(/\u00a0/g, ' ');
+      if (!teks) return;
+      mulai(blok);
+      const cs = getComputedStyle(a.parentElement), f = a.parentElement.closest('font[size]');
+      const g = { b: +cs.fontWeight >= 600, s: f && akar.contains(f) ? +f.getAttribute('size') : 3, w: namaWarna(cs.color) };
+      for (const h of teks) { kini.t += h; kini.st.push(g); }
+    } else if (a.nodeName === 'BR') { mulai(blok); tutup(); }
+    else if (BLOK.test(a.nodeName)) { tutup(); jalan(a, a); tutup(); }
+    else if (a.nodeType === 1) jalan(a, blok);
+  });
+  jalan(akar, akar);
+  tutup();
+  return out;
+}
+// Untuk dinilai: baris kosong dan spasi di ujung tidak dihitung.
+function rapikan(model) {
+  return model.map(p => {
+    const a = p.t.length - p.t.trimStart().length, b = p.t.trimEnd().length;
+    return { ...p, t: p.t.slice(a, Math.max(a, b)), st: p.st.slice(a, Math.max(a, b)) };
+  }).filter(p => p.t);
+}
+
+/* ════════ WORD: PENILAIAN ════════ */
+const GAYA = {
+  b: { ada: g => g.b, nama: () => 'tebal', tombol: 'B Tebal' },
+  s: { ada: g => g.s !== 3, nama: g => ({ 2: 'kecil', 5: 'besar', 6: 'sangat besar' }[g.s] || 'biasa') },
+  w: { ada: g => g.w !== 'hitam', nama: g => g.w },
+};
+const kutip = s => `“${s}”`;
+// Semua potongan bergaya tertentu, mis. [['roti', 'tebal']]
+function bergaya(model, k) {
+  const out = [];
+  model.forEach((p, n) => {
+    let akhir = null;
+    [...p.t].forEach((h, i) => {
+      const g = p.st[i], v = GAYA[k].ada(g) ? g[k] : null;
+      if (v === null) { if (h !== ' ') akhir = null; else if (akhir) akhir.ekor = (akhir.ekor || '') + h; return; }
+      if (akhir && akhir.v === v) { akhir.t += (akhir.ekor || '') + h; akhir.ekor = ''; }
+      else if (h !== ' ') out.push(akhir = { t: h, v, n, g });
+    });
+  });
+  return out.map(x => ({ ...x, t: x.t.trim() }));
+}
+const cap = (daftar) => JSON.stringify(daftar.map(x => [x.t, x.v]));
+const teksSaja = m => m.map(p => p.t);
+const barisTengah = m => m.filter(p => p.c).map(p => p.t);
+const barisDaftar = m => m.filter(p => p.li).map(p => p.t);
+const sama2 = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const singkat = daftar => { const x = [...new Set(daftar)].map(t => kutip(t.length > 24 ? t.slice(0, 22) + '…' : t) + (daftar.filter(y => y === t).length > 1 ? ` (${daftar.filter(y => y === t).length} tempat)` : '')); return x.length > 3 ? `${x.slice(0, 2).join(', ')}, dan ${x.length - 2} lagi` : x.join(', '); };
+
+function cekSimpan(q, isi) {
+  const w = kerja.simpanan;
+  return !!w && (!q.simpan || q.simpan === true || w.nama.toLowerCase() === q.simpan.toLowerCase()) && w.isi === JSON.stringify(isi);
+}
+// Butir yang dicentang sambil jalan.
+function butir(q, isi) {
+  const out = [], tambah = (n, ok) => out.push({ n, ok });
+  if (q.aturan) {
+    const r = q.aturan, ada = f => isi.some(p => p.st.some(f));
+    if (r.baris) tambah(`Ada ${r.baris} baris atau lebih`, isi.filter(p => p.t.length > 2).length >= r.baris);
+    if (r.daftar) tambah(`Ada daftar, isinya ${r.daftar} baris atau lebih`, barisDaftar(isi).filter(t => t.length > 2).length >= r.daftar);
+    if (r.tebal) tambah('Ada yang tebal', ada(g => g.b));
+    if (r.besar) tambah('Ada yang besar', ada(g => g.s > 3));
+    if (r.warna) tambah('Ada yang berwarna', ada(g => g.w !== 'hitam'));
+    if (r.tengah) tambah('Ada yang di tengah', isi.some(p => p.c));
+    if (r.angka) tambah('Ada angka', isi.some(p => /\d/.test(p.t)));
+    if (r.kutip) tambah('Ada ucapan di dalam tanda kutip', isi.some(p => /"[^"]{2,}"/.test(p.t)));
+    if (r.simpan) tambah('Disimpan', cekSimpan({ simpan: true }, isi));
+    return out;
+  }
+  const mau = bacaIsi(q.j), awal = bacaIsi(q.a);
+  tambah('Tulisannya sama persis', sama2(teksSaja(isi), teksSaja(mau)));
+  (q.pakai || []).forEach(k => tambah(k === 'hapus' ? 'Pernah menghapus' : `Memakai tombol ${TOMBOL[k].n}`, (kerja.pakai[k] || 0) > 0));
+  ['b', 's', 'w'].forEach(k => {
+    const x = bergaya(mau, k), dulu = bergaya(awal, k), punya = bergaya(isi, k);
+    if (!x.length && !dulu.length) return;
+    const nama = { b: 'Tebal', s: 'Ukuran', w: 'Warna' }[k];
+    const label = !x.length ? { b: 'Tidak ada yang tebal', s: 'Semua ukuran biasa', w: 'Semua hitam' }[k]
+      : k === 'b' ? `${nama}: ${singkat(x.map(y => y.t))}` : `${nama}: ${x.length > 3 ? singkat(x.map(y => y.t)) : x.map(y => `${kutip(y.t.length > 24 ? y.t.slice(0, 22) + '…' : y.t)} ${GAYA[k].nama(y.g)}`).join(', ')}`;
+    tambah(label, cap(x) === cap(punya));
+  });
+  const ct = barisTengah(mau), ca = barisTengah(awal), lt = barisDaftar(mau), la = barisDaftar(awal);
+  if (ct.length || ca.length) tambah(ct.length === mau.length ? 'Semua baris di tengah' : ct.length ? `Di tengah: ${singkat(ct)}` : 'Semua di kiri', sama2(ct, barisTengah(isi)));
+  if (lt.length || la.length) tambah(lt.length === mau.length ? 'Semua baris bertitik' : `Bertitik: ${lt.length} baris`, sama2(lt, barisDaftar(isi)));
+  if (q.simpan) tambah(`Disimpan dengan nama ${kutip(q.simpan)}`, cekSimpan(q, isi));
+  return out;
+}
+// Kesalahan pertama, dalam kalimat yang bisa langsung dikerjakan. '' = benar.
+function salahnya(q, isi) {
+  if (!isi.length) return 'Kertasnya masih kosong. Klik di kertas, lalu mulai mengetik.';
+  if (q.aturan) {
+    const x = butir(q, isi).find(b => !b.ok);
+    if (!x) return '';
+    return x.n === 'Disimpan' && kerja.simpanan ? 'Tulisannya berubah setelah disimpan. Tekan Simpan sekali lagi.' : `Belum lengkap: ${x.n.toLowerCase()}.`;
+  }
+  const mau = bacaIsi(q.j), a = teksSaja(isi), b = teksSaja(mau);
+  if (!sama2(a, b)) {
+    const rata = x => x.join(' ').replace(/\s+/g, ' ');
+    if (rata(a) === rata(b)) {
+      if (sama2(a.map(x => x.replace(/\s+/g, ' ')), b)) return 'Ada spasi yang dobel. Di antara dua kata cukup satu spasi.';
+      const n = b.findIndex((x, i) => x !== a[i]);
+      return (a[n] || '').length > b[n].length ? `Kata-katanya sudah benar. Setelah ${kutip(b[n].split(' ').pop())} di baris ${n + 1}, tekan Enter.` : `Baris ${n + 1} terpotong. Klik di awal baris berikutnya, lalu tekan Backspace.`;
+    }
+    const n = b.findIndex((x, i) => x !== a[i]);
+    if (n < 0) return `Ada baris yang berlebih: ${kutip(a[b.length])}. Hapus baris itu.`;
+    if (a[n] === undefined) return `Baris ${n + 1} belum ada: ${kutip(b[n])}.`;
+    if (a[n].replace(/\s+/g, ' ') === b[n]) return `Baris ${n + 1}: ada spasi yang dobel.`;
+    const ka = a[n].split(/\s+/), kb = b[n].split(' '), i = kb.findIndex((x, j) => x !== ka[j]);
+    if (i < 0) return `Baris ${n + 1}: ada kata yang berlebih, yaitu ${kutip(ka[kb.length])}.`;
+    if (ka[i] === undefined) return `Baris ${n + 1}: masih kurang kata ${kutip(kb[i])}.`;
+    if (ka[i].toLowerCase() === kb[i].toLowerCase()) return `Baris ${n + 1}: ${kutip(ka[i])} seharusnya ${kutip(kb[i])}. Perhatikan huruf besar dan kecilnya.`;
+    return `Baris ${n + 1}: tertulis ${kutip(ka[i])}, seharusnya ${kutip(kb[i])}.`;
+  }
+  for (const [n, p] of mau.entries()) {
+    const h = isi[n];
+    if (h.li !== p.li) return p.li ? `Baris ${n + 1} belum bertitik. Klik di baris itu, lalu tekan Daftar.` : `Baris ${n + 1} tidak perlu bertitik. Klik di baris itu, lalu tekan Daftar sekali lagi.`;
+    if (h.c !== p.c) return p.c ? `Baris ${n + 1} belum di tengah. Klik di baris itu, lalu tekan Tengah.` : `Baris ${n + 1} seharusnya di kiri. Klik di baris itu, lalu tekan Kiri.`;
+    for (const k of ['b', 's', 'w']) {
+      const i = [...p.t].findIndex((x, j) => x !== ' ' && p.st[j][k] !== h.st[j][k]);
+      if (i < 0) continue;
+      const kata = kutip(p.t.slice(p.t.lastIndexOf(' ', i) + 1).split(' ')[0]), m = p.st[i], s = h.st[i];
+      if (k === 'b') return m.b ? `${kata} di baris ${n + 1} belum tebal seluruhnya. Blok dulu, lalu tekan B Tebal.` : `${kata} di baris ${n + 1} ikut tebal. Blok kata itu, lalu tekan B Tebal sekali lagi.`;
+      if (k === 's') return m.s > s.s ? `${kata} di baris ${n + 1} kurang besar. Blok dulu, lalu tekan A+.` : `${kata} di baris ${n + 1} terlalu besar. Blok dulu, lalu tekan A−.`;
+      return `${kata} di baris ${n + 1} seharusnya berwarna ${m.w}. Blok dulu, tekan Warna, lalu pilih ${m.w}.`;
+    }
+  }
+  const kurang = (q.pakai || []).find(k => !kerja.pakai[k]);
+  if (kurang) return kurang === 'hapus' ? 'Hapus dulu katanya, lalu kembalikan dengan Urungkan.' : `Hasilnya sudah benar. Sekarang coba juga tombol ${TOMBOL[kurang].n}. Tekan ↺ Awal untuk mengulang.`;
+  if (q.simpan && !cekSimpan(q, isi)) {
+    const w = kerja.simpanan;
+    return !w ? `Tinggal disimpan. Tekan Simpan, lalu tulis ${kutip(q.simpan)}.` : w.nama.toLowerCase() !== q.simpan.toLowerCase() ? `Tersimpan dengan nama ${kutip(w.nama)}. Simpan lagi dengan nama ${kutip(q.simpan)}.` : 'Tulisannya berubah setelah disimpan. Tekan Simpan sekali lagi.';
+  }
+  return '';
+}
+// Langkah contoh dibuat dari selisih isi awal dan hasil akhirnya.
+function langkah(q) {
+  if (q.l) return q.l.concat(q.simpan && !q.l.some(x => x.includes('Simpan')) ? [`Tekan Simpan, tulis ${q.simpan}, lalu tekan Enter.`] : []);
+  if (q.aturan) return ['Ketik semua barisnya dulu.', 'Hias satu per satu sampai semua butir tercentang.', 'Tekan Simpan dan beri nama. Ini hanya contoh; buat yang berbeda.'];
+  const mau = bacaIsi(q.j), awal = bacaIsi(q.a), out = [], sudah = sama2(teksSaja(mau), teksSaja(awal));
+  if (!sudah) out.push(mau.length > 1 ? `Ketik ${mau.length} baris. Tekan Enter untuk pindah baris.` : 'Ketik tulisannya.');
+  const dulu = sudah ? awal : mau.map(p => ({ ...p, c: false, li: false, st: p.st.map(polos) }));
+  const blok = (t, n) => t === mau[n].t ? `Klik tiga kali baris ${kutip(t)}` : t.includes(' ') ? `Blok ${kutip(t)} dengan menggeser mouse` : `Klik dua kali kata ${kutip(t)}`;
+  const urut = f => mau.map((p, n) => f(p, dulu[n]) ? n + 1 : 0).filter(Boolean);
+  const kebaris = x => x.length === mau.length && x.length > 1 ? 'Blok semua baris' : x.length > 1 ? `Blok baris ${x[0]} sampai ${x[x.length - 1]}` : `Klik baris ${x[0]}`;
+  const li = urut((p, d) => p.li && !d.li), li0 = urut((p, d) => !p.li && d.li), c = urut((p, d) => p.c && !d.c), c0 = urut((p, d) => !p.c && d.c);
+  if (li.length) out.push(`${kebaris(li)}, lalu tekan Daftar.`);
+  if (li0.length) out.push(`${kebaris(li0)}, lalu tekan Daftar supaya titiknya hilang.`);
+  if (c.length) out.push(`${kebaris(c)}, lalu tekan Tengah.`);
+  if (c0.length) out.push(`${kebaris(c0)}, lalu tekan Kiri.`);
+  // Potongan yang gayanya berubah, digabung per tulisan supaya cukup diblok sekali
+  mau.forEach((p, n) => {
+    let kel = null;
+    const tutup = () => {
+      if (!kel) return;
+      const { t, m, d } = kel, x = [];
+      if (m.b !== d.b) x.push(m.b ? 'tekan B Tebal' : 'tekan B Tebal supaya tebalnya hilang');
+      const beda = UKURAN.indexOf(m.s) - UKURAN.indexOf(d.s);
+      if (beda) x.push(`tekan ${beda > 0 ? 'A+' : 'A−'} ${Math.abs(beda)} kali`);
+      if (m.w !== d.w) x.push(`tekan Warna dan pilih ${m.w}`);
+      if (x.length) out.push(`${blok(t.trim(), n)}, lalu ${x.join(', ')}.`);
+      kel = null;
+    };
+    [...p.t].forEach((h, i) => {
+      const m = p.st[i], d = dulu[n].st[i];
+      if (kel && samaGaya(kel.m, m) && samaGaya(kel.d, d)) kel.t += h; else { tutup(); kel = { t: h, m, d }; }
+    });
+    tutup();
+  });
+  if (q.simpan) out.push(`Tekan Simpan, tulis ${q.simpan}, lalu tekan Enter.`);
+  return out;
+}
+
+/* ════════ WORD: KERTAS DAN TOMBOL ════════ */
+const LS_WORD = 'aslan_mengetik_word_v1';
+const arsip = (() => { let s = {}; try { s = JSON.parse(localStorage.getItem(LS_WORD)) || {}; } catch (e) {} return { karya: s.karya || {}, lulus: s.lulus || {}, draf: s.draf || {} }; })();
+const simpanArsip = () => { try { localStorage.setItem(LS_WORD, JSON.stringify(arsip)); } catch (e) {} };
+let kerja = null, papan = '', demoJam = 0;
+let jejak = { u: [], r: [], jenis: '', t: 0 };
+const kertas = () => $('wKertas');
+const bolehTulis = () => !!kerja && !kerja.contoh;
+
+// Letak kursor disimpan sebagai jalur simpul, supaya Urungkan mengembalikan kursornya juga.
+function jalur(n, o) { const out = [o]; while (n && n !== kertas()) { out.unshift([...n.parentNode.childNodes].indexOf(n)); n = n.parentNode; } return n ? out : null; }
+function titik(j) { let n = kertas(); for (const i of j.slice(0, -1)) { if (!n.childNodes[i]) return null; n = n.childNodes[i]; } const o = j[j.length - 1]; return [n, Math.min(o, n.nodeType === 3 ? n.length : n.childNodes.length)]; }
+function potret() {
+  const s = getSelection(), dalam = s.rangeCount && kertas().contains(s.anchorNode) && kertas().contains(s.focusNode);
+  return { h: kertas().innerHTML, s: dalam ? [jalur(s.anchorNode, s.anchorOffset), jalur(s.focusNode, s.focusOffset)] : null };
+}
+function pasang(p) {
+  kertas().innerHTML = p.h;
+  kertas().focus();
+  const a = p.s && p.s[0] && titik(p.s[0]), b = p.s && p.s[1] && titik(p.s[1]);
+  if (a && b) getSelection().setBaseAndExtent(a[0], a[1], b[0], b[1]);
+}
+// Ketikan yang berurutan digabung per kata menjadi satu langkah Urungkan.
+function catat(jenis) {
+  const kini = Date.now(), gabung = (jenis === 'ketik' || jenis === 'hapus') && jejak.jenis === jenis && kini - jejak.t < 1500;
+  if (!gabung) { jejak.u.push(potret()); if (jejak.u.length > 200) jejak.u.shift(); }
+  jejak.r = []; jejak.jenis = jenis; jejak.t = kini;
+}
+function mundur(dari, ke, nama) {
+  if (!jejak[dari].length) { bilang(nama === 'urung' ? 'Tidak ada yang perlu diurungkan.' : 'Tidak ada yang perlu diulangi. Tombol ini hanya bekerja setelah Urungkan.'); return; }
+  jejak[ke].push(potret());
+  pasang(jejak[dari].pop());
+  jejak.jenis = '';
+  dipakai(nama);
+}
+function dipakai(k) { kerja.pakai[k] = (kerja.pakai[k] || 0) + 1; berubah(); }
+const perintah = (c, v) => { kertas().focus(); document.execCommand('styleWithCSS', false, false); document.execCommand(c, false, v); };
+const terblok = () => { const s = getSelection(); return s.rangeCount > 0 && !s.isCollapsed && kertas().contains(s.anchorNode); };
+// Klik tiga kali membuat blok berujung di awal baris berikutnya; tanpa ini baris itu ikut berubah.
+function pangkasBlok() {
+  if (!terblok()) return;
+  const s = getSelection(), r = s.getRangeAt(0), w = document.createTreeWalker(kertas(), NodeFilter.SHOW_TEXT);
+  if (r.endContainer.nodeType === 3 && r.endOffset > 0) return;
+  let akhir = null;
+  for (let n = w.nextNode(); n; n = w.nextNode()) if (n.length && r.comparePoint(n, n.length) === 0) akhir = n;
+  if (akhir && !(akhir === r.startContainer && r.startOffset === akhir.length)) s.setBaseAndExtent(r.startContainer, r.startOffset, akhir, akhir.length);
+}
+const adaIsi = () => !!kertas().textContent.trim();
+function sisipTeks(teks) {
+  teks.replace(/\r/g, '').split('\n').forEach((b, i) => {
+    if (i) document.execCommand('insertParagraph');
+    if (b) document.execCommand('insertText', false, b);
+  });
+}
+const bersih = t => t.replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"').replace(/\u00a0/g, ' ').replace(/\n{2,}/g, '\n');
+function teksBlok() {
+  const wadah = document.createElement('div');
+  wadah.append(getSelection().getRangeAt(0).cloneContents());
+  const out = [''];
+  const jalan = n => n.childNodes.forEach(a => {
+    if (a.nodeType === 3) out[out.length - 1] += a.data;
+    else if (a.nodeName !== 'BR') { if (/^(P|DIV|LI)$/.test(a.nodeName) && a.previousSibling) out.push(''); jalan(a); }
+  });
+  jalan(wadah);
+  return bersih(out.join('\n'));
+}
+function gantiUkuran(arah) {
+  const kini = +document.queryCommandValue('fontSize') || 3;
+  const i = UKURAN.reduce((a, u, n) => Math.abs(u - kini) < Math.abs(UKURAN[a] - kini) ? n : a, 0), baru = UKURAN[i + arah];
+  if (!baru) { bilang(arah > 0 ? 'Ini sudah yang paling besar.' : 'Ini sudah yang paling kecil.'); return false; }
+  perintah('fontSize', baru);
+  return true;
+}
+const AKSI = {
+  urung: () => mundur('u', 'r', 'urung'),
+  ulangi: () => mundur('r', 'u', 'ulangi'),
+  tebal: () => { petunjukBlok(); catat('hias'); perintah('bold'); dipakai('tebal'); },
+  besar: () => { petunjukBlok(); catat('hias'); if (gantiUkuran(1)) dipakai('besar'); else jejak.u.pop(); },
+  kecil: () => { petunjukBlok(); catat('hias'); if (gantiUkuran(-1)) dipakai('kecil'); else jejak.u.pop(); },
+  warna: () => { $('wWarna').hidden = !$('wWarna').hidden; tombolNyala(); },
+  kiri: () => { catat('hias'); perintah('justifyLeft'); dipakai('kiri'); },
+  tengah: () => { catat('hias'); perintah('justifyCenter'); dipakai('tengah'); },
+  daftar: () => { catat('hias'); perintah('insertUnorderedList'); dipakai('daftar'); },
+  salin: () => { if (!terblok()) { bilang('Blok dulu tulisannya sampai biru, baru tekan Salin.'); return; } kertas().focus(); document.execCommand('copy'); },
+  tempel: () => { if (!papan) { bilang('Belum ada yang disalin. Blok tulisannya, lalu tekan Salin.'); return; } tempelkan(papan); },
+  simpan: () => {
+    if (!adaIsi()) { bilang('Kertasnya masih kosong, belum ada yang disimpan.'); return; }
+    kerja.pilih = potret().s;
+    $('simpanOverlay').classList.add('open');
+    $('inNama').value = kerja.simpanan ? kerja.simpanan.nama : '';
+    $('inNama').focus(); $('inNama').select();
+  },
+};
+function tempelkan(teks) { catat('tempel'); kertas().focus(); sisipTeks(bersih(teks)); dipakai('tempel'); }
+function pilihWarna(w) { petunjukBlok(); catat('hias'); perintah('foreColor', WARNA[w]); $('wWarna').hidden = true; dipakai('warna'); }
+function petunjukBlok() { if (!terblok() && adaIsi()) bilang('Tidak ada yang diblok, jadi ini berlaku untuk huruf yang kamu ketik berikutnya. Mau mengubah kata yang sudah ada? Blok dulu: klik dua kali.'); }
+function tekan(k) { if (!bolehTulis()) return; if (k !== 'warna') $('wWarna').hidden = true; if (document.activeElement !== kertas()) kertas().focus(); if (k !== 'urung' && k !== 'ulangi') pangkasBlok(); AKSI[k](); }
+
+function batalSimpan() { closeOverlay('simpanOverlay'); if (kerja) pasang({ h: kertas().innerHTML, s: kerja.pilih }); }
+function simpanOk() {
+  const nama = $('inNama').value.trim();
+  if (!nama) { $('inNama').focus(); toast('Tulis dulu namanya'); return; }
+  const isi = bacaKertas(kertas());
+  arsip.karya[nama.toLowerCase()] = { nama, h: gambarIsi(isi), u: Date.now() };
+  simpanArsip();
+  kerja.simpanan = { nama, isi: JSON.stringify(rapikan(isi)) };
+  batalSimpan();
+  dipakai('simpan');
+  bilang(`Tersimpan dengan nama ${kutip(nama)}.`, true);
+  if (kerja.bebas) gambarKiri();
+}
+
+function gambarAlat() {
+  const ada = kerja.tombol;
+  const klp = BARIS_TOMBOL.map(g => g.filter(k => ada.includes(k))).filter(g => g.length);
+  $('wAlat').innerHTML = klp.map(g => `<div class="klp">${g.map(k => {
+    const t = TOMBOL[k];
+    return `<button class="w-tbl${kerja.baru.includes(k) ? ' baru' : ''}" data-alat="${k}" title="${t.n}: ${esc(t.g)}${t.p ? ` (${t.p})` : ''}"><span class="i">${t.i}</span><span class="n">${t.n}</span></button>`;
+  }).join('')}</div>`).join('') || '<div class="w-alat-kosong">Hari ini cukup memakai keyboard. Tombol di sini bertambah sedikit demi sedikit.</div>';
+  $('wWarna').innerHTML = Object.keys(WARNA).map(w => `<button data-warna="${w}"><i style="background:${WARNA[w]}"></i>${w}</button>`).join('');
+  $('wWarna').hidden = true;
+}
+function tombolNyala() {
+  if (!kerja || $('view-kerja').hidden) return;
+  const nyala = {};
+  if (kertas().contains(getSelection().anchorNode)) {
+    nyala.tebal = document.queryCommandState('bold');
+    nyala.tengah = document.queryCommandState('justifyCenter');
+    nyala.kiri = !nyala.tengah;
+    nyala.daftar = document.queryCommandState('insertUnorderedList');
+  }
+  nyala.warna = !$('wWarna').hidden;
+  document.querySelectorAll('[data-alat]').forEach(b => { b.classList.toggle('nyala', !kerja.contoh && !!nyala[b.dataset.alat]); b.disabled = !!kerja.contoh; });
+}
+function berubah() {
+  if (!kerja) return;
+  tombolNyala();
+  if (kerja.soal) {
+    const isi = rapikan(bacaKertas(kertas())), b = butir(kerja.soal, isi), li = $('wKiri').querySelectorAll('.w-ceklis li');
+    b.forEach((x, i) => { if (li[i]) li[i].classList.toggle('ok', x.ok); });
+    arsip.draf[kerja.id + '_' + kerja.k] = kertas().innerHTML === kerja.awal ? undefined : gambarIsi(bacaKertas(kertas()));
+    simpanArsip();
+  }
+}
+function bilang(pesan, ok) {
+  const el = $('wKabar');
+  if (!el) return;
+  el.hidden = !pesan; el.textContent = pesan || ''; el.classList.toggle('ok', !!ok);
+}
+
+/* ════════ WORD: ALUR SESI ════════ */
+const wordById = Object.fromEntries(WORD.map(w => [w.id, w]));
+const tombolSampai = w => WORD.slice(0, WORD.indexOf(w) + 1).flatMap(x => x.baru).filter(k => !TOMBOL[k].kbd);
+function lulusSoal(id) {      // nomor soal yang sudah lulus
+  const n = soalDone(id);
+  if (!n) return [];
+  const l = arsip.lulus[id] || [];
+  return l.length >= n ? l : [...new Set([...l, ...Array(n).keys()])].slice(0, Math.max(n, l.length));
+}
+function bukaWord(id, k) {
+  const w = wordById[id];
+  if (!w) return;
+  if (!store.progress[id]) delete arsip.lulus[id];       // sudah di-reset ke nol
+  const lulus = lulusSoal(id), belum = [0, 1, 2, 3, 4].find(i => !lulus.includes(i));
+  kerja = { id, sesi: w, tombol: tombolSampai(w), baru: w.baru, pakai: {}, simpanan: null, contoh: false };
+  $('wJudul').textContent = `Word: ${w.name}`;
+  $('wSub').textContent = `Hari ${w.hari} dari ${PLAN.length}`;
+  show('kerja');
+  gambarAlat();
+  keSoal(k !== undefined ? k : !lulus.length || belum === undefined ? -1 : belum);
+}
+function bukaBebas(kunci) {
+  const s = arsip.karya[kunci];
+  kerja = { bebas: true, tombol: BARIS_TOMBOL.flat(), baru: [], pakai: {}, simpanan: s ? { nama: s.nama, isi: '' } : null, contoh: false };
+  $('wJudul').textContent = 'Kertas Bebas';
+  $('wSub').textContent = 'Tulis apa saja yang kamu mau';
+  $('wSoalbar').innerHTML = '';
+  show('kerja');
+  gambarAlat();
+  isiKertas(s ? s.h : arsip.draf.bebas || '');
+  gambarKiri();
+}
+function isiKertas(html) {
+  const k = kertas();
+  clearInterval(demoJam);
+  $('wContoh').hidden = true; $('wPita').hidden = true; k.hidden = false;
+  k.innerHTML = html || '<p><br></p>';
+  jejak = { u: [], r: [], jenis: '', t: 0 };
+  k.focus();
+  const s = getSelection();
+  s.selectAllChildren(k); s.collapseToEnd();
+  $('view-kerja').querySelector('.w-meja').scrollTop = 0;
+}
+function keSoal(k) {
+  Object.assign(kerja, { k, soal: kerja.sesi.soal[k] || null, pakai: {}, simpanan: null, contoh: false, salah: 0, t0: Date.now() });
+  const q = kerja.soal, draf = arsip.draf[kerja.id + '_' + k];
+  if (k < 5) {
+    isiKertas(q ? (q.a ? gambarIsi(bacaIsi(q.a)) : '') : gambarIsi(bacaIsi(kerja.sesi.coba)));
+    kerja.awal = kertas().innerHTML;
+    if (q && draf) isiKertas(draf);
+  }
+  gambarSoalbar();
+  gambarKiri();
+  berubah();
+}
+function gambarSoalbar() {
+  const l = lulusSoal(kerja.id);
+  $('wSoalbar').innerHTML = `<button class="${kerja.k < 0 ? 'kini' : ''}" onclick="keSoal(-1)">Tombol</button>` + [0, 1, 2, 3, 4].map(i =>
+    `<button class="${i === kerja.k ? 'kini' : l.includes(i) ? 'ok' : ''}" onclick="keSoal(${i})" aria-label="Soal ${i + 1}">${l.includes(i) && i !== kerja.k ? '✓' : i + 1}</button>`).join('');
+}
+const kartuTombol = k => { const t = TOMBOL[k]; return `<div class="w-kenal"><span class="w-ikon${t.kbd ? ' kbd-ikon' : ''}">${t.i}</span><div><b>${t.n}</b>${t.p ? `<kbd>${t.p}</kbd>` : ''}<span class="g">${t.g}</span></div></div>`; };
+function gambarKiri() {
+  const el = $('wKiri'), q = kerja.soal;
+  clearInterval(demoJam);
+  if (kerja.bebas) {
+    const karya = Object.entries(arsip.karya).sort((a, b) => b[1].u - a[1].u);
+    el.innerHTML = `<h3>Karyaku</h3>${karya.length ? karya.map(([kunci, s]) => `<div class="w-karya"><button data-buka="${esc(kunci)}">📄 ${esc(s.nama)}</button><button class="icon-btn icon-btn-danger" data-buang="${esc(kunci)}" aria-label="Hapus ${esc(s.nama)}">🗑️</button></div>`).join('') : '<p>Belum ada karya. Tulis sesuatu, lalu tekan Simpan.</p>'}
+      <button class="btn btn-secondary" onclick="kertasBaru()">📄 Kertas baru</button><div class="w-kabar" id="wKabar" role="status" hidden></div>
+      <span class="w-label">Kamus tombol</span>${BARIS_TOMBOL.flat().map(kartuTombol).join('')}`;
+    return;
+  }
+  const w = kerja.sesi;
+  if (kerja.k < 0) {
+    el.innerHTML = `<h3>${w.baru.length ? 'Kenalan dulu dengan tombolnya' : w.name}</h3>${w.baru.map(kartuTombol).join('')}<p>${w.kapan}</p>
+      <div class="w-demo"><div class="kertas" id="wDemo"></div><div class="w-demo-kaki" id="wDemoKaki"></div></div>
+      <ol>${w.cara.map(x => `<li>${x}</li>`).join('')}</ol><p><b>Coba dulu di kertas sebelah kanan.</b> Tidak dinilai.</p>
+      <div class="w-kabar" id="wKabar" role="status" hidden></div>
+      <div class="w-aksi"><button class="btn btn-primary" onclick="keSoal(0)">Mulai soal 1 ›</button></div>`;
+    let n = 0;
+    const putar = () => {
+      const [isi, ket, tbl] = w.demo[n++ % w.demo.length], t = TOMBOL[tbl];
+      $('wDemo').innerHTML = gambarIsi(isi.split('\n').map(bacaBaris));
+      $('wDemoKaki').innerHTML = `${t ? `<span class="w-ikon">${t.i}</span>` : ''}<span>${ket}</span>`;
+    };
+    putar();
+    demoJam = setInterval(putar, 2200);
+    return;
+  }
+  if (!q) {
+    el.innerHTML = `<h3>🎉 Sesi ${esc(w.name)} selesai!</h3><p><b>Sekarang coba di aplikasi sungguhan.</b> ${w.asli}</p>
+      <div class="w-aksi"><button class="btn btn-primary" onclick="tutupWord()">Selesai</button><button class="btn btn-secondary" onclick="keSoal(-1)">🔁 Ulangi</button><button class="btn btn-secondary" onclick="bukaBebas()">📄 Kertas Bebas</button></div>`;
+    return;
+  }
+  const teks = q.j ? teksSaja(bacaIsi(q.j)).join('\n') : '';
+  el.innerHTML = `<span class="w-label">Soal ${kerja.k + 1} dari 5</span><p class="w-perintah">${esc(q.c)}</p>
+    ${kerja.contoh ? `<span class="w-label">Langkahnya</span><ol>${langkah(q).map(x => `<li>${esc(x)}</li>`).join('')}</ol>`
+      : `${teks ? `<div class="w-target"><span class="w-label">${q.a ? 'Harus jadi' : 'Ketik ini'}</span>\n${esc(teks)}</div>` : ''}<ul class="w-ceklis">${butir(q, []).map(b => `<li><span>${esc(b.n)}</span></li>`).join('')}</ul>`}
+    <div class="w-kabar" id="wKabar" role="status" hidden></div>
+    <div class="w-aksi">${kerja.contoh ? '<button class="btn btn-primary" onclick="lihatContoh()">✏️ Giliranku</button>'
+      : `<button class="btn btn-primary" id="wPeriksa" onclick="periksaWord()">✔ Periksa</button><button class="btn btn-secondary" onclick="lihatContoh()">📖 Lihat contoh</button><button class="btn btn-secondary" onclick="ulangAwal()">↺ Awal</button>`}</div>`;
+}
+function lihatContoh() {
+  kerja.contoh = !kerja.contoh;
+  $('wWarna').hidden = true;
+  kertas().hidden = kerja.contoh; $('wContoh').hidden = $('wPita').hidden = !kerja.contoh;
+  if (kerja.contoh) {
+    $('wContoh').innerHTML = gambarIsi(bacaIsi(kerja.soal.j || kerja.soal.contoh));
+    $('wPita').textContent = `📖 Contoh jawaban soal ${kerja.k + 1}`;
+  }
+  gambarKiri();
+  if (kerja.contoh) tombolNyala(); else { kertas().focus(); berubah(); }
+}
+function ulangAwal() { delete arsip.draf[kerja.id + '_' + kerja.k]; const s = kerja.salah, t = kerja.t0; keSoal(kerja.k); kerja.salah = s; kerja.t0 = t; }
+function kertasBaru() {
+  if (adaIsi() && !(kerja.simpanan && kerja.simpanan.isi === JSON.stringify(rapikan(bacaKertas(kertas())))) && !confirm('Mulai kertas baru? Tulisan yang belum disimpan akan hilang.')) return;
+  delete arsip.draf.bebas; simpanArsip(); bukaBebas();
+}
+function periksaWord() {
+  const q = kerja.soal, pesan = salahnya(q, rapikan(bacaKertas(kertas())));
+  berubah();
+  if (pesan) { kerja.salah++; bilang(pesan); kertas().focus(); return; }
+  const id = kerja.id, k = kerja.k, at = Date.now(), acc = Math.max(50, 100 - kerja.salah * 10), sec = Math.min(1800, Math.max(1, Math.round((at - kerja.t0) / 1000)));
+  const l = [...new Set([...lulusSoal(id), k])], p = store.progress[id] || {}, n = Math.max(p.n || 0, l.length);
+  arsip.lulus[id] = l;
+  delete arsip.draf[id + '_' + k];
+  simpanArsip();
+  const rec = { lesson: id, title: `Word: ${kerja.sesi.name}`, acc, wpm: 0, sec, u: at, miss: '' };
+  store.history[at] = rec;
+  store.progress[id] = { best: Math.max(p.best || 0, acc), wpm: 0, plays: (p.plays || 0) + 1, n, at: p.at || (n >= SOAL ? at : 0) };
+  push({ ['history/' + at]: rec, ['progress/' + id]: store.progress[id] });
+  if (n >= SOAL) centangTugas(id, { acc, wpm: 0 });
+  render();
+  gambarSoalbar();
+  bilang('Benar! 🎉', true);
+  const lanjut = k < 4 ? k + 1 : l.length >= SOAL ? 5 : [0, 1, 2, 3, 4].find(i => !l.includes(i));
+  const b = $('wPeriksa');
+  b.textContent = lanjut < 5 ? `Lanjut ke soal ${lanjut + 1} ›` : 'Selesai 🎉';
+  b.onclick = () => keSoal(lanjut);
+  b.focus();
+}
+function tutupWord() {
+  clearInterval(demoJam);
+  if (kerja && kerja.bebas) { arsip.draf.bebas = adaIsi() ? gambarIsi(bacaKertas(kertas())) : undefined; simpanArsip(); }
+  kerja = null;
+  go(tab);
+}
+function renderWord() {
+  $('wordBebas').innerHTML = `<div class="task" style="grid-column:1/-1"><span class="task-icon">📄</span><div class="task-main"><div class="task-title">Kertas Bebas</div><div class="task-meta">Semua tombol ada di sini · ${Object.keys(arsip.karya).length} karya tersimpan</div></div><button class="btn btn-primary" onclick="bukaBebas()">Buka</button></div>`;
+  $('wordList').innerHTML = WORD.map(w => {
+    const n = Math.min(soalDone(w.id), SOAL), ikon = w.baru.length ? w.baru.map(k => TOMBOL[k].i).slice(0, 2).join(' ') : '🎨';
+    return `<button class="level-card" onclick="bukaWord('${w.id}')"><span class="level-top"><span>Hari ${w.hari}</span><span>${n >= SOAL ? '✅' : ''}</span></span>
+      <span class="level-name">${esc(w.name)}</span><span class="level-preview" style="display:flex;gap:10px;align-items:center;min-height:26px">${ikon}</span><span class="level-foot">${dots(n)}</span></button>`;
+  }).join('');
+}
+
+/* Kejadian di kertas */
+$('wAlat').addEventListener('mousedown', e => e.preventDefault());        // blok birunya tidak hilang
+$('wWarna').addEventListener('mousedown', e => e.preventDefault());
+$('wAlat').addEventListener('click', e => { const b = e.target.closest('[data-alat]'); if (b) tekan(b.dataset.alat); });
+$('wWarna').addEventListener('click', e => { const b = e.target.closest('[data-warna]'); if (b && bolehTulis()) pilihWarna(b.dataset.warna); });
+$('wKiri').addEventListener('click', e => {
+  const buka = e.target.closest('[data-buka]'), buang = e.target.closest('[data-buang]');
+  if (buka) {
+    const sama = kerja.simpanan && kerja.simpanan.isi === JSON.stringify(rapikan(bacaKertas(kertas())));
+    if (adaIsi() && !sama && !confirm('Buka karya lain? Tulisan yang belum disimpan akan hilang.')) return;
+    bukaBebas(buka.dataset.buka);
+  }
+  if (buang && confirm(`Hapus karya "${arsip.karya[buang.dataset.buang].nama}"?`)) { delete arsip.karya[buang.dataset.buang]; simpanArsip(); gambarKiri(); kertas().focus(); }
+});
+kertas().addEventListener('beforeinput', e => {
+  if (!kerja) return;
+  const t = e.inputType;
+  if (/^(history|format|insertFrom|deleteByDrag)/.test(t)) { e.preventDefault(); return; }
+  if (t.startsWith('delete')) { catat('hapus'); kerja.pakai.hapus = (kerja.pakai.hapus || 0) + 1; }
+  else if (t === 'insertText') { catat('ketik'); if (e.data === ' ') jejak.jenis = 'spasi'; }
+  else catat('enter');
+});
+kertas().addEventListener('input', () => { if (kerja) { bilang(''); berubah(); } });
+kertas().addEventListener('drop', e => e.preventDefault());
+['copy', 'cut'].forEach(j => kertas().addEventListener(j, e => {
+  if (!terblok()) return;
+  e.preventDefault();
+  pangkasBlok();
+  papan = teksBlok();
+  e.clipboardData.setData('text/plain', papan);
+  if (j === 'cut') { catat('hias'); document.execCommand('delete'); berubah(); }
+  else { dipakai('salin'); bilang('Sudah disalin. Klik di tempat tujuan, lalu tekan Tempel.', true); }
+}));
+kertas().addEventListener('paste', e => { e.preventDefault(); const t = e.clipboardData.getData('text/plain'); if (t && bolehTulis()) tempelkan(t); });
+document.addEventListener('selectionchange', tombolNyala);
+$('inNama').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); simpanOk(); } else if (e.key === 'Escape') batalSimpan(); });
+const PINTAS = { z: 'urung', y: 'ulangi', b: 'tebal', e: 'tengah', l: 'kiri', s: 'simpan', ']': 'besar', '[': 'kecil' };
+document.addEventListener('keydown', e => {
+  if (!kerja || $('view-kerja').hidden || $('simpanOverlay').classList.contains('open')) return;
+  if (e.key === 'Tab' && document.activeElement === kertas()) { e.preventDefault(); return; }
+  if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+  const h = e.key.toLowerCase(), k = h === 'z' && e.shiftKey ? 'ulangi' : PINTAS[h];
+  if (k) { e.preventDefault(); if (!e.repeat || k !== 'simpan') tekan(k); }
+  else if (h === 'i' || h === 'u') e.preventDefault();       // miring dan garis bawah tidak dipakai di sini
 });
 
 let formType = 'level', editId = '';
@@ -1188,7 +2149,7 @@ function renderManage() {
   $('manageList').innerHTML = list.length ? list.map(t => {
     const d = doneRec(t, dayKey());
     const when = t.daily ? `Setiap hari sejak ${fmtDate(t.date)}` : fmtDate(t.date);
-    const status = d ? `✅ selesai${d.acc ? ` (${d.acc}%, ${d.wpm} kpm)` : ''}` : t.date > dayKey() ? '🗓️ nanti' : '⏳ belum';
+    const status = d ? `✅ selesai${d.acc ? ` (${d.acc}%${d.wpm ? `, ${d.wpm} kpm` : ''})` : ''}` : t.date > dayKey() ? '🗓️ nanti' : '⏳ belum';
     return `<div class="task${d ? ' done' : ''}"><span class="task-icon">${taskIcon(t)}</span>
       <div class="task-main"><div class="task-title">${esc(taskTitle(t))}</div><div class="task-meta">${when} · ${status}</div></div>
       <div class="task-actions"><button class="icon-btn" onclick="editTask('${esc(t.id)}')" aria-label="Ubah">✏️</button>
@@ -1204,7 +2165,7 @@ function renderReport() {
     const min = h.reduce((s, x) => s + x.sec, 0) / 60;
     html += `<tr><td>${fmtDate(day)}</td><td>${tasks || '—'}</td><td>${h.length ? Math.max(1, Math.round(min)) : '—'}</td>
       <td>${h.length ? Math.round(h.reduce((s, x) => s + x.acc, 0) / h.length) + '%' : '—'}</td>
-      <td>${h.length ? Math.max(...h.map(x => x.wpm)) : '—'}</td></tr>`;
+      <td>${Math.max(0, ...h.map(x => x.wpm)) || '—'}</td></tr>`;
   }
   $('report').innerHTML = html;
 }
@@ -1217,17 +2178,18 @@ function toast(msg) {
   clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
 }
 $('inLesson').innerHTML = STAGES.map((s, i) => `<optgroup label="${s.name}">${LESSONS.map((l, n) =>
-  l.stage === i ? `<option value="${l.id}">Level ${n + 1} — ${esc(l.name)}</option>` : '').join('')}</optgroup>`).join('');
+  l.stage === i ? `<option value="${l.id}">Level ${n + 1} — ${esc(l.name)}</option>` : '').join('')}</optgroup>`).join('')
+  + `<optgroup label="📄 Word">${WORD.map(w => `<option value="${w.id}">Hari ${w.hari} — ${esc(w.name)}</option>`).join('')}</optgroup>`;
 drawKeyboard($('guideKbd'));
 $('planTable').innerHTML = '<tr><th>Hari</th><th>Level</th><th>Soal</th></tr>' + PLAN.map((d, i) =>
-  `<tr><td>${i + 1}</td><td>${d.map(l => esc(l.name)).join(' + ')}</td><td>${d.length * SOAL}</td></tr>`).join('');
+  `<tr><td>${i + 1}</td><td>${d.map(l => esc(judulLevel(l))).join(' + ')}</td><td>${d.length * SOAL}</td></tr>`).join('');
 const setHeaderDate = () => { $('headerDate').textContent = new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' }); };
 // Lewat tengah malam: tampilkan tugas hari yang baru.
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { setHeaderDate(); render(); } });
 setHeaderDate();
 const wanted = location.hash.slice(1);
 if (DESKTOP) {
-  go(['latihan', 'panduan'].includes(wanted) ? wanted : 'tugas');
+  go(['latihan', 'word', 'panduan'].includes(wanted) ? wanted : 'tugas');
   listenRemote();
 }
 </script>
